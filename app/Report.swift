@@ -140,6 +140,10 @@ struct Report {
     /// the clock and the name of the place the transit sky is read from, when it is not the birth place
     var transitZone: TimeZone? = nil
     var transitPlace: String? = nil
+    /// what the page of the large chart is called, and marks beyond the grahas to set in it by sign (the Muntha
+    /// of an annual chart): both let the same page draw a Varshaphala chart
+    var chartTitle = "Birth Chart"
+    var extraMarks: [(code: String, sign: Int)] = []
 
     var zone: TimeZone { birth.timeZone ?? TimeZone(secondsFromGMT: 0)! }
     var moment: Date { birth.moment ?? Date() }
@@ -210,8 +214,13 @@ struct Report {
     }
     func houses(_ bySign: [[Mark]], first: Int) -> [[Mark]] { (0..<12).map { bySign[(first + $0) % 12] } }
 
-    var rasiHouses: [[Mark]] { houses(marks(sign: \.sign, ascendant: chart.asc.sign, bhrigu: chart.bhrigu.sign, degrees: true), first: chart.asc.sign) }
-    var moonHouses: [[Mark]] { houses(marks(sign: \.sign, ascendant: chart.asc.sign, bhrigu: chart.bhrigu.sign, degrees: false), first: moonSign) }
+    private func withExtras(_ bySign: [[Mark]]) -> [[Mark]] {
+        var all = bySign
+        for extra in extraMarks { all[extra.sign].append(Mark(code: extra.code)) }
+        return all
+    }
+    var rasiHouses: [[Mark]] { houses(withExtras(marks(sign: \.sign, ascendant: chart.asc.sign, bhrigu: chart.bhrigu.sign, degrees: true)), first: chart.asc.sign) }
+    var moonHouses: [[Mark]] { houses(withExtras(marks(sign: \.sign, ascendant: chart.asc.sign, bhrigu: chart.bhrigu.sign, degrees: false)), first: moonSign) }
     var navamsaHouses: [[Mark]] { houses(marks(sign: \.navamsa, ascendant: chart.asc.navamsa, bhrigu: chart.bhrigu.navamsa, degrees: false), first: chart.asc.navamsa) }
     var moonSign: Int { chart.graha("Mo")?.sign ?? 0 }
     var bhavaHouses: [[Mark]] {
@@ -354,7 +363,7 @@ struct Report {
         let widths: [CGFloat] = [52, 20, 52, 46, 46, 84, 24, 20, 20, 20, 22, 40, 28]
         let titles = ["Planet", "R/C", "Sign", "Degree", "Speed", "Nakshatra", "Pada", "RL", "NL", "SL", "SS", "Status", "SB"]
         let lord = { (code: String) in Text(code).foregroundColor(Ink.graha(code)) }
-        return page(number, title: "Birth Chart") {
+        return page(number, title: chartTitle) {
             Text(headline).font(Ink.times(11.5)).bold().foregroundColor(Ink.maroon).centred(from: 50, to: 548, y: 76)
             NorthPanel(firstSign: asc.sign, houses: rasiHouses, codeSize: 14, stacked: true).frame(width: 470, height: 272).at(64, 94)
             Text("Moon").font(Ink.times(11.5)).bold().foregroundColor(Ink.maroon).at(64, 377)

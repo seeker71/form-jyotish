@@ -140,7 +140,7 @@ struct FormJyotishApp: App {
             exit(held == dates.count + times.count ? 0 : 1)
         }
         Updater.waitForPredecessor(arguments)
-        if !arguments.contains("--report") && !arguments.contains("--match-check") {
+        if !arguments.contains("--report") && !arguments.contains("--varsha-report") && !arguments.contains("--match-check") {
             Updater.installStagedAndRelaunch()
             // The last run did not end cleanly (a force quit, a window that stopped answering): before any
             // window opens, ask for a newer build and take it. A build that cannot show itself still heals.
@@ -150,10 +150,45 @@ struct FormJyotishApp: App {
         if let flag = arguments.firstIndex(of: "--report"), arguments.count > flag + 1 {
             Self.writeReport(to: arguments[flag + 1], arguments: arguments)
         }
+        if let flag = arguments.firstIndex(of: "--varsha-report"), arguments.count > flag + 1 {
+            Self.writeVarsha(to: arguments[flag + 1], arguments: arguments)
+        }
         // Run from `swift run` there is no bundle, so the process asks to be a regular app with a window.
         DispatchQueue.main.async {
             NSApplication.shared.setActivationPolicy(.regular)
             NSApplication.shared.activate(ignoringOtherApps: true)
+        }
+    }
+
+    /// `FormJyotish --varsha-report out.pdf [--name part-of-a-saved-name] [--age completed-years] [--ayanamsa …] [--node …]`:
+    /// write the Varshaphala report of a saved chart (the first, or the one whose name holds --name) for the year
+    /// running today or the year after --age completed years, say its Tajika figures, then leave.
+    private static func writeVarsha(to path: String, arguments: [String]) -> Never {
+        func option(_ name: String) -> String? { arguments.firstIndex(of: "--" + name).flatMap { arguments.count > $0 + 1 ? arguments[$0 + 1] : nil } }
+        let defaults = UserDefaults.standard
+        let engine = Engine(root: URL(fileURLWithPath: defaults.string(forKey: "enginePath") ?? Engine.defaultRoot),
+                            kernel: URL(fileURLWithPath: defaults.string(forKey: "kernelPath") ?? Engine.defaultKernel))
+        let saved = Store().births
+        guard let birth = option("name").flatMap({ part in saved.first { $0.name.localizedCaseInsensitiveContains(part) } }) ?? saved.first else { print("no saved chart"); exit(1) }
+        do {
+            let node = option("node") ?? birth.node ?? defaults.string(forKey: "node") ?? "mean", ayanamsa = option("ayanamsa") ?? birth.ayanamsa ?? defaults.string(forKey: "ayanamsa") ?? "lahiri"
+            let natal = try engine.chart(for: birth, node: node, ayanamsa: ayanamsa)
+            let age = option("age").flatMap { Int($0) } ?? Varsha.age(on: Date().timeIntervalSince1970 / 86400 + 2440587.5, natal: natal)
+            let report = try VarshaReport.make(engine: engine, birth: birth, natal: natal, age: age, node: node, ayanamsa: ayanamsa)
+            let v = report.varsha, zone = birth.timeZone ?? TimeZone(secondsFromGMT: 0)!
+            let stamp = { (jd: Double) in Names.date(julianDay: jd).formatted(Date.FormatStyle(date: .abbreviated, time: .standard, timeZone: zone)) }
+            print("return \(stamp(v.year.jd)); lagna \(Names.signsWestern[v.year.asc.sign]) \(Names.colons(v.year.asc.deg)); \(v.night ? "night" : "day")")
+            print("harsha " + Varsha.seven.map { "\($0) \(v.harsha($0))" }.joined(separator: "  "))
+            print("pancha " + Varsha.seven.map { code in "\(code) " + v.pancha(code).map { String(format: "%.2f", $0) }.joined(separator: "/") + String(format: " = %.2f", v.strength(code)) }.joined(separator: "  "))
+            print("officers " + v.officers.map { "\($0.office): \($0.code)" }.joined(separator: ", "))
+            print("year lord \(v.yearLord.code); muntha \(Names.signsWestern[v.munthaSign]) house \(v.munthaHouse); munthesh \(v.munthesh) house \(v.house(of: v.munthesh)); BP \(Names.signsWestern[v.year.bhrigu.sign]) \(Names.colons(v.year.bhrigu.deg))")
+            print("mudda " + v.mudda.map { "\($0.lord) \(stamp($0.start))" }.joined(separator: " | "))
+            guard report.write(to: URL(fileURLWithPath: path)) else { print("the report could not be written to \(path)"); exit(1) }
+            print("varsha report written to \(path)")
+            exit(0)
+        } catch {
+            print(error.localizedDescription)
+            exit(1)
         }
     }
 

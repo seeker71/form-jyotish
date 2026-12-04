@@ -93,7 +93,21 @@ struct AnnualCard: View {
     @State private var reading = false
 
     /// the year of life the moment under view falls in
-    private var viewedAge: Int { max(0, Int(((store.viewDay ?? chart.jd) - chart.jd) / 365.2564)) }
+    /// (today's year while the time bar stands at the birth: the annual chart a person looks for is the one running now)
+    private var viewedAge: Int { Varsha.age(on: store.moment == nil ? Date().timeIntervalSince1970 / 86400 + 2440587.5 : (store.viewDay ?? chart.jd), natal: chart) }
+
+    /// Write the full Varshaphala report for the year shown and open it.
+    private func exportReport() {
+        guard let birth = store.birth else { return }
+        let panel = NSSavePanel()
+        panel.allowedContentTypes = [.pdf]
+        panel.nameFieldStringValue = "\(birth.name.isEmpty ? "Chart" : birth.name) Varshaphala year \(shownAge + 1).pdf"
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        do {
+            let report = try VarshaReport.make(engine: store.engine, birth: birth, natal: chart, age: shownAge, node: store.node, ayanamsa: store.ayanamsa)
+            if report.write(to: url) { NSWorkspace.shared.open(url) } else { store.problem = "The Varshaphala report could not be written." }
+        } catch { store.problem = error.localizedDescription }
+    }
     private var shownAge: Int { age ?? viewedAge }
 
     /// Find the Sun's return for a year of life: step from the sidereal year's estimate by the Sun's own speed.
@@ -138,7 +152,9 @@ struct AnnualCard: View {
             HStack(spacing: 10) {
                 Stepper("Year \(shownAge + 1) of life, from age \(shownAge)", value: Binding(get: { shownAge }, set: { age = max(0, min(119, $0)) }), in: 0...119)
                     .fixedSize()
-                if age != nil { Button("Follow the time bar") { age = nil }.controlSize(.small).help("Show the year the moment in the time bar falls in") }
+                if age != nil { Button("Follow the time bar") { age = nil }.controlSize(.small).help("Show the year the moment in the time bar falls in, or the year running today while the bar stands at the birth") }
+                Button { exportReport() } label: { Label("Varshaphala report (PDF)", systemImage: "doc.richtext") }.controlSize(.small).disabled(year == nil)
+                    .help("Write the full Varshaphala for this year as a PDF: both charts, the Tajika strengths, the year lord, the Muntha, the Mudda dasha and the slow transits, read in plain words")
                 if reading { ProgressView().controlSize(.small) }
             }
             if let failure { Text(failure).foregroundStyle(.red) }
