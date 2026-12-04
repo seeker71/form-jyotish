@@ -156,10 +156,10 @@ struct Report {
     func clock(_ julianDay: Double?, _ format: String = "HH:mm:ss") -> String {
         julianDay.map { text(Names.date(julianDay: $0), format) + " hrs" } ?? "none on this day"
     }
-    func place(_ p: Placement) -> String { "\(Names.signsShort[p.sign]) \(Names.colons(p.deg))" }
+    func place(_ p: Placement) -> String { "\(Names.rashiTight(p.sign)) \(Names.colons(p.deg))" }
     func place(_ lon: Double) -> (sign: String, degrees: String) {
         let sign = Int(lon / 30) % 12
-        return (Names.signsShort[sign], Names.colons(lon - Double(sign) * 30))
+        return (Names.rashiTight(sign), Names.colons(lon - Double(sign) * 30))
     }
     func angle(_ value: Double, _ positive: String, _ negative: String) -> String {
         let total = Int((abs(value) * 3600).rounded())
@@ -351,7 +351,7 @@ struct Report {
             rows.append(Row(name: Names.lords[g.id] ?? g.name, code: g.id, flags: (g.retro && !node ? "R" : "") + (g.combust == true ? "C" : ""),
                             p: p, speed: Names.colons(g.speed), status: g.status ?? ""))
         }
-        let widths: [CGFloat] = [54, 24, 28, 50, 50, 84, 28, 20, 20, 20, 22, 44, 30]
+        let widths: [CGFloat] = [52, 20, 52, 46, 46, 84, 24, 20, 20, 20, 22, 40, 28]
         let titles = ["Planet", "R/C", "Sign", "Degree", "Speed", "Nakshatra", "Pada", "RL", "NL", "SL", "SS", "Status", "SB"]
         let lord = { (code: String) in Text(code).foregroundColor(Ink.graha(code)) }
         return page(number, title: "Birth Chart") {
@@ -372,7 +372,7 @@ struct Report {
                     HStack(spacing: 0) {
                         Text(row.name).foregroundColor(Ink.graha(row.code)).frame(width: widths[0], alignment: .leading)
                         Text(row.flags).frame(width: widths[1], alignment: .leading)
-                        Text(Names.signsShort[row.p.sign]).frame(width: widths[2], alignment: .leading)
+                        Text(Names.rashiTight(row.p.sign)).frame(width: widths[2], alignment: .leading)
                         Text(Names.colons(row.p.deg)).frame(width: widths[3], alignment: .leading)
                         Text(row.speed).frame(width: widths[4], alignment: .leading)
                         Text(row.p.nak_name).frame(width: widths[5], alignment: .leading)
@@ -396,7 +396,7 @@ struct Report {
         let ordinals = ["First", "Second", "Third", "Fourth", "Fifth", "Sixth", "Seventh", "Eighth", "Ninth", "Tenth", "Eleventh", "Twelfth"]
         let cell = { (lon: Double) -> AnyView in
             let p = self.place(lon)
-            return AnyView(HStack(spacing: 0) { Text(p.sign).frame(width: 30, alignment: .leading); Text(p.degrees).frame(width: 104, alignment: .leading) })
+            return AnyView(HStack(spacing: 0) { Text(p.sign).frame(width: 52, alignment: .leading); Text(p.degrees).frame(width: 82, alignment: .leading) })
         }
         return page(number, title: "Chandra, Navamsha and Bhava") {
             Text("Moon Chart").font(Ink.times(13.5)).foregroundColor(Ink.maroon).centred(from: 64, to: 290, y: 76)

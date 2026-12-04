@@ -160,7 +160,7 @@ extension Chart {
             else { strains.append("Dark Moon (\(facts)): within 72° of the Sun: more inward and sensitive, with less stamina for outer matters") }
         }
         if let eclipse = eclipsed(g) { strains.append("Born on \(eclipse.kind) by \(eclipse.node): \(who(g.id)) is read as eclipsed, its light turned inward") }
-        if let edge = sandhi(g), !Chart.gandanta(sign: g.sign, deg: g.deg) { strains.append("In the \(edge) degree of \(Names.signs[g.sign]), a joint between two signs (sandhi): ill-defined for outer matters, often apt for inner work") }
+        if let edge = sandhi(g), !Chart.gandanta(sign: g.sign, deg: g.deg) { strains.append("In the \(edge) degree of \(Names.rashi(g.sign)), a joint between two signs (sandhi): ill-defined for outer matters, often apt for inner work") }
         // how the rashi rises colours the graha in it (Light on Life, chapter 5)
         if Lore.headRising.contains(g.sign) { supports.append(benefic(g.id) ? "In a head-rising rashi: a natural benefic there grows more benefic" : "In a head-rising rashi: a natural malefic there loses some of its harshness") }
         else if Lore.backRising.contains(g.sign) { strains.append(benefic(g.id) ? "In a back-rising rashi: a natural benefic there gives with a little less ease" : "In a back-rising rashi: a natural malefic there presses harder") }
@@ -298,7 +298,7 @@ struct RelationsCard: View {
     private let widths: [CGFloat] = [66, 140, 170, 120, 220]
 
     private func here(_ g: Graha) -> (text: String, met: Bool, helps: Bool) {
-        let sign = Names.signs[g.sign], host = Names.lords[Chart.signLords[g.sign]] ?? ""
+        let sign = Names.rashi(g.sign), host = Names.lords[Chart.signLords[g.sign]] ?? ""
         switch g.status {
         case "Exalt.": return ("Exalted in \(sign)", true, true)
         case "Debil.": return ("Debilitated in \(sign)", true, false)

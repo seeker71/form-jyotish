@@ -65,9 +65,9 @@ extension Chart {
         var supports: [String] = [], strains: [String] = []
         let house = house(ofSign: g.sign), index = grahas.prefix(7).firstIndex { $0.id == g.id }
         switch g.status {
-        case "Exalt.": supports.append("Exalted in \(Names.signs[g.sign])")
+        case "Exalt.": supports.append("Exalted in \(Names.rashi(g.sign))")
         case "Own": supports.append("In its own sign")
-        case "Debil.": strains.append("Debilitated in \(Names.signs[g.sign]): its gifts come through effort")
+        case "Debil.": strains.append("Debilitated in \(Names.rashi(g.sign)): its gifts come through effort")
         default: if let line = regardLine(g) { if line.helps { supports.append(line.words) } else { strains.append(line.words) } }
         }
         let fine = finer(g)
@@ -80,8 +80,8 @@ extension Chart {
         if [3, 6, 10, 11].contains(house) { supports.append("In an upachaya house: what it signifies " + (house < 10 ? "starts slowly and eases with time" : "is good from the outset and grows with time")) }
         if g.navamsa == g.sign { supports.append("Vargottama: the same sign in the navamsa") }
         if let standing = navamsaStanding(g) {
-            if standing.helps { supports.append("In the navamsa: \(standing.word), in \(Names.signs[g.navamsa])") }
-            else { strains.append("In the navamsa: \(standing.word), in \(Names.signs[g.navamsa]): its promise asks for inner work") }
+            if standing.helps { supports.append("In the navamsa: \(standing.word), in \(Names.rashi(g.navamsa))") }
+            else { strains.append("In the navamsa: \(standing.word), in \(Names.rashi(g.navamsa)): its promise asks for inner work") }
         }
         if let hem = hemming(of: g.sign, except: g.id) {
             let names = hem.who.map { Names.lords[$0] ?? $0 }.joined(separator: ", ")
@@ -127,10 +127,10 @@ extension Chart {
     /// The chart's main facts as plain sentences, for the moment `day`.
     func glance(day: Double, atBirth: Bool) -> [GlanceLine] {
         let seven = Array(grahas.prefix(7)), name = { (code: String) in Names.lords[code] ?? code }
-        let placed = { (g: Graha) in "\(Names.signs[g.sign]), the \(Chart.ordinal(self.house(ofSign: g.sign))) house" }
+        let placed = { (g: Graha) in "\(Names.rashi(g.sign)), the \(Chart.ordinal(self.house(ofSign: g.sign))) house" }
         let names = { (list: [Graha]) in list.map { name($0.id) }.joined(separator: ", ") }
         let lagnaLord = lord(ofHouse: 1)
-        var lines = [GlanceLine(heading: "The lagna", words: "\(Names.signs[asc.sign]) rises, \(Lore.sign(asc.sign).lowercased()) Its lord, \(name(lagnaLord)), stands in \(graha(lagnaLord).map(placed) ?? "").",
+        var lines = [GlanceLine(heading: "The lagna", words: "\(Names.rashi(asc.sign)) rises, \(Lore.sign(asc.sign).lowercased()) Its lord, \(name(lagnaLord)), stands in \(graha(lagnaLord).map(placed) ?? "").",
                                 signs: [asc.sign], grahas: [lagnaLord])]
         if let moon = graha("Mo") {
             lines.append(GlanceLine(heading: "The Moon", words: "The Moon is in \(placed(moon)), in the nakshatra \(moon.nak_name), pada \(moon.pada). \(Lore.nakshatra(moon.nak))", signs: [moon.sign], grahas: ["Mo"]))

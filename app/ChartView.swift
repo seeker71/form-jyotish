@@ -127,7 +127,7 @@ struct ChartView: View {
                         .onTapGesture { store.pick = .sign(sign) }
                         .onHover { inside in store.hover = inside ? .sign(sign) : (store.hover == .sign(sign) ? nil : store.hover) }
                     Rectangle().stroke(Color.primary.opacity(0.45), lineWidth: 0.8).allowsHitTesting(false)
-                    Text(Names.signCodes[sign]).font(.system(size: max(8, side * 0.028))).foregroundStyle(.secondary)
+                    Text(Names.rashiCode(sign)).font(.system(size: max(8, side * 0.028))).foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing).padding(3).allowsHitTesting(false)
                     if sign == ascSign {
                         Path { p in p.move(to: CGPoint(x: 0, y: cell * 0.3)); p.addLine(to: CGPoint(x: cell * 0.3, y: 0)) }

@@ -26,24 +26,24 @@ extension Lore {
     /// a nakshatra and one of its padas: where it lies, who presides, whose dasha it opens, and what the pada adds
     static func explain(nakshatra nak: Int, pada: Int, of who: String) -> Explanation {
         let name = Glossary.nakshatraNames[nak], start = Double(nak) * 360 / 27, end = start + 360.0 / 27
-        let place = { (lon: Double) in "\(Names.dms(lon.truncatingRemainder(dividingBy: 30))) \(Names.signs[Int(lon / 30) % 12])" }
+        let place = { (lon: Double) in "\(Names.dms(lon.truncatingRemainder(dividingBy: 30))) \(Names.rashi(Int(lon / 30) % 12))" }
         let lord = Vimshottari.order[nak % 9], years = Int(Vimshottari.years[nak % 9])
         let navamsa = (nak * 4 + pada - 1) % 12, aim = aims[navamsa % 4]
         return Explanation(title: "\(name), pada \(pada)", group: "Nakshatra · \(who)", lines: [
             "\(name) is the \(Chart.ordinal(nak + 1)) of the 27 nakshatras, the lunar mansions the Moon passes through in a month. It runs from \(place(start)) to \(place(end - 0.0001)).",
             Lore.nakshatra(nak),
             "Its lord is \(Names.lords[lord] ?? lord). A Moon in \(name) opens life in \(Names.lords[lord] ?? lord)'s dasha, which lasts \(years) years in full; any graha here takes some of \(Names.lords[lord] ?? lord)'s colour.",
-            "Each nakshatra has four padas, quarters of 3°20′. Pada \(pada) of \(name) falls in the navamsa of \(Names.signs[navamsa]), \(aim.2 == "earth" || aim.2 == "air" ? "an" : "a") \(aim.2) sign. That makes it a pada of \(aim.0): \(aim.1). The pada is why this point stands in \(Names.signs[navamsa]) in the D9 chart.",
+            "Each nakshatra has four padas, quarters of 3°20′. Pada \(pada) of \(name) falls in the navamsa of \(Names.rashi(navamsa)), \(aim.2 == "earth" || aim.2 == "air" ? "an" : "a") \(aim.2) sign. That makes it a pada of \(aim.0): \(aim.1). The pada is why this point stands in \(Names.rashi(navamsa)) in the D9 chart.",
         ], workspace: "Vargas", term: "Nakshatra")
     }
 
     /// a sign and the house it makes in this chart
     static func explain(sign: Int, in chart: Chart) -> Explanation {
         let house = chart.house(ofSign: sign), lord = Chart.signLords[sign]
-        return Explanation(title: "\(Names.signs[sign]) (\(Names.signsWestern[sign]))", group: "Rasi", lines: [
+        return Explanation(title: "\(Names.rashi(sign))", group: "Rasi", lines: [
             Lore.sign(sign),
-            "Its lord is \(Names.lords[lord] ?? lord). Whatever stands in \(Names.signs[sign]) answers to \(Names.lords[lord] ?? lord), wherever that graha is placed.",
-            "In this chart \(Names.signs[sign]) is the \(Chart.ordinal(house)) house: \(Lore.houses[house - 1]).",
+            "Its lord is \(Names.lords[lord] ?? lord). Whatever stands in \(Names.rashi(sign)) answers to \(Names.lords[lord] ?? lord), wherever that graha is placed.",
+            "In this chart \(Names.rashi(sign)) is the \(Chart.ordinal(house)) house: \(Lore.houses[house - 1]).",
         ], term: "Rasi")
     }
 
@@ -69,7 +69,7 @@ extension Lore {
             "Debil.": "Debilitated: the sign opposite its exaltation, where its nature is least at ease. Its gifts come through effort, and what is built here is one's own.",
         ]
         var lines = [words[status] ?? status,
-                     "Dignity is reckoned from the lord of the sign a graha stands in: natural friendship between the two, joined with where they stand from each other in this chart. \(who) is in \(Names.signs[sign]), whose lord is \(Names.lords[Chart.signLords[sign]] ?? "")."]
+                     "Dignity is reckoned from the lord of the sign a graha stands in: natural friendship between the two, joined with where they stand from each other in this chart. \(who) is in \(Names.rashi(sign)), whose lord is \(Names.lords[Chart.signLords[sign]] ?? "")."]
         if let scale = Lore.dignityScale[status] { lines.append("By the scale the tradition gives, a graha so placed shows about \(scale) of its potential strength. Strength is the power to act; whether that eases or asks more depends on the graha's nature and the houses it rules.") }
         if combust { lines.append("Combust: \(who) stands close to the Sun and is hidden in its light. Its matters work inwardly, close to the self.") }
         return Explanation(title: "\(who): \(status)\(combust ? ", combust" : "")", group: "Dignity", lines: lines, workspace: "Strength", term: "Dignity")

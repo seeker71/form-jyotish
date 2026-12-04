@@ -53,7 +53,7 @@ extension Report {
         }
         return VStack(alignment: .leading, spacing: 2) {
             (Text(Names.lords[g.id] ?? g.name).bold().foregroundColor(Ink.graha(g.id))
-                + Text("  \(g.retro && g.id != "Ra" && g.id != "Ke" ? "retrograde, " : "")in \(Names.signs[g.sign]), the \(Chart.ordinal(house)) house (\(Lore.houseNames[house - 1].lowercased())). \(rules)"))
+                + Text("  \(g.retro && g.id != "Ra" && g.id != "Ke" ? "retrograde, " : "")in \(Names.rashi(g.sign)), the \(Chart.ordinal(house)) house (\(Lore.houseNames[house - 1].lowercased())). \(rules)"))
                 .font(Ink.times(10.8)).fixedSize(horizontal: false, vertical: true)
             HStack(alignment: .top, spacing: 12) { column("What supports it", w.supports); column("What asks more of it", w.strains) }
         }
@@ -138,10 +138,10 @@ extension Report {
         }
         let padas: [(String, String)] = (1...12).map { house in
             let sign = j.arudhas[house - 1]
-            return (house == 1 ? "AL" : house == 12 ? "UL" : "A\(house)", "of the \(Chart.ordinal(house)) (\(Lore.houseNames[house - 1].lowercased())): \(Names.signs[sign]), the \(Chart.ordinal(chart.house(ofSign: sign))) house")
+            return (house == 1 ? "AL" : house == 12 ? "UL" : "A\(house)", "of the \(Chart.ordinal(house)) (\(Lore.houseNames[house - 1].lowercased())): \(Names.rashi(sign)), the \(Chart.ordinal(chart.house(ofSign: sign))) house")
         }
         let periods: [(String, String)] = j.chara.prefix(24).map { p in
-            ("\(Names.signs[p.sign])\(p.years.map { " (\($0)y)" } ?? "")", "\(dateText(p.start)) to \(dateText(p.end))")
+            ("\(Names.rashi(p.sign))\(p.years.map { " (\($0)y)" } ?? "")", "\(dateText(p.start)) to \(dateText(p.end))")
         }
         return page(number, title: "Jaimini") {
             title("Jaimini: Karakas, Arudha Padas and Chara Dasha", y: 76)
@@ -150,7 +150,7 @@ extension Report {
                 subhead("The seven chara karakas")
                 prose("The grahas ranked by how far each has come through its sign; the furthest is the atmakaraka.", size: 10)
                 VStack(alignment: .leading, spacing: 2) { ForEach(Array(karakas.enumerated()), id: \.offset) { line($0.element.0, $0.element.1) } }
-                prose("Karakamsa, the atmakaraka's navamsa sign: \(Names.signs[j.karakamsa]), the \(Chart.ordinal(chart.house(ofSign: j.karakamsa))) house of the birth chart.", size: 10.2)
+                prose("Karakamsa, the atmakaraka's navamsa sign: \(Names.rashi(j.karakamsa)), the \(Chart.ordinal(chart.house(ofSign: j.karakamsa))) house of the birth chart.", size: 10.2)
                 subhead("Arudha padas")
                 prose("The image each house casts: count from the house to its lord, then as far again. A pada falling on its own house moves to the tenth from it, one falling on the seventh to the fourth (Parashara).", size: 10)
                 columns(padas)

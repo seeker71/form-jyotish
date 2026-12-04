@@ -212,7 +212,7 @@ struct Palette: View {
         list += Glossary.basics.map { entry in Command(id: "what-\(entry.term)", title: "What is \(entry.term)?", keywords: "glossary explain meaning define", run: { store.lookedUp = entry.term }) }
         list += Lore.yogaNames.map { name in Command(id: "what-\(name)", title: "What is \(name)?", keywords: "yoga explain meaning define result", run: { store.lookedUp = name }) }
         list += ["Su", "Mo", "Ma", "Me", "Ju", "Ve", "Sa", "Ra", "Ke"].map { code in Command(id: "pick-\(code)", title: "Show \(Names.lords[code] ?? code)", keywords: "graha planet pick " + (store.chart?.graha(code)?.name ?? ""), run: { store.pick = .graha(code) }) }
-        list += (0..<12).map { sign in Command(id: "pick-sign-\(sign)", title: "Show \(Names.signs[sign]) (\(Names.signsWestern[sign]))", keywords: "sign rasi pick", run: { store.pick = .sign(sign) }) }
+        list += (0..<12).map { sign in Command(id: "pick-sign-\(sign)", title: "Show \(Names.rashi(sign))", keywords: "sign rasi pick", run: { store.pick = .sign(sign) }) }
         if let chart = store.chart {
             list += (1...12).map { house in Command(id: "pick-house-\(house)", title: "Show the \(Chart.ordinal(house)) house (\(Lore.houseNames[house - 1].lowercased()))", keywords: "house bhava \(house) pick", run: { store.pick = .sign(chart.sign(ofHouse: house)) }) }
         }
@@ -379,7 +379,7 @@ struct ChartSettings: View {
             row("Degrees in charts", "How each graha's place is written in the Rasi and Transit charts: the degree alone, or the degree and the minutes of arc. Choose the degree alone if a chart reads too busy.") {
                 Picker("Degrees in charts", selection: only(\.chartMinutes)) { Text("Degree and minutes").tag(true); Text("Degree only").tag(false) }
             }
-            row("Ayanamsa (this chart)", "Kept with the chart on the desk. The gap between the tropical zodiac of the seasons and the sidereal zodiac of the stars. Lahiri is India's official value; True Chitra fixes the star Spica at the start of Libra; B.V. Raman's is about 1 degree 27 minutes smaller.") {
+            row("Ayanamsa (this chart)", "Kept with the chart on the desk. The gap between the tropical zodiac of the seasons and the sidereal zodiac of the stars. Lahiri is India's official value; True Chitra fixes the star Spica at the start of Tula (Libra); B.V. Raman's is about 1 degree 27 minutes smaller.") {
                 Picker("Ayanamsa", selection: only(\.ayanamsa)) {
                     ForEach(["lahiri", "truecitra", "raman"], id: \.self) { Text(Names.ayanamsas[$0] ?? $0).tag($0) }
                 }

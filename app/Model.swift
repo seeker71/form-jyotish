@@ -302,6 +302,17 @@ enum Names {
     static let signCodes = ["Ar", "Ta", "Ge", "Cn", "Le", "Vi", "Li", "Sc", "Sg", "Cp", "Aq", "Pi"]
     static let signsShort = ["Ari", "Tau", "Gem", "Can", "Leo", "Vir", "Lib", "Sco", "Sag", "Cap", "Aqu", "Pis"]
     static let signsWestern = ["Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces"]
+    /// three letters of each rashi's Sanskrit name, for where a chart or a narrow column has no room for the whole
+    static let signsSanskritShort = ["Mes", "Vrb", "Mit", "Kar", "Sim", "Kan", "Tul", "Vrs", "Dha", "Mak", "Kum", "Mee"]
+    /// A rashi by both its names, the Sanskrit as it is and the English beside it: "Mesha (Aries)". Every place
+    /// that names a rashi to the reader goes through here, so both names are always at hand.
+    static func rashi(_ sign: Int) -> String { "\(signs[sign]) (\(signsWestern[sign]))" }
+    /// both names where a column is narrow: "Mesha · Ari"
+    static func rashiNarrow(_ sign: Int) -> String { "\(signs[sign]) · \(signsShort[sign])" }
+    /// both names in a narrow column of the printed report: "Mes·Ari"
+    static func rashiTight(_ sign: Int) -> String { "\(signsSanskritShort[sign])·\(signsShort[sign])" }
+    /// both names in the corner of a chart's cell: "Mes · Ar"
+    static func rashiCode(_ sign: Int) -> String { "\(signsSanskritShort[sign]) · \(signCodes[sign])" }
     static let lords = ["Su": "Sun", "Mo": "Moon", "Ma": "Mars", "Me": "Mercury", "Ju": "Jupiter", "Ve": "Venus", "Sa": "Saturn", "Ra": "Rahu", "Ke": "Ketu"]
     static let vargas = ["Lagna", "Hora (wealth)", "Dreshkana (happiness siblings)", "Chaturthamsha (destiny)", "Saptamsha (children)", "Navamsha (spouse)",
                          "Dashamsha (great successes)", "Dwadashamsha (parents)", "Shodashamsha (conveyances)", "Vimshamsha (spiritual progress)",

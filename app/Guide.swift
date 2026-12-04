@@ -90,7 +90,7 @@ struct ReadingCard: View {
                     Text(line.words).fixedSize(horizontal: false, vertical: true)
                     HStack(spacing: 6) {
                         ForEach(line.signs, id: \.self) { sign in
-                            Button(Names.signs[sign]) { store.pick = .sign(sign) }.buttonStyle(.bordered).controlSize(.small).help(Lore.sign(sign))
+                            Button(Names.rashi(sign)) { store.pick = .sign(sign) }.buttonStyle(.bordered).controlSize(.small).help(Lore.sign(sign))
                         }
                         ForEach(line.grahas, id: \.self) { code in
                             Button(Names.lords[code] ?? code) { store.pick = .graha(code) }.buttonStyle(.bordered).controlSize(.small).tint(Tint.graha(code)).help(Help.graha(code))
@@ -126,7 +126,7 @@ struct HousesCard: View {
                 VStack(alignment: .leading, spacing: 0) {
                     HStack(spacing: 0) {
                         Text("\(house) · \(Lore.houseNames[house - 1])").fontWeight(.medium).frame(width: 126, alignment: .leading)
-                        Text(Names.signs[sign]).frame(width: 80, alignment: .leading)
+                        Text(Names.rashi(sign)).frame(width: 160, alignment: .leading)
                         HStack(spacing: 4) {
                             Text(Names.lords[lord] ?? lord).foregroundStyle(Tint.graha(lord)).onTapGesture { store.pick = .graha(lord) }
                             Text(lordAt.map { "in the \(Chart.ordinal(chart.house(ofSign: $0.sign)))" + ($0.status.map { s in s == "Neutr." ? "" : ", \(s)" } ?? "") } ?? "").foregroundStyle(.secondary)

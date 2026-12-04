@@ -50,8 +50,8 @@ struct TransitDates: View {
                 if let special = saturn[fromMoon] { note += " · " + special }
                 if fromMoon == 3 && e.forward { note += " · Sade Sati has ended" }
             }
-            let ketu = e.graha == "Ra" ? "; Ketu enters \(Names.signs[(sign + 6) % 12])" : ""
-            return ("\(name(e.graha)) enters \(Names.signs[sign])\(e.forward || e.graha == "Ra" ? "" : ", moving backward")\(ketu)", note)
+            let ketu = e.graha == "Ra" ? "; Ketu enters \(Names.rashi((sign + 6) % 12))" : ""
+            return ("\(name(e.graha)) enters \(Names.rashi(sign))\(e.forward || e.graha == "Ra" ? "" : ", moving backward")\(ketu)", note)
         case "station":
             return ("\(name(e.graha)) turns \(e.forward ? "direct" : "retrograde")", e.forward ? "It moves forward again from here" : "It appears to move backward from here")
         default:

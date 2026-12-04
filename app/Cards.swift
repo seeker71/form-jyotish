@@ -69,8 +69,8 @@ enum Catalog {
 
     /// The least width at which a card still reads well beside others. A card not named here takes a row to itself.
     static let shared: [String: CGFloat] = [
-        "grahas": 560, "birth": 440, "edges": 420, "reading": 420, "dasha-context": 440, "yogas": 440, "dashas": 420, "other-dashas": 440,
-        "karakas": 440, "arudhas": 600, "chara-dasha": 440, "kp-grahas": 540, "kp-cusps": 540, "kp-houses": 540, "kp-planets": 540,
+        "grahas": 640, "birth": 440, "edges": 420, "reading": 420, "dasha-context": 440, "yogas": 440, "dashas": 420, "other-dashas": 440,
+        "karakas": 440, "arudhas": 600, "chara-dasha": 440, "kp-grahas": 604, "kp-cusps": 604, "kp-houses": 540, "kp-planets": 540,
         "transit-dates": 440, "gochara": 560, "dina": 520, "panchanga": 520, "ashtakavarga": 520, "avasthas": 620, "aspects": 600, "events": 460]
     /// long cards: beside another card they scroll within the height on screen, so their neighbour stays in view
     /// cards whose method Light on Life does not teach: each is marked, and stands after the book's cards
@@ -446,7 +446,7 @@ struct GrahaTable: View {
     let chart: Chart
     /// narrow enough to stand whole in the workspace at the larger text sizes: the seconds of arc and the
     /// finer digits of motion are a click away in the inspector
-    private let widths: [CGFloat] = [92, 70, 54, 134, 68, 60, 46]
+    private let widths: [CGFloat] = [92, 150, 54, 134, 68, 60, 46]
 
     private func row(_ texts: [String]) -> [(text: String, width: CGFloat)] { texts.indices.map { (texts[$0], widths[$0]) } }
     /// degrees and minutes within the sign
@@ -456,10 +456,10 @@ struct GrahaTable: View {
         ScrollView(.horizontal) {
             VStack(alignment: .leading, spacing: 0) {
                 PickRow(pick: nil, cells: row(["Graha", "Rasi", "Long.", "Nakshatra · pada", "Lords", "Dignity", "°/day"]), header: true)
-                PickRow(pick: .sign(chart.asc.sign), cells: row(["Lagna", Names.signs[chart.asc.sign], place(chart.asc.deg), "\(chart.asc.nak_name) \(chart.asc.pada)",
+                PickRow(pick: .sign(chart.asc.sign), cells: row(["Lagna", Names.rashi(chart.asc.sign), place(chart.asc.deg), "\(chart.asc.nak_name) \(chart.asc.pada)",
                                                                   "\(chart.asc.rasi_lord)·\(chart.asc.nak_lord)·\(chart.asc.sub_lord)", "", ""]), tint: .accentColor)
                 ForEach(chart.grahas) { g in
-                    PickRow(pick: .graha(g.id), cells: row(["\(g.name) (\(g.id))", Names.signs[g.sign], place(g.deg), "\(g.nak_name) \(g.pada)",
+                    PickRow(pick: .graha(g.id), cells: row(["\(g.name) (\(g.id))", Names.rashi(g.sign), place(g.deg), "\(g.nak_name) \(g.pada)",
                                                              "\(g.rasi_lord)·\(g.nak_lord)·\(g.sub_lord)", (g.status ?? "") + (g.combust == true ? " C" : ""),
                                                              String(format: "%+.2f", g.speed)]), tint: Tint.graha(g.id), retro: g.retro && g.id != "Ra" && g.id != "Ke")
                 }
@@ -471,7 +471,7 @@ struct GrahaTable: View {
 struct TransitTable: View {
     @EnvironmentObject var store: Store
     let natal: Chart
-    private let widths: [CGFloat] = [104, 84, 84, 84, 84, 150, 44, 96]
+    private let widths: [CGFloat] = [104, 150, 84, 84, 84, 150, 44, 96]
 
     var body: some View {
         if let sky = store.sky {
@@ -480,7 +480,7 @@ struct TransitTable: View {
                 VStack(alignment: .leading, spacing: 1) {
                     PickRow(pick: nil, cells: zip(["Graha", "Rasi", "From lagna", "From Moon", "Longitude", "Nakshatra", "Pada", "Motion °/day"], widths).map { ($0, $1) }, header: true)
                     ForEach(sky.grahas + sky.outer) { g in
-                        PickRow(pick: .graha(g.id), cells: zip([g.name, Names.signs[g.sign], "house \((g.sign - natal.asc.sign + 12) % 12 + 1)", "house \((g.sign - moon + 12) % 12 + 1)", Names.dms(g.deg), g.nak_name, "\(g.pada)",
+                        PickRow(pick: .graha(g.id), cells: zip([g.name, Names.rashi(g.sign), "house \((g.sign - natal.asc.sign + 12) % 12 + 1)", "house \((g.sign - moon + 12) % 12 + 1)", Names.dms(g.deg), g.nak_name, "\(g.pada)",
                                                                  String(format: "%+.4f", g.speed) + (g.retro && g.id != "Ra" && g.id != "Ke" ? " ℞" : "")], widths).map { ($0, $1) },
                                 tint: Tint.graha(g.id), retro: g.retro && g.id != "Ra" && g.id != "Ke")
                     }
@@ -499,15 +499,15 @@ struct TransitTable: View {
 
 struct KPGrahas: View {
     let kp: KP
-    private let widths: [CGFloat] = [112, 86, 84, 150, 70, 70, 70, 70]
+    private let widths: [CGFloat] = [112, 150, 84, 150, 70, 70, 70, 70]
     var body: some View {
         ScrollView(.horizontal) {
             VStack(alignment: .leading, spacing: 1) {
                 PickRow(pick: nil, cells: zip(["Graha", "Rasi", "Longitude", "Nakshatra", "Rasi lord", "Star lord", "Sub lord", "Sub-sub"], widths).map { ($0, $1) }, header: true)
                 ForEach(kp.grahas + kp.outer) { g in
-                    PickRow(pick: .graha(g.id), cells: zip([g.name, Names.signs[g.sign], Names.dms(g.deg), g.nak_name, g.rasi_lord, g.nak_lord, g.sub_lord, g.sub_sub], widths).map { ($0, $1) }, tint: Tint.graha(g.id), retro: g.retro && g.id != "Ra" && g.id != "Ke")
+                    PickRow(pick: .graha(g.id), cells: zip([g.name, Names.rashi(g.sign), Names.dms(g.deg), g.nak_name, g.rasi_lord, g.nak_lord, g.sub_lord, g.sub_sub], widths).map { ($0, $1) }, tint: Tint.graha(g.id), retro: g.retro && g.id != "Ra" && g.id != "Ke")
                 }
-                Text("KP ayanamsa \(Names.dms(kp.ayanamsa)) · Fortuna \(Names.signs[kp.fortuna.sign]) \(Names.dms(kp.fortuna.deg))").font(.footnote).foregroundStyle(.secondary).padding(.top, 4)
+                Text("KP ayanamsa \(Names.dms(kp.ayanamsa)) · Fortuna \(Names.rashi(kp.fortuna.sign)) \(Names.dms(kp.fortuna.deg))").font(.footnote).foregroundStyle(.secondary).padding(.top, 4)
             }
         }
     }
@@ -515,14 +515,14 @@ struct KPGrahas: View {
 
 struct KPCusps: View {
     let kp: KP
-    private let widths: [CGFloat] = [60, 86, 84, 150, 70, 70, 70, 70]
+    private let widths: [CGFloat] = [60, 150, 84, 150, 70, 70, 70, 70]
     var body: some View {
         ScrollView(.horizontal) {
             VStack(alignment: .leading, spacing: 1) {
                 PickRow(pick: nil, cells: zip(["Cusp", "Rasi", "Longitude", "Nakshatra", "Rasi lord", "Star lord", "Sub lord", "Sub-sub"], widths).map { ($0, $1) }, header: true)
                 ForEach(kp.cusps.indices, id: \.self) { index in
                     let c = kp.cusps[index]
-                    PickRow(pick: .sign(c.sign), cells: zip(["\(index + 1)", Names.signs[c.sign], Names.dms(c.deg), c.nak_name, c.rasi_lord, c.nak_lord, c.sub_lord, c.sub_sub], widths).map { ($0, $1) })
+                    PickRow(pick: .sign(c.sign), cells: zip(["\(index + 1)", Names.rashi(c.sign), Names.dms(c.deg), c.nak_name, c.rasi_lord, c.nak_lord, c.sub_lord, c.sub_sub], widths).map { ($0, $1) })
                 }
             }
         }

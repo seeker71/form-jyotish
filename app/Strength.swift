@@ -77,7 +77,7 @@ struct AshtakavargaTable: View {
                 HStack(spacing: 0) {
                     Text("").frame(width: 110, alignment: .leading)
                     ForEach(0..<12, id: \.self) { sign in
-                        Text(Names.signsShort[sign]).font(.caption).foregroundStyle(sign == chart.asc.sign ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.secondary)).frame(width: 36)
+                        Text("\(Names.signsSanskritShort[sign])\n\(Names.signsShort[sign])").multilineTextAlignment(.center).font(.caption).foregroundStyle(sign == chart.asc.sign ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.secondary)).frame(width: 36)
                     }
                     Text("Sum").font(.caption).foregroundStyle(.secondary).frame(width: 50, alignment: .trailing)
                 }
@@ -154,19 +154,19 @@ extension Report {
         }
         return page(number, title: "Ashtakavarga") {
             title("Ashtakavarga: Bhinnashtakavarga and Sarvashtakavarga", y: 76)
-            band(x: 65, y: 104, width: 468, height: 18)
+            band(x: 65, y: 104, width: 468, height: 30)
             HStack(spacing: 0) {
                 Text("Sign").frame(width: first - left, alignment: .leading)
-                ForEach(0..<12, id: \.self) { Text(Names.signsShort[$0]).foregroundColor($0 == chart.asc.sign ? Ink.maroon : .black).frame(width: column, alignment: .center) }
+                ForEach(0..<12, id: \.self) { Text("\(Names.signsSanskritShort[$0])\n\(Names.signsShort[$0])").multilineTextAlignment(.center).foregroundColor($0 == chart.asc.sign ? Ink.maroon : .black).frame(width: column, alignment: .center) }
                 Text("Sum").frame(width: 34, alignment: .trailing)
             }
             .font(Ink.times(10.5)).bold().at(left, 107)
-            ForEach(0..<7, id: \.self) { index in line(lordText(seven[index]), chart.ashtakavarga[index], false, 130 + CGFloat(index) * 16) }
-            rule(x: 65, y: 246, width: 468)
-            line(Text("Sarva"), chart.sarva, true, 252)
-            rule(x: 65, y: 272, width: 468)
+            ForEach(0..<7, id: \.self) { index in line(lordText(seven[index]), chart.ashtakavarga[index], false, 142 + CGFloat(index) * 16) }
+            rule(x: 65, y: 258, width: 468)
+            line(Text("Sarva"), chart.sarva, true, 264)
+            rule(x: 65, y: 284, width: 468)
             Text("Bindus each graha gathers in each sign, counted from the seven grahas and the lagna. The lagna's sign is marked in the heading. A sign with 30 or more in the Sarva row is well supported; one with 24 or fewer asks for patience when grahas pass through it.")
-                .font(Ink.times(9)).italic().frame(width: 440, alignment: .leading).at(left, 278)
+                .font(Ink.times(9)).italic().frame(width: 440, alignment: .leading).at(left, 290)
         }
     }
 

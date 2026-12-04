@@ -74,7 +74,7 @@ struct Inspector: View {
     }
 
     private func signChip(_ sign: Int) -> some View {
-        Button(Names.signs[sign]) { store.pick = .sign(sign) }.buttonStyle(.bordered).controlSize(.small)
+        Button(Names.rashi(sign)) { store.pick = .sign(sign) }.buttonStyle(.bordered).controlSize(.small)
     }
 
     private func section(_ title: String) -> some View {
@@ -97,11 +97,11 @@ struct Inspector: View {
             Text("\(g.name) · \(Names.lords[g.id] ?? g.id)").font(.title3).fontWeight(.semibold).foregroundStyle(Tint.graha(g.id))
             note(Help.graha(g.id))
             let who = Names.lords[g.id] ?? g.name
-            fact("Rasi", "\(Names.signs[g.sign]) \(Names.dms(g.deg))", about: Lore.explain(sign: g.sign, in: chart))
+            fact("Rasi", "\(Names.rashi(g.sign)) \(Names.dms(g.deg))", about: Lore.explain(sign: g.sign, in: chart))
             fact("House", "\(house(g.sign, from: chart.asc.sign)) from the lagna, \(house(g.sign, from: moon)) from the Moon", about: Lore.explain(house: house(g.sign, from: chart.asc.sign), fromMoon: house(g.sign, from: moon)))
             fact("Nakshatra", "\(g.nak_name), pada \(g.pada)", about: Lore.explain(nakshatra: g.nak, pada: g.pada, of: who))
             if let status = g.status { fact("Dignity", status + (g.combust == true ? " · combust" : ""), about: Lore.explain(dignity: status, combust: g.combust == true, of: who, sign: g.sign)) }
-            fact("Navamsa", Names.signs[g.navamsa] + (chart.navamsaStanding(g).map { " · \($0.word)" } ?? "") + (g.navamsa == g.sign ? " · vargottama" : ""), about: chart.explainNavamsa(g))
+            fact("Navamsa", Names.rashi(g.navamsa) + (chart.navamsaStanding(g).map { " · \($0.word)" } ?? "") + (g.navamsa == g.sign ? " · vargottama" : ""), about: chart.explainNavamsa(g))
             if let hem = chart.hemming(of: g.sign, except: g.id) { fact("Hemmed", hem.word, about: chart.explainHemming(g)) }
             if !chart.roles(of: g.id).isEmpty || g.id == "Ra" || g.id == "Ke" { fact("Roles", chart.roles(of: g.id).isEmpty ? "through its host" : chart.roles(of: g.id).joined(separator: ", "), about: chart.explainRoles(g.id)) }
             if Lore.signifies[g.id] != nil { fact("Signifies", (Lore.signifies[g.id] ?? "").components(separatedBy: ", ").prefix(3).joined(separator: ", "), about: chart.explainSignifies(g.id)) }
@@ -129,7 +129,7 @@ struct Inspector: View {
             HStack { Text("Sub").foregroundStyle(.secondary); chip(g.sub_lord); Text("Sub-sub").foregroundStyle(.secondary); chip(g.sub_sub) }
             if let sky = store.sky, let t = (sky.grahas + sky.outer).first(where: { $0.id == code }) {
                 section("In the sky of the moment")
-                fact("Rasi", "\(Names.signs[t.sign]) \(Names.dms(t.deg))" + (t.retro && t.id != "Ra" && t.id != "Ke" ? " ℞" : ""))
+                fact("Rasi", "\(Names.rashi(t.sign)) \(Names.dms(t.deg))" + (t.retro && t.id != "Ra" && t.id != "Ke" ? " ℞" : ""))
                 fact("House", "\(house(t.sign, from: chart.asc.sign)) from the lagna, \(house(t.sign, from: moon)) from the Moon")
                 if let row = chart.gochara(sky: sky).first(where: { $0.id == code }) { note(chart.gocharaWords(row)) }
                 if let words = chart.slowPassing(code, sky: sky) { note(words) }
@@ -152,7 +152,7 @@ struct Inspector: View {
             section("In the vargas")
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 104), alignment: .leading)], alignment: .leading, spacing: 2) {
                 ForEach(0..<16, id: \.self) { index in
-                    Text("\(Names.vargaCodes[index]) \(Names.signs[g.vargas[index]])").font(.callout)
+                    Text("\(Names.vargaCodes[index]) \(Names.rashi(g.vargas[index]))").font(.callout)
                 }
             }
             if let maha = chart.dasha.first(where: { $0.lord == code && $0.end > chart.jd }) {
@@ -175,13 +175,13 @@ struct Inspector: View {
         let moon = chart.graha("Mo")?.sign ?? 0
         let lord = Names.weekdayLords[[2, 5, 3, 1, 0, 3, 5, 2, 4, 6, 6, 4][sign]]
         let here = (chart.grahas + chart.outer).filter { $0.sign == sign }
-        Text("\(Names.signs[sign]) · \(Names.signsWestern[sign])").font(.title3).fontWeight(.semibold)
+        Text("\(Names.rashi(sign))").font(.title3).fontWeight(.semibold)
         note(Lore.sign(sign))
         fact("House", "\(house(sign, from: chart.asc.sign)) from the lagna, \(house(sign, from: moon)) from the Moon", about: Lore.explain(house: house(sign, from: chart.asc.sign), fromMoon: house(sign, from: moon)))
         if sign == chart.asc.sign { fact("Lagna", "\(Names.dms(chart.asc.deg)) · \(chart.asc.nak_name), pada \(chart.asc.pada)", about: Lore.explain(nakshatra: chart.asc.nak, pada: chart.asc.pada, of: "The lagna")) }
         HStack { Text("Lord").foregroundStyle(.secondary).frame(width: 84, alignment: .leading); chip(lord) }
         fact("Bindus", "\(chart.sarva[sign]) in the sarvashtakavarga (337 over twelve signs)")
-        fact("Sign aspects", chart.jaimini.glances[sign].map { Names.signs[$0] }.joined(separator: ", "))
+        fact("Sign aspects", chart.jaimini.glances[sign].map { Names.rashi($0) }.joined(separator: ", "))
         let padas = (1...12).filter { chart.jaimini.arudhas[$0 - 1] == sign }
         if !padas.isEmpty { fact("Arudhas here", padas.map { $0 == 1 ? "AL" : $0 == 12 ? "UL" : "A\($0)" }.joined(separator: ", ")) }
         if !chart.aspecting(sign: sign).isEmpty { HStack { Text("Aspected by").foregroundStyle(.secondary).frame(width: 84, alignment: .leading); ForEach(chart.aspecting(sign: sign), id: \.self) { chip($0) } } }

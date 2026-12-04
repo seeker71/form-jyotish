@@ -40,9 +40,9 @@ extension Chart {
     func finer(_ g: Graha) -> (supports: [String], strains: [String]) {
         var supports: [String] = [], strains: [String] = []
         let house = house(ofSign: g.sign), name = { (code: String) in Names.lords[code] ?? code }
-        if inMulatrikona(g) { supports.append("In its mulatrikona, the part of \(Names.signs[g.sign]) where it is strongest for good") }
+        if inMulatrikona(g) { supports.append("In its mulatrikona, the part of \(Names.rashi(g.sign)) where it is strongest for good") }
         else if g.status == "Own", let positive = Lore.positiveSign[g.id] {
-            supports.append(g.sign == positive ? "\(Names.signs[g.sign]) is its positive sign, the more favourable of the two it rules" : "\(Names.signs[g.sign]) is its negative sign, a little less favourable than its other")
+            supports.append(g.sign == positive ? "\(Names.rashi(g.sign)) is its positive sign, the more favourable of the two it rules" : "\(Names.rashi(g.sign)) is its negative sign, a little less favourable than its other")
         }
         if let strong = Lore.digBala[g.id] {
             if house == strong { supports.append("Directional strength (dig bala): in the \(Chart.ordinal(house)) it acts with full force") }
@@ -62,8 +62,8 @@ extension Chart {
         }
         if Chart.gandanta(sign: g.sign, deg: g.deg) { strains.append("At a gandanta, the joint of a water sign and a fire sign: weak for outer matters, apt for inner work") }
         if g.id == "Ra" || g.id == "Ke" {
-            if g.sign == 7 { supports.append("Exalted in Vrischika, by the scheme Light on Life follows for both nodes") }
-            if g.sign == 1 { strains.append("Debilitated in Vrishabha, by the scheme Light on Life follows for both nodes") }
+            if g.sign == 7 { supports.append("Exalted in Vrischika (Scorpio), by the scheme Light on Life follows for both nodes") }
+            if g.sign == 1 { strains.append("Debilitated in Vrishabha (Taurus), by the scheme Light on Life follows for both nodes") }
         }
         return (supports, strains)
     }

@@ -94,7 +94,7 @@ extension Chart {
             limbs.append(Limb5(id: "Hora", value: "The hour of \(["Su", "Mo"].contains(hora) ? "the " : "")\(called(hora))", words: "The planetary hour is the finest of the time lords. The houses its lord rules and stands in are read as matters close to hand. \(base.standing(hora, birth: later))" + serves(hora, "in its hour, in full"), graha: hora))
             if later {
                 let lord = Chart.signLords[asc.sign]
-                limbs.append(Limb5(id: "Lagna", value: "\(Names.signs[asc.sign]) rising, the sign of \(["Su", "Mo"].contains(lord) ? "the " : "")\(called(lord))", words: "The sign rising at \(place ?? "the birth place"); it changes about every two hours." + serves(lord, "under its rising sign") + " " + base.standing(lord, birth: true), graha: lord))
+                limbs.append(Limb5(id: "Lagna", value: "\(Names.rashi(asc.sign)) rising, the sign of \(["Su", "Mo"].contains(lord) ? "the " : "")\(called(lord))", words: "The sign rising at \(place ?? "the birth place"); it changes about every two hours." + serves(lord, "under its rising sign") + " " + base.standing(lord, birth: true), graha: lord))
             }
         }
         if let sun = graha("Su"), let moon = graha("Mo") {
@@ -127,7 +127,7 @@ extension Chart {
         }
         let joints = gandantaPoints
         limbs.append(Limb5(id: "Gandanta", value: joints.isEmpty ? "No point stands at a gandanta" : joints.joined(separator: ", "),
-                           words: joints.isEmpty ? "A gandanta is the last 3°20′ of Karka, Vrischika and Meena and the first 3°20′ of Mesha, Simha and Dhanu, where a sign and a nakshatra end together."
+                           words: joints.isEmpty ? "A gandanta is the last 3°20′ of Karka (Cancer), Vrischika (Scorpio) and Meena (Pisces) and the first 3°20′ of Mesha (Aries), Simha (Leo) and Dhanu (Sagittarius), where a sign and a nakshatra end together."
                                                  : "A gandanta is the joint where a water sign and a nakshatra end together and a fire sign begins. A point there is read as weak for outer matters and as apt for inner work; the tradition answers it with remedies."))
         return limbs
     }
@@ -155,7 +155,7 @@ extension Chart {
     var rajaBhanga: String? {
         let fallen = ["Su", "Ma", "Ju", "Sa"].compactMap { graha($0) }.filter { $0.status == "Debil." }
         guard fallen.count >= 2, fallen.contains(where: { $0.sign == asc.sign }), graha("Mo")?.sign == 7 else { return nil }
-        return "Two of the Sun, Mars, Jupiter and Saturn are debilitated (\(fallen.map { called($0.id) }.joined(separator: ", "))), one of them in the lagna, with the Moon in Vrischika: Saravali 39 reads this as breaking the chart's raja yogas, so their promise is read as coming through one's own effort."
+        return "Two of the Sun, Mars, Jupiter and Saturn are debilitated (\(fallen.map { called($0.id) }.joined(separator: ", "))), one of them in the lagna, with the Moon in Vrischika (Scorpio): Saravali 39 reads this as breaking the chart's raja yogas, so their promise is read as coming through one's own effort."
     }
 }
 

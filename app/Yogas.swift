@@ -71,7 +71,7 @@ struct AspectTable: View {
                 ForEach(Array(chart.grahas.prefix(7).enumerated()), id: \.element.id) { index, g in
                     let signs = chart.aspects[index]
                     let seen = (chart.grahas + chart.outer).filter { signs.contains($0.sign) }.map(\.id)
-                    PickRow(pick: .graha(g.id), cells: zip([g.name, signs.map { Names.signs[$0] }.joined(separator: ", "), seen.isEmpty ? "none" : seen.joined(separator: ", ")], widths).map { ($0, $1) },
+                    PickRow(pick: .graha(g.id), cells: zip([g.name, signs.map { Names.rashi($0) }.joined(separator: ", "), seen.isEmpty ? "none" : seen.joined(separator: ", ")], widths).map { ($0, $1) },
                             tint: Tint.graha(g.id), retro: g.retro)
                 }
             }

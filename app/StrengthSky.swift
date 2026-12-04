@@ -70,7 +70,7 @@ struct StrengthSky: View {
     private var nodeWords: [String] {
         chart.grahas.suffix(2).map { node in
             let lord = Chart.signLords[node.sign], with = chart.grahas.filter { $0.sign == node.sign && !["Ra", "Ke"].contains($0.id) }.map { name($0.id) }
-            return "\(node.name), the Moon's \(node.id == "Ra" ? "north (ascending) node, the head of the dragon" : "south (descending) node, the tail of the dragon"), stands in \(Names.signs[node.sign]), the \(Chart.ordinal(chart.house(ofSign: node.sign))) house. It owns no sign and acts like \(["Su", "Mo"].contains(lord) ? "the " : "")\(name(lord)), the lord of that sign (\(chart.placing(lord)))" + (with.isEmpty ? "" : ", and like \(with.joined(separator: " and ")), joined to it") + "."
+            return "\(node.name), the Moon's \(node.id == "Ra" ? "north (ascending) node, the head of the dragon" : "south (descending) node, the tail of the dragon"), stands in \(Names.rashi(node.sign)), the \(Chart.ordinal(chart.house(ofSign: node.sign))) house. It owns no sign and acts like \(["Su", "Mo"].contains(lord) ? "the " : "")\(name(lord)), the lord of that sign (\(chart.placing(lord)))" + (with.isEmpty ? "" : ", and like \(with.joined(separator: " and ")), joined to it") + "."
         } + ["The nodes are the two points where the Moon's path crosses the Sun's. They pick up what stands around them and give it out again, for better or for more effort. Eclipses fall where a new or full Moon meets this axis."]
     }
 

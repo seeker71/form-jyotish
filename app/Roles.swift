@@ -56,7 +56,7 @@ extension Chart {
 
     func explainNavamsa(_ g: Graha) -> Explanation {
         let who = Names.lords[g.id] ?? g.name, standing = navamsaStanding(g)
-        var lines = ["The navamsa (D9) divides each sign into nine parts. \(who) falls in \(Names.signs[g.navamsa]) there. Readers look at the navamsa to see how a graha holds up in depth: what it delivers in the long run, and in partnership."]
+        var lines = ["The navamsa (D9) divides each sign into nine parts. \(who) falls in \(Names.rashi(g.navamsa)) there. Readers look at the navamsa to see how a graha holds up in depth: what it delivers in the long run, and in partnership."]
         if g.navamsa == g.sign { lines.append("Vargottama: \(who) is in the same sign in the birth chart and the navamsa, which is read as steadiness and strength.") }
         switch standing?.word {
         case "exalted": lines.append("\(who) is exalted in the navamsa: whatever its place in the birth chart, it carries inner strength that shows more with time.")
@@ -64,7 +64,7 @@ extension Chart {
         case "debilitated": lines.append("\(who) is debilitated in the navamsa. Readers take this as a graha whose outer promise asks for inner work: its results come as what is learned, and grow with effort.")
         default: lines.append("\(who) is neither exalted, in its own sign, nor debilitated in the navamsa.")
         }
-        return Explanation(title: "\(who) in the navamsa: \(Names.signs[g.navamsa])", group: "Navamsa (D9)", lines: lines, workspace: "Vargas", term: "Navamsa")
+        return Explanation(title: "\(who) in the navamsa: \(Names.rashi(g.navamsa))", group: "Navamsa (D9)", lines: lines, workspace: "Vargas", term: "Navamsa")
     }
 
     func explainHemming(_ g: Graha) -> Explanation? {
@@ -128,7 +128,7 @@ struct EventsCard: View {
             let words = ["Sa", "Ju", "Ra"].compactMap { code -> String? in
                 guard let g = sky.graha(code) else { return nil }
                 let fromMoon = (g.sign - moon.sign + 12) % 12 + 1
-                var text = "\(Names.lords[code] ?? code) in \(Names.signs[g.sign]), the \(Chart.ordinal(natal.house(ofSign: g.sign))) from the lagna and the \(Chart.ordinal(fromMoon)) from the Moon"
+                var text = "\(Names.lords[code] ?? code) in \(Names.rashi(g.sign)), the \(Chart.ordinal(natal.house(ofSign: g.sign))) from the lagna and the \(Chart.ordinal(fromMoon)) from the Moon"
                 if code == "Sa", [12, 1, 2].contains(fromMoon) { text += " (Sade Sati)" }
                 return text
             }.joined(separator: "; ")

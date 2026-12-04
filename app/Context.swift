@@ -76,7 +76,7 @@ struct DashaContext: View {
                     words("\(name(code)) rules no sign. It gives through \(name(host)), the lord of the sign it stands in\(with.isEmpty ? "" : ", and through \(with.map { name($0.id) }.joined(separator: " and ")), which it stands with"). It stands in the \(Chart.ordinal(house)) house.")
                     HStack { chip(host); ForEach(with) { chip($0.id) }; houseChip(house) }
                 } else {
-                    words("It rules the \(ruled.map(Chart.ordinal).joined(separator: " and ")) and stands in the \(Chart.ordinal(house)), in \(Names.signs[g.sign]). In its periods the matters of these houses come forward.")
+                    words("It rules the \(ruled.map(Chart.ordinal).joined(separator: " and ")) and stands in the \(Chart.ordinal(house)), in \(Names.rashi(g.sign)). In its periods the matters of these houses come forward.")
                     HStack { ForEach(Array(Set(ruled + [house])).sorted(), id: \.self) { houseChip($0) } }
                 }
                 ForEach(weighed.supports, id: \.self) { Label($0, systemImage: "plus.circle").font(.callout).foregroundStyle(.green).labelStyle(FactLabel()) }
@@ -91,7 +91,7 @@ struct DashaContext: View {
     private func passing(_ code: String, _ sky: Chart) -> String? {
         guard let g = sky.graha(code), let moon = chart.graha("Mo") else { return nil }
         let fromMoon = (g.sign - moon.sign + 12) % 12 + 1, bindus = chart.sarva[g.sign]
-        var text = "\(name(code)) is passing through \(Names.signs[g.sign])\(g.retro && code != "Ra" ? ", retrograde" : ""): the \(Chart.ordinal(chart.house(ofSign: g.sign))) from the lagna and the \(Chart.ordinal(fromMoon)) from the Moon, a sign holding \(bindus) bindus (\(bindus >= 30 ? "well supported" : bindus <= 24 ? "lightly supported" : "about average"))."
+        var text = "\(name(code)) is passing through \(Names.rashi(g.sign))\(g.retro && code != "Ra" ? ", retrograde" : ""): the \(Chart.ordinal(chart.house(ofSign: g.sign))) from the lagna and the \(Chart.ordinal(fromMoon)) from the Moon, a sign holding \(bindus) bindus (\(bindus >= 30 ? "well supported" : bindus <= 24 ? "lightly supported" : "about average"))."
         if code == "Ju" || code == "Sa" {
             let reached = (code == "Ju" ? [5, 7, 9] : [3, 7, 10]).map { Chart.ordinal(chart.house(ofSign: (g.sign + $0 - 1) % 12)) }
             let reach = "\(reached[0]), \(reached[1]) and \(reached[2])"

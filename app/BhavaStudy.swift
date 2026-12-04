@@ -147,7 +147,7 @@ struct BhavaClassCard: View {
                         let aim = Lore.aimsOfLife[index], inside = chart.grahas(inAim: index)
                         SheetRow(graha: nil, cells: [
                             SheetCell(text: "\(aim.name): \(aim.words)", width: widths[0], met: counts[index] == top && top > 0),
-                            SheetCell(text: aim.houses.map { "\(Chart.ordinal($0)) \(Names.signs[chart.sign(ofHouse: $0)])" }.joined(separator: "\n"), width: widths[1]),
+                            SheetCell(text: aim.houses.map { "\(Chart.ordinal($0)) \(Names.rashi(chart.sign(ofHouse: $0)))" }.joined(separator: "\n"), width: widths[1]),
                             SheetCell(text: inside.isEmpty ? "none" : "\(inside.count): " + inside.map { "\(Names.lords[$0.id] ?? $0.id) (\(Chart.ordinal(chart.house(ofSign: $0.sign))))" }.joined(separator: ", "), width: widths[2], met: counts[index] == top && top > 0),
                             SheetCell(text: aim.houses.map { "\(Chart.ordinal($0)): \(Names.lords[chart.lord(ofHouse: $0)] ?? "") \(chart.placing(chart.lord(ofHouse: $0)))" }.joined(separator: "\n"), width: widths[3])])
                     }
@@ -204,7 +204,7 @@ struct BhavaMeaningsCard: View {
                     let sign = chart.sign(ofHouse: house), lord = chart.lord(ofHouse: house), inside = chart.occupants(ofHouse: house).map { Names.lords[$0.id] ?? $0.id }
                     SheetRow(graha: nil, sign: sign, cells: [
                         SheetCell(text: "\(house) · \(Lore.houseSanskrit[house - 1])\n\(Lore.houseNames[house - 1])", width: widths[0]),
-                        SheetCell(text: (Lore.houseClasses(house).map(\.name) + [Lore.aim(of: house)]).joined(separator: ", ") + "\n\(Names.signs[sign]); lord \(Names.lords[lord] ?? lord) \(chart.placing(lord))\n" + (inside.isEmpty ? "No graha in it" : "In it: " + inside.joined(separator: ", ")), width: widths[1], met: !inside.isEmpty),
+                        SheetCell(text: (Lore.houseClasses(house).map(\.name) + [Lore.aim(of: house)]).joined(separator: ", ") + "\n\(Names.rashi(sign)); lord \(Names.lords[lord] ?? lord) \(chart.placing(lord))\n" + (inside.isEmpty ? "No graha in it" : "In it: " + inside.joined(separator: ", ")), width: widths[1], met: !inside.isEmpty),
                         SheetCell(text: Lore.houseMatters[house - 1].map { "\($0.head): \($0.words)" }.joined(separator: "\n"), width: widths[2])])
                 }
                 Text("A bhava is a state or condition more than a place. A house's matters are read through the house, its lord and its karakas together; a lit cell marks a house with grahas standing in it. Click a row to open the house. Houses also reflect one another: the 5th from the 5th is the 9th and the 9th from the 9th is the 5th, so merit and fortune are read together; the 11th is the 2nd from the 10th, the income of the career; the 4th is the seat of the mind that the 1st stands on; and the 12th from any house is the outlay of that house's matters. For the inner life the 9th is read first, then the 5th, the 12th and the 8th.")
@@ -226,7 +226,7 @@ struct GrahaMeaningsCard: View {
                 ForEach(chart.grahas) { g in
                     if let m = Lore.grahaMeanings[g.id] {
                         let ruled = chart.housesRuled(by: g.id), signifies = (1...12).filter { h in Lore.houseKarakas[h - 1].contains { $0.code == g.id } }
-                        let here = "Stands \(chart.placing(g.id)), in \(Names.signs[g.sign])" + (ruled.isEmpty ? "" : "\nRules the \(ruled.map(Chart.ordinal).joined(separator: " and "))") + (signifies.isEmpty ? "" : "\nKaraka of the \(signifies.map(Chart.ordinal).joined(separator: ", "))")
+                        let here = "Stands \(chart.placing(g.id)), in \(Names.rashi(g.sign))" + (ruled.isEmpty ? "" : "\nRules the \(ruled.map(Chart.ordinal).joined(separator: " and "))") + (signifies.isEmpty ? "" : "\nKaraka of the \(signifies.map(Chart.ordinal).joined(separator: ", "))")
                         SheetRow(graha: g.id, cells: [
                             SheetCell(text: (Names.lords[g.id] ?? g.id) + (g.name == Names.lords[g.id] ? "" : "\n" + g.name), width: widths[0], tint: Tint.graha(g.id)),
                             SheetCell(text: m.essence, width: widths[1]), SheetCell(text: m.people, width: widths[2]),

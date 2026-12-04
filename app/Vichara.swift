@@ -60,9 +60,9 @@ extension Chart {
         var lines: [String] = []
         for g in grahas.prefix(7) {
             let name = Names.lords[g.id] ?? g.id
-            if Chart.signLords[g.sign] == g.id { lines.append("\(name) stands in its own \(Names.signs[g.sign]) and protects the \(housesRuled(by: g.id).map(Chart.ordinal).joined(separator: " and ")) house\(housesRuled(by: g.id).count > 1 ? "s" : "")\(benefic(g.id) ? "" : ", malefic by nature though it is").") }
+            if Chart.signLords[g.sign] == g.id { lines.append("\(name) stands in its own \(Names.rashi(g.sign)) and protects the \(housesRuled(by: g.id).map(Chart.ordinal).joined(separator: " and ")) house\(housesRuled(by: g.id).count > 1 ? "s" : "")\(benefic(g.id) ? "" : ", malefic by nature though it is").") }
             for house in housesRuled(by: g.id) where sign(ofHouse: house) != g.sign && aspecting(sign: sign(ofHouse: house)).contains(g.id) {
-                lines.append("\(name) aspects its own \(Names.signs[sign(ofHouse: house)]) and protects the \(Chart.ordinal(house)) house.")
+                lines.append("\(name) aspects its own \(Names.rashi(sign(ofHouse: house))) and protects the \(Chart.ordinal(house)) house.")
             }
         }
         return lines.isEmpty ? ["No graha stands in or aspects its own sign in this chart: no house has that protection."] : lines
@@ -101,20 +101,20 @@ struct LagnaVicharaCard: View {
         return ScrollView(.horizontal) {
             HStack(alignment: .top, spacing: 18) {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("\(Names.signs[lagna]) lagna · \(name) \(lore.verb)").font(.headline)
+                    Text("\(Names.rashi(lagna)) lagna · \(name) \(lore.verb)").font(.headline)
                     ChartView(style: store.style, title: "", ascSign: lagna, marks: marks).frame(width: 300, height: 300)
                     Text("Where the lagna lord is at home, exalted and debilitated in this lagna, and (●) where it stands in this chart.")
                         .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true).frame(width: 300, alignment: .leading)
                 }
                 VStack(alignment: .leading, spacing: 9) {
                     Text("Four questions").font(.headline)
-                    point("What is the lagna?", "\(Names.signs[lagna]) (\(Names.signsWestern[lagna])), a \(Lore.modes[lagna % 3]) \(Lore.elements[lagna % 4]) rashi. \(lore.image).")
+                    point("What is the lagna?", "\(Names.rashi(lagna)), a \(Lore.modes[lagna % 3]) \(Lore.elements[lagna % 4]) rashi. \(lore.image).")
                     point("Who is its lord?", "\(name), \(Lore.grahaMeanings[code]?.essence ?? ""); it also rules the \(chart.housesRuled(by: code).filter { $0 != 1 }.map(Chart.ordinal).joined(separator: " and ").isEmpty ? "1st alone" : chart.housesRuled(by: code).filter { $0 != 1 }.map(Chart.ordinal).joined(separator: " and ")).")
                     if let lord {
-                        point("Where has it gone?", "To the \(Chart.ordinal(chart.house(ofSign: lord.sign))) house, \(Names.signs[lord.sign]): the person's attention goes to \(Lore.houses[chart.house(ofSign: lord.sign) - 1]). That house is \(Lore.houseClasses(chart.house(ofSign: lord.sign)).map { $0.name.lowercased() }.joined(separator: ", ")).")
+                        point("Where has it gone?", "To the \(Chart.ordinal(chart.house(ofSign: lord.sign))) house, \(Names.rashi(lord.sign)): the person's attention goes to \(Lore.houses[chart.house(ofSign: lord.sign) - 1]). That house is \(Lore.houseClasses(chart.house(ofSign: lord.sign)).map { $0.name.lowercased() }.joined(separator: ", ")).")
                         point("What is its strength?", "Primary strength: \(k!.primaryStrength.isEmpty ? "none" : k!.primaryStrength.listed). Primary weakness: \(k!.primaryWeakness.isEmpty ? "none" : k!.primaryWeakness.listed). Secondary: \((k!.secondaryStrength + k!.secondaryWeakness).isEmpty ? "none" : (k!.secondaryStrength + k!.secondaryWeakness).listed).")
                     }
-                    Text("The nature of \(Names.signs[lagna]) lagna").font(.headline).padding(.top, 4)
+                    Text("The nature of \(Names.rashi(lagna)) lagna").font(.headline).padding(.top, 4)
                     ForEach(lore.traits, id: \.self) { Text("• " + $0).font(.callout).fixedSize(horizontal: false, vertical: true) }
                     point("At its hardest:", lore.hardest + ".")
                     point("Body:", lore.body + ".")

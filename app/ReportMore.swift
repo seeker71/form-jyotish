@@ -187,9 +187,9 @@ extension Report {
             let mark = Mark(code: g.id + (g.retro && g.id != "Ra" && g.id != "Ke" ? "R" : ""))
             bySign[g.sign].append(mark); byHouse[reading.house(of: g.lon)].append(mark)
         }
-        let widths: [CGFloat] = [66, 34, 30, 58, 98, 28]
+        let widths: [CGFloat] = [62, 26, 52, 54, 94, 28]
         let heads = ["Sign", "Degree", "Nakshatra", "Pada", "RL", "NL", "SL", "SS"]
-        let headWidths: [CGFloat] = [30, 58, 98, 28, 24, 24, 24, 24]
+        let headWidths: [CGFloat] = [52, 54, 94, 28, 24, 24, 24, 24]
         return page(number, title: "Krishnamurti Paddhati - Chart") {
             title("Krishnamurti Paddhati", y: 76)
             rule(x: 65, y: 95, width: 468)
@@ -206,7 +206,7 @@ extension Report {
                     HStack(spacing: 0) {
                         Text(row.name).foregroundColor(Ink.graha(row.code)).frame(width: widths[0], alignment: .leading)
                         Text(row.flags).frame(width: widths[1], alignment: .leading)
-                        Text(Names.signsShort[row.sign]).frame(width: widths[2], alignment: .leading)
+                        Text(Names.rashiTight(row.sign)).frame(width: widths[2], alignment: .leading)
                         Text(Names.colons(row.deg)).frame(width: widths[3], alignment: .leading)
                         Text(row.nak).frame(width: widths[4], alignment: .leading)
                         Text("\(row.pada)").frame(width: widths[5], alignment: .leading)
@@ -233,7 +233,7 @@ extension Report {
                     let cusp = kp.cusps[index]
                     HStack(spacing: 0) {
                         Text("\(index + 1).\(Self.ordinals[index])").frame(width: widths[0] + widths[1], alignment: .leading)
-                        Text(Names.signsShort[cusp.sign]).frame(width: widths[2], alignment: .leading)
+                        Text(Names.rashiTight(cusp.sign)).frame(width: widths[2], alignment: .leading)
                         Text(Names.colons(cusp.deg)).frame(width: widths[3], alignment: .leading)
                         Text(cusp.nak_name).frame(width: widths[4], alignment: .leading)
                         Text("\(cusp.pada)").frame(width: widths[5], alignment: .leading)
@@ -321,7 +321,7 @@ extension Report {
             .font(Ink.times(11)).at(86, 590)
             rule(x: 76, y: 690, width: 208)
             rule(x: 314, y: 585, width: 208)
-            facts([("Fortuna", "\(Names.signsShort[kp.fortuna.sign]) \(Names.colons(kp.fortuna.deg))", false),
+            facts([("Fortuna", "\(Names.rashiTight(kp.fortuna.sign)) \(Names.colons(kp.fortuna.deg))", false),
                    ("Bal. of dasha", balance.map { "\(full($0.lord)) \(Vimshottari.span(days: $0.days))" } ?? "", false),
                    ("KP Ayanamsha", "-" + Names.colons(kp.ayanamsa), false)], x: 324, y: 590, labelWidth: 104)
             rule(x: 314, y: 636, width: 208)
@@ -340,7 +340,7 @@ extension Report {
             let minutes = { (deg: Double) in String(format: "%02d:%02d", Int(deg), Int(deg * 60) % 60) }
             for g in sky.grahas + sky.outer { bySign[g.sign].append(Mark(code: g.id + (g.retro && g.id != "Ra" && g.id != "Ke" ? "R" : ""), detail: minutes(g.deg))) }
             let heads = ["Planet", "R", "Sign", "Degree", "Speed", "Nakshatra", "Pada", "From Lagna", "From Moon"]
-            let widths: [CGFloat] = [58, 18, 28, 50, 54, 94, 30, 62, 62]
+            let widths: [CGFloat] = [58, 18, 52, 50, 54, 92, 30, 51, 51]
             return self.page(number, title: "Transits") {
                 self.title("Transits over the Birth Chart", y: 76)
                 Text("The sky on \(self.text(Names.date(julianDay: sky.jd), "d MMMM yyyy • HH:mm")) hrs, set in the houses of the birth lagna")
@@ -354,7 +354,7 @@ extension Report {
                         HStack(spacing: 0) {
                             Text(Names.lords[g.id] ?? g.name).foregroundColor(Ink.graha(g.id)).frame(width: widths[0], alignment: .leading)
                             Text(g.retro && g.id != "Ra" && g.id != "Ke" ? "R" : "").frame(width: widths[1], alignment: .leading)
-                            Text(Names.signsShort[g.sign]).frame(width: widths[2], alignment: .leading)
+                            Text(Names.rashiTight(g.sign)).frame(width: widths[2], alignment: .leading)
                             Text(Names.colons(g.deg)).frame(width: widths[3], alignment: .leading)
                             Text(Names.colons(g.speed)).frame(width: widths[4], alignment: .leading)
                             Text(g.nak_name).frame(width: widths[5], alignment: .leading)

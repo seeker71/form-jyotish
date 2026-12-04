@@ -76,7 +76,7 @@ struct ProFormaCard: View {
     }
     private func location(_ code: String) -> String {
         guard let g = chart.graha(code) else { return "" }
-        return "The \(ord(chart.house(ofSign: g.sign))) house, \(Names.signs[g.sign]) (\(chart.placing(code)))"
+        return "The \(ord(chart.house(ofSign: g.sign))) house, \(Names.rashi(g.sign)) (\(chart.placing(code)))"
     }
     private func ownership(_ code: String) -> String {
         let ruled = chart.housesRuled(by: code)
@@ -136,13 +136,13 @@ struct ProFormaCard: View {
         step(2, "Lagna Vichara")
         group("Strength and Placement")
         prompt("i.", "Condition of the Lagnesha/Lagna")
-        answer("Lagnesha:", "\(name(code)), lord of \(Names.signs[lagna]). \(location(code)). \(ownership(code)).")
+        answer("Lagnesha:", "\(name(code)), lord of \(Names.rashi(lagna)). \(location(code)). \(ownership(code)).")
         answer(condition(code))
-        answer("Lagna:", "\(Names.signs[lagna]) at \(Names.dms(chart.asc.deg)). In it: \(inLagna.isEmpty ? "no graha" : inLagna.joined(separator: ", ")). Aspected by: \(onLagna.isEmpty ? "none" : onLagna.joined(separator: ", "))."
+        answer("Lagna:", "\(Names.rashi(lagna)) at \(Names.dms(chart.asc.deg)). In it: \(inLagna.isEmpty ? "no graha" : inLagna.joined(separator: ", ")). Aspected by: \(onLagna.isEmpty ? "none" : onLagna.joined(separator: ", "))."
                + (chart.hemming(of: lagna, except: "").map { " \($0.word): flanked by \($0.who.map(name).joined(separator: " and "))." } ?? ""))
         group("Nature and Universal Qualities")
         prompt("i.", "Five principles p.153 LOL – Symbolism of rashi/ruler, etc…")
-        answer("1. The symbol of the rashi.", "\(Names.signs[lagna]) (\(Names.signsWestern[lagna])), a \(Lore.modes[lagna % 3]) \(Lore.elements[lagna % 4]) rashi. \(lore.image). Its people: \(lore.traits.joined(separator: "; ")). At its hardest: \(lore.hardest).")
+        answer("1. The symbol of the rashi.", "\(Names.rashi(lagna)), a \(Lore.modes[lagna % 3]) \(Lore.elements[lagna % 4]) rashi. \(lore.image). Its people: \(lore.traits.joined(separator: "; ")). At its hardest: \(lore.hardest).")
         answer("2. Its ruler.", "\(name(code)): \(Lore.grahaMeanings[code]?.essence ?? ""). It \(lore.verb).")
         answer("3. The strength of the grahas in its houses.", chart.grahas.prefix(7).map { g in
             let k = chart.keyFactors(g), mark = !k.primaryStrength.isEmpty && k.primaryWeakness.isEmpty ? "strong" : k.primaryStrength.isEmpty && !k.primaryWeakness.isEmpty ? "weak" : !k.primaryStrength.isEmpty ? "mixed" : "middling"
@@ -209,7 +209,7 @@ struct ProFormaCard: View {
     private func passing(_ code: String, _ role: String, _ sky: Chart) -> String {
         if let words = chart.periodLordPassing(code, role: role, sky: sky) { return words }
         guard let g = sky.graha(code) else { return "" }
-        return "\(name(code)), lord of the \(role), is passing through \(Names.signs[g.sign]), the \(ord(chart.house(ofSign: g.sign))) house from the lagna."
+        return "\(name(code)), lord of the \(role), is passing through \(Names.rashi(g.sign)), the \(ord(chart.house(ofSign: g.sign))) house from the lagna."
     }
     /// the transiting grahas now on a birth position, or aspecting it
     private func reactivation(_ code: String, _ sky: Chart) -> String {
@@ -217,7 +217,7 @@ struct ProFormaCard: View {
         let offsets: [String: [Int]] = ["Ma": [3, 6, 7], "Ju": [4, 6, 8], "Sa": [2, 6, 9]]
         let on = sky.grahas.filter { $0.sign == natal.sign && Lore.exalted[$0.id] != nil || $0.sign == natal.sign && ["Ra", "Ke"].contains($0.id) }.map(\.id)
         let seeing = sky.grahas.filter { g in Lore.exalted[g.id] != nil && g.sign != natal.sign && (offsets[g.id] ?? [6]).contains { (g.sign + $0) % 12 == natal.sign } }.map(\.id)
-        var text = "\(name(code)) stands at birth in \(Names.signs[natal.sign]), the \(ord(chart.house(ofSign: natal.sign))) house. "
+        var text = "\(name(code)) stands at birth in \(Names.rashi(natal.sign)), the \(ord(chart.house(ofSign: natal.sign))) house. "
         text += on.isEmpty ? "No graha is passing over it. " : "Passing over it now: \(on.map(name).joined(separator: ", "))\(on.contains(code) ? " (\(name(code)) itself has returned to its birth sign)" : ""). "
         text += seeing.isEmpty ? "None aspects it by transit." : "Aspecting it by transit: \(seeing.map(name).joined(separator: ", "))."
         return text
@@ -318,7 +318,7 @@ struct RahuKetuProFormaCard: View {
         let format = Date.FormatStyle(date: .abbreviated, time: .omitted, timeZone: store.zone)
         let running = Vimshottari.running(at: day, in: chart.dasha, depth: 2)
         let mahas = chart.dasha.filter { $0.lord == code && $0.end > chart.jd }
-        var text = "\(Names.signs[g.sign]), the \(ord(chart.house(ofSign: g.sign))) house, in \(g.nak_name) pada \(g.pada). "
+        var text = "\(Names.rashi(g.sign)), the \(ord(chart.house(ofSign: g.sign))) house, in \(g.nak_name) pada \(g.pada). "
         if !mahas.isEmpty {
             let spans: [String] = mahas.map { Names.date(julianDay: $0.start).formatted(format) + " to " + Names.date(julianDay: $0.end).formatted(format) }
             text += "Its daśā: " + spans.joined(separator: "; ") + ". "
@@ -341,7 +341,7 @@ struct RahuKetuProFormaCard: View {
     }
 
     private func stance(_ other: String) -> String {
-        let sign: String = chart.graha(other).map { Names.signs[$0.sign] } ?? ""
+        let sign: String = chart.graha(other).map { Names.rashi($0.sign) } ?? ""
         return "\(name(other)) stands \(chart.placing(other)), in \(sign); it rules \(houses(chart.housesRuled(by: other)))."
     }
 

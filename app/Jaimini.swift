@@ -41,7 +41,7 @@ struct KarakaCard: View {
             }
             HStack(spacing: 6) {
                 Text("Karakamsa: the atmakaraka's navamsa sign is").foregroundStyle(.secondary)
-                Button(Names.signs[j.karakamsa]) { store.pick = .sign(j.karakamsa) }.buttonStyle(.bordered).controlSize(.small)
+                Button(Names.rashi(j.karakamsa)) { store.pick = .sign(j.karakamsa) }.buttonStyle(.bordered).controlSize(.small)
                 Text("the \(Chart.ordinal(chart.house(ofSign: j.karakamsa))) house of the birth chart.").foregroundStyle(.secondary)
             }
             .padding(.top, 4)
@@ -68,7 +68,7 @@ struct ArudhaCard: View {
                     HStack(spacing: 8) {
                         Text(label(house)).fontWeight(.semibold).frame(width: 30, alignment: .leading)
                         Text("\(Chart.ordinal(house)) · \(Lore.houseNames[house - 1])").lineLimit(1).frame(width: 112, alignment: .leading)
-                        Text(Names.signs[sign]).frame(width: 76, alignment: .leading)
+                        Text(Names.rashi(sign)).frame(width: 160, alignment: .leading)
                         Text("the \(Chart.ordinal(chart.house(ofSign: sign))) house").foregroundStyle(.secondary).lineLimit(1).fixedSize()
                     }
                     .padding(.vertical, 1.5).padding(.horizontal, 6)
@@ -98,9 +98,9 @@ struct CharaDashaCard: View {
             if let maha = periods.first(where: { $0.holds(day) }), let antar = maha.antar?.first(where: { $0.holds(day) }) {
                 HStack(spacing: 6) {
                     Text("Running \(store.atBirth ? "at birth" : "at the moment under view"):").fontWeight(.medium)
-                    Button(Names.signs[maha.sign]) { store.pick = .sign(maha.sign) }.buttonStyle(.bordered).controlSize(.small)
+                    Button(Names.rashi(maha.sign)) { store.pick = .sign(maha.sign) }.buttonStyle(.bordered).controlSize(.small)
                     Text("–")
-                    Button(Names.signs[antar.sign]) { store.pick = .sign(antar.sign) }.buttonStyle(.bordered).controlSize(.small)
+                    Button(Names.rashi(antar.sign)) { store.pick = .sign(antar.sign) }.buttonStyle(.bordered).controlSize(.small)
                     Text("until \(Names.date(julianDay: antar.end).formatted(format))").foregroundStyle(.secondary)
                 }
             }
@@ -110,8 +110,8 @@ struct CharaDashaCard: View {
                         Button { if open.contains(maha.id) { open.remove(maha.id) } else { open.insert(maha.id) } } label: {
                             Image(systemName: open.contains(maha.id) ? "chevron.down" : "chevron.right").frame(width: 12)
                         }
-                        .buttonStyle(.plain).accessibilityLabel("Show the sub-periods of \(Names.signs[maha.sign])")
-                        Text("\(Names.signs[maha.sign]) (\(maha.years ?? 0)y)").frame(width: 150, alignment: .leading)
+                        .buttonStyle(.plain).accessibilityLabel("Show the sub-periods of \(Names.rashi(maha.sign))")
+                        Text("\(Names.rashi(maha.sign)) (\(maha.years ?? 0)y)").frame(width: 200, alignment: .leading)
                         Text("the \(Chart.ordinal(chart.house(ofSign: maha.sign))) house").foregroundStyle(.secondary).frame(width: 110, alignment: .leading)
                         Text("\(Names.date(julianDay: maha.start).formatted(format)) – \(Names.date(julianDay: maha.end).formatted(format))").foregroundStyle(.secondary)
                     }
@@ -123,7 +123,7 @@ struct CharaDashaCard: View {
                     if open.contains(maha.id) {
                         ForEach(maha.antar ?? []) { antar in
                             HStack(spacing: 6) {
-                                Text(Names.signs[antar.sign]).frame(width: 150, alignment: .leading)
+                                Text(Names.rashi(antar.sign)).frame(width: 170, alignment: .leading)
                                 Text("\(Names.date(julianDay: antar.start).formatted(format)) – \(Names.date(julianDay: antar.end).formatted(format))").foregroundStyle(.secondary)
                             }
                             .fontWeight(antar.holds(day) ? .bold : .regular)

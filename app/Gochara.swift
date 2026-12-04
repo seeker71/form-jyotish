@@ -63,7 +63,7 @@ extension Chart {
     func periodLordPassing(_ code: String, role: String, sky: Chart) -> String? {
         guard !["Ra", "Ke"].contains(code), let now = sky.graha(code), let natal = graha(code) else { return nil }
         let house = Chart.ordinal(self.house(ofSign: now.sign)), status = now.status ?? ""
-        var text = "\(called(code)), lord of the \(role), is passing through \(Names.signs[now.sign]), the \(house) house from the lagna."
+        var text = "\(called(code)), lord of the \(role), is passing through \(Names.rashi(now.sign)), the \(house) house from the lagna."
         let hard = ["Debil.", "Enemy", "Grt.En."].contains(status) || now.combust == true
         let good = ["Exalt.", "Own", "Grt.Fr.", "Friend"].contains(status) || (now.retro && !["Su", "Mo"].contains(code))
         if hard { text += " It is \(sky.weakness(now) ?? "under strain") there: a period lord so placed in transit is read as a stretch that asks more in the matters of the \(house) house." }
@@ -81,7 +81,7 @@ extension Chart {
         guard code == "Ju" || code == "Sa", let g = sky.graha(code) else { return nil }
         let reached = (code == "Ju" ? [5, 7, 9] : [3, 7, 10]).map { Chart.ordinal(house(ofSign: (g.sign + $0 - 1) % 12)) }
         let natal = graha(code).flatMap { weakness($0) }
-        return "\(called(code)) is passing through \(Names.signs[g.sign])\(g.retro ? ", retrograde" : ""), the \(Chart.ordinal(house(ofSign: g.sign))) house from the lagna, and from there aspects the \(reached[0]), \(reached[1]) and \(reached[2]). \(code == "Ju" ? "Jupiter's passage is read as easing the houses it touches" : "Saturn's passage is read as asking for work and patience in the houses it touches")\(natal.map { ", in the measure of its place at birth, where it is \($0)" } ?? "")."
+        return "\(called(code)) is passing through \(Names.rashi(g.sign))\(g.retro ? ", retrograde" : ""), the \(Chart.ordinal(house(ofSign: g.sign))) house from the lagna, and from there aspects the \(reached[0]), \(reached[1]) and \(reached[2]). \(code == "Ju" ? "Jupiter's passage is read as easing the houses it touches" : "Saturn's passage is read as asking for work and patience in the houses it touches")\(natal.map { ", in the measure of its place at birth, where it is \($0)" } ?? "")."
     }
 }
 

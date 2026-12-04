@@ -8,7 +8,7 @@ struct ZodiacCard: View {
 
     private func place(_ lon: Double) -> String {
         let l = (lon.truncatingRemainder(dividingBy: 360) + 360).truncatingRemainder(dividingBy: 360), sign = Int(l / 30), deg = l - Double(sign) * 30
-        return String(format: "\(Names.signs[sign]) %d°%02d′", Int(deg), Int((deg - Double(Int(deg))) * 60))
+        return String(format: "\(Names.rashi(sign)) %d°%02d′", Int(deg), Int((deg - Double(Int(deg))) * 60))
     }
     private func sign(_ lon: Double) -> Int { Int(((lon.truncatingRemainder(dividingBy: 360) + 360).truncatingRemainder(dividingBy: 360)) / 30) }
 
@@ -23,7 +23,7 @@ struct ZodiacCard: View {
                 for i in 0..<12 {
                     let at = Double(i) * 30 + offset
                     pen.stroke(Path { $0.move(to: point(at, r)); $0.addLine(to: point(at, r - 24)) }, with: .color(colour.opacity(i == 0 ? 1 : 0.5)), lineWidth: i == 0 ? 2.5 : 1)
-                    pen.draw(Text(Self.short[i]).font(.caption2).foregroundColor(colour), at: point(at + 15, r - 12))
+                    pen.draw(Text("\(Names.signsSanskritShort[i])·\(Self.short[i])").font(.caption2).foregroundColor(colour), at: point(at + 15, r - 12))
                 }
             }
             ring(outer, 0, .orange)

@@ -38,7 +38,7 @@ struct RashiElementsCard: View {
 
     private func marks(_ label: (Int) -> String, _ note: (Int) -> String) -> [Int: [ChartMark]] {
         var marks: [Int: [ChartMark]] = [:]
-        for sign in 0..<12 { marks[sign] = [ChartMark(code: "e\(sign)", label: label(sign), sign: sign, note: "\(Names.signs[sign]): \(note(sign))")] }
+        for sign in 0..<12 { marks[sign] = [ChartMark(code: "e\(sign)", label: label(sign), sign: sign, note: "\(Names.rashi(sign)): \(note(sign))")] }
         for g in chart.grahas { marks[g.sign, default: []].append(ChartMark(code: g.id, label: g.id, retro: g.retro && Lore.five.contains(g.id))) }
         return marks
     }
@@ -66,9 +66,9 @@ struct RashiElementsCard: View {
                     }
                     VStack(alignment: .leading, spacing: 8) {
                         Text("This chart").font(.headline)
-                        Text("The lagna is \(Names.signs[lagna]): \(Lore.elements[lagna % 4]), \(Lore.modes[lagna % 3]) (\(Lore.modeSanskrit[lagna % 3])).")
+                        Text("The lagna is \(Names.rashi(lagna)): \(Lore.elements[lagna % 4]), \(Lore.modes[lagna % 3]) (\(Lore.modeSanskrit[lagna % 3])).")
                         if let lord {
-                            Text("Its lord \(Names.lords[lord.id] ?? lord.id) stands in \(Names.signs[lord.sign]): \(Lore.elements[lord.sign % 4]), \(Lore.modes[lord.sign % 3]).")
+                            Text("Its lord \(Names.lords[lord.id] ?? lord.id) stands in \(Names.rashi(lord.sign)): \(Lore.elements[lord.sign % 4]), \(Lore.modes[lord.sign % 3]).")
                             Text(sameMode ? "Lagna and lagna lord share the \(Lore.modes[lagna % 3]) quality, so that quality comes through strongly in the person." : "Lagna and lagna lord stand in different qualities, so neither quality alone marks the person.")
                                 .fontWeight(sameMode ? .semibold : .regular)
                             if sameElement { Text("They share the \(Lore.elements[lagna % 4]) element as well.").fontWeight(.semibold) }
@@ -114,10 +114,10 @@ struct NakshatraCard: View {
     private func span(_ index: Int) -> String {
         let place = { (lon: Double) -> String in
             let sign = Int(lon / 30) % 12, deg = lon - Double(Int(lon / 30)) * 30
-            return String(format: "%02d°%02d′ \(Names.signsWestern[sign])", Int(deg + 0.001), Int(((deg + 0.001) - Double(Int(deg + 0.001))) * 60))
+            return String(format: "%02d°%02d′ \(Names.rashi(sign))", Int(deg + 0.001), Int(((deg + 0.001) - Double(Int(deg + 0.001))) * 60))
         }
         let from = Double(index) * 40 / 3, to = Double(index + 1) * 40 / 3
-        return place(from) + "\n" + (index == 26 ? "30°00′ Pisces" : to.truncatingRemainder(dividingBy: 30) < 0.01 ? "30°00′ \(Names.signsWestern[Int(from / 30)])" : place(to))
+        return place(from) + "\n" + (index == 26 ? "30°00′ Meena (Pisces)" : to.truncatingRemainder(dividingBy: 30) < 0.01 ? "30°00′ \(Names.rashi(Int(from / 30)))" : place(to))
     }
 
     var body: some View {
@@ -170,13 +170,13 @@ struct ChartAnatomyCard: View {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("South Indian").font(.headline)
                     ChartView(style: .south, title: "", ascSign: lagna, marks: marks).frame(width: 300, height: 300)
-                    Text("The rashis keep their places, Meena at the top left, and run clockwise. The lagna is marked with a stroke and \"As\"; the bhavas are counted clockwise from it.")
+                    Text("The rashis keep their places, Meena (Pisces) at the top left, and run clockwise. The lagna is marked with a stroke and \"As\"; the bhavas are counted clockwise from it.")
                         .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true).frame(width: 300, alignment: .leading)
                 }
                 VStack(alignment: .leading, spacing: 9) {
                     Text("Anatomy of the lagna kundali").font(.headline)
-                    point("The lagna", "the rashi rising on the eastern horizon at the time and place of birth. It is always the 1st bhava. Here \(Names.signs[lagna]) (\(Names.signsWestern[lagna])) rises, rashi number \(lagna + 1), and its lord is \(Names.lords[lord] ?? lord).")
-                    point("Rashi numbers are not bhava numbers", "the 6th bhava of this chart holds rashi \(sixth + 1), \(Names.signs[sixth]) (\(Names.signsWestern[sixth])). Each rashi has a ruler, and that ruler is the lord of the bhava the rashi falls in.")
+                    point("The lagna", "the rashi rising on the eastern horizon at the time and place of birth. It is always the 1st bhava. Here \(Names.rashi(lagna)) rises, rashi number \(lagna + 1), and its lord is \(Names.lords[lord] ?? lord).")
+                    point("Rashi numbers are not bhava numbers", "the 6th bhava of this chart holds rashi \(sixth + 1), \(Names.rashi(sixth)). Each rashi has a ruler, and that ruler is the lord of the bhava the rashi falls in.")
                     point("The nine grahas", "Su Sun, Mo Moon, Ma Mars, Me Mercury, Ju Jupiter, Ve Venus, Sa Saturn, Ra Rahu, Ke Ketu. A graha stands in a rashi and so in a bhava.")
                     point("Direction", "the bhavas are counted in the order the grahas move through the zodiac in transit. Rahu and Ketu alone always move the other way.")
                     point("Rashi and nakshatra", "the rashi is the province a graha stands in; the nakshatra is the place within that province. The rashi shows how it acts outwardly, the nakshatra what moves it within.")

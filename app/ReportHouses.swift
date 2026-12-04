@@ -23,7 +23,7 @@ extension Report {
         let sign = chart.sign(ofHouse: house), matters = Lore.houses[house - 1]
         return VStack(alignment: .leading, spacing: 2) {
             (Text("\(Chart.ordinal(house)) house · \(Lore.houseNames[house - 1])").bold().foregroundColor(Ink.maroon)
-                + Text("   \(Names.signs[sign]). \(matters.prefix(1).uppercased() + matters.dropFirst())."))
+                + Text("   \(Names.rashi(sign)). \(matters.prefix(1).uppercased() + matters.dropFirst())."))
                 .font(Ink.times(10.6)).fixedSize(horizontal: false, vertical: true)
             ForEach(chart.limbs(ofHouse: house)) { limb in
                 (Text(limb.title + ". ").bold() + Text(self.limbLine(limb))).font(Ink.times(9.7)).fixedSize(horizontal: false, vertical: true)

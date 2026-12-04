@@ -42,7 +42,7 @@ struct EdgesCard: View {
                 let across = (sign + (ahead ? 1 : 11)) % 12
                 let raman = ahead && gap < EdgesCard.spread && store.ayanamsa != "raman" ? " B.V. Raman's ayanamsa places it there." : ""
                 found.append(Edge(id: p.code + "-sign", code: p.code,
-                                  words: "\(p.name) stands at \(Names.dms(inSign)) \(Names.signs[sign]), \(Names.dms(gap)) \(ahead ? "before" : "past") the edge of \(Names.signs[across]). It would stand in \(Names.signs[across]), the \(Chart.ordinal(chart.house(ofSign: across))) house, with \(carried(gap, ahead: ahead, speed: p.speed)).\(raman)"))
+                                  words: "\(p.name) stands at \(Names.dms(inSign)) \(Names.rashi(sign)), \(Names.dms(gap)) \(ahead ? "before" : "past") the edge of \(Names.rashi(across)). It would stand in \(Names.rashi(across)), the \(Chart.ordinal(chart.house(ofSign: across))) house, with \(carried(gap, ahead: ahead, speed: p.speed)).\(raman)"))
             }
             // the Moon's nakshatra opens the dashas, the lagna's colours the person: their edges matter most
             guard p.code == "Mo" || p.code == "As" else { continue }
@@ -150,17 +150,17 @@ struct AnnualCard: View {
                             Text("The Sun returns on \(Names.date(julianDay: year.jd).formatted(format)).").fontWeight(.medium)
                             Button("Go there") { store.go(to: year.jd) }.controlSize(.small).help("Move the whole desk to that moment")
                         }
-                        Text("The year's lagna is \(Names.signs[year.asc.sign]) at \(Names.dms(year.asc.deg)), the \(Chart.ordinal(chart.house(ofSign: year.asc.sign))) house of the birth chart: \(Lore.houses[chart.house(ofSign: year.asc.sign) - 1]) colour the year.")
+                        Text("The year's lagna is \(Names.rashi(year.asc.sign)) at \(Names.dms(year.asc.deg)), the \(Chart.ordinal(chart.house(ofSign: year.asc.sign))) house of the birth chart: \(Lore.houses[chart.house(ofSign: year.asc.sign) - 1]) colour the year.")
                             .fixedSize(horizontal: false, vertical: true)
                         HStack(spacing: 6) {
                             Text("Muntha is in")
-                            Button(Names.signs[muntha]) { store.pick = .sign(muntha) }.buttonStyle(.bordered).controlSize(.small)
+                            Button(Names.rashi(muntha)) { store.pick = .sign(muntha) }.buttonStyle(.bordered).controlSize(.small)
                             Text("the \(Chart.ordinal(house)) house of the year, the \(Chart.ordinal(chart.house(ofSign: muntha))) of the birth.")
                         }
                         HStack(spacing: 6) {
                             Text("Its lord is")
                             Button(Names.lords[lord] ?? lord) { store.pick = .graha(lord) }.buttonStyle(.bordered).controlSize(.small).tint(Tint.graha(lord)).help(Help.graha(lord))
-                            Text(year.graha(lord).map { "in \(Names.signs[$0.sign]), the \(Chart.ordinal(year.house(ofSign: $0.sign))) house of the year." } ?? "")
+                            Text(year.graha(lord).map { "in \(Names.rashi($0.sign)), the \(Chart.ordinal(year.house(ofSign: $0.sign))) house of the year." } ?? "")
                         }
                         Text("Muntha is the birth lagna carried forward one sign for each year of life. The house it falls in names where the year's attention gathers: \(Lore.houses[house - 1]). \([6, 8, 12].contains(house) ? "In the \(Chart.ordinal(house)) it is read as a year that works through \(house == 6 ? "service and effort" : house == 8 ? "depth and renewal" : "release and rest")." : "")")
                             .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)

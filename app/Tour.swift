@@ -29,16 +29,16 @@ extension Chart {
         let list = { (items: [String]) in items.prefix(3).joined(separator: "; ") }
         return [
             TourStep(title: "The lagna", words: said("The lagna") + " Every house is counted from this sign.",
-                     detail: "Houses are whole signs from \(Names.signs[asc.sign]). The lagna stands at \(Names.dms(asc.deg)) in \(asc.nak_name), pada \(asc.pada).",
+                     detail: "Houses are whole signs from \(Names.rashi(asc.sign)). The lagna stands at \(Names.dms(asc.deg)) in \(asc.nak_name), pada \(asc.pada).",
                      tryIt: "Rest the pointer on any sign of the chart. The panel below says which house it is, who rules it and who looks at it.",
                      workspace: "Overview", pick: .sign(asc.sign), card: "chart:0"),
             TourStep(title: "The lord of the lagna", words: "\(name(lagnaLord)) rules the rising sign and so carries the whole chart."
                         + (weighed.map { w in (w.supports.isEmpty ? "" : " What supports it: \(list(w.supports)).") + (w.strains.isEmpty ? "" : " What asks more of it: \(list(w.strains)).") } ?? ""),
-                     detail: lordGraha.map { "It stands at \(Names.dms($0.deg)) \(Names.signs[$0.sign]) in \($0.nak_name), pada \($0.pada); navamsa \(Names.signs[$0.vargas[5]])." } ?? "",
+                     detail: lordGraha.map { "It stands at \(Names.dms($0.deg)) \(Names.rashi($0.sign)) in \($0.nak_name), pada \($0.pada); navamsa \(Names.rashi($0.vargas[5]))." } ?? "",
                      tryIt: "In the chart, orange marks the signs it aspects and green the signs it rules. Below, click a fact such as Dignity or Navamsa to read what it means.",
                      workspace: "Overview", pick: .graha(lagnaLord), card: "chart:0"),
             TourStep(title: "The Moon", words: said("The Moon") + " The Moon is the mind, and its sign is read as a second lagna.",
-                     detail: moon.map { "Chandra lagna is \(Names.signs[$0.sign]). Vimshottari opens in the dasha of \(name($0.nak_lord)), lord of \($0.nak_name)." } ?? "",
+                     detail: moon.map { "Chandra lagna is \(Names.rashi($0.sign)). Vimshottari opens in the dasha of \(name($0.nak_lord)), lord of \($0.nak_name)." } ?? "",
                      tryIt: "Compare the Chandra chart with the Rasi chart beside it. What holds from both lagnas is firm.",
                      workspace: "Overview", pick: .graha("Mo"), card: "chart:0"),
             TourStep(title: "The Sun and the lunar day", words: said("The Sun") + " The Sun is the self and vitality; the Moon's distance from it gives the lunar day of birth.",
@@ -146,7 +146,7 @@ extension Help {
         case "reading": return "Sentences drawn from the same figures the other cards show; nothing here is computed apart from them."
         case "shadbala": return "The six strengths follow B.V. Raman's Graha and Bhava Balas. Planetary war is left out. Cheshta and drik bala can differ from other programs by a few virupas. The last row is the ratio to the required minimum."
         case "ashtakavarga": return "Bhinnashtakavarga for each of the seven grahas and their sum, 337 bindus over the twelve signs, shown before any reduction."
-        case "bala-sky", "bala-table", "bala-keys", "bala-relations", "bala-charts": return "The rules follow Light on Life (de Fouw and Svoboda), chapters 4 and 9. Friendship is the natural relationship of its table 4.3. Combustion uses its table 9.1 and states the distance from the Sun, since the closer a graha stands the stronger the combustion. The Moon is read by its light: new within 30° of the Sun, dark within 72° of it, full within 30° of the full point, bright between. A birth within about half a day of an exact new or full Moon is an eclipse when the lights stand close enough to a node: within 12°30′ for a lunar eclipse, 18°30′ for a solar one. Combustion is graded by degrees from the Sun: totally within 3°, seriously within 6°, generally within 9°. Planetary war goes to the higher latitude. The nodes are exalted in Vrischika and debilitated in Vrishabha."
+        case "bala-sky", "bala-table", "bala-keys", "bala-relations", "bala-charts": return "The rules follow Light on Life (de Fouw and Svoboda), chapters 4 and 9. Friendship is the natural relationship of its table 4.3. Combustion uses its table 9.1 and states the distance from the Sun, since the closer a graha stands the stronger the combustion. The Moon is read by its light: new within 30° of the Sun, dark within 72° of it, full within 30° of the full point, bright between. A birth within about half a day of an exact new or full Moon is an eclipse when the lights stand close enough to a node: within 12°30′ for a lunar eclipse, 18°30′ for a solar one. Combustion is graded by degrees from the Sun: totally within 3°, seriously within 6°, generally within 9°. Planetary war goes to the higher latitude. The nodes are exalted in Vrischika (Scorpio) and debilitated in Vrishabha."
         case "avasthas": return "Baladi by degree and the sign's parity; Jagradadi and Deeptadi by dignity, friendship and combustion."
         case "yogas": return "Rules in their commonly taught forms from Phaladipika and Parashara. Benefics are Mercury, Jupiter and Venus; aspects are full graha drishti by sign. Where schools differ, both forms are listed with the rule in the name."
         case "aspects": return "Full graha drishti by whole sign: the 7th for all; Mars also the 4th and 8th, Jupiter the 5th and 9th, Saturn the 3rd and 10th."

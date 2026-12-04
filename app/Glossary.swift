@@ -40,11 +40,11 @@ enum Glossary {
         ("Kendra", "The kendras: houses 1, 4, 7 and 10. Grahas here act strongly and visibly.", "Guide"),
         ("Trikona", "The trikonas: houses 1, 5 and 9, the houses of fortune and merit.", "Guide"),
         ("Dusthana", "The difficult houses: 6, 8 and 12. Houses of effort and release. Grahas here, and these houses' lords, work through service, depth and letting go, and build the capacity to meet what comes.", "Guide"),
-        ("Gandanta", "The joint where a water sign and a nakshatra end together and a fire sign begins: the last 3°20′ of Karka, Vrischika and Meena and the first 3°20′ of Mesha, Simha and Dhanu. A point there is read as weak for outer matters.", nil),
+        ("Gandanta", "The joint where a water sign and a nakshatra end together and a fire sign begins: the last 3°20′ of Karka (Cancer), Vrischika (Scorpio) and Meena (Pisces) and the first 3°20′ of Mesha (Aries), Simha (Leo) and Dhanu. A point there is read as weak for outer matters.", nil),
         ("Planetary war (graha yuddha)", "Two of Mars, Mercury, Jupiter, Venus and Saturn within one degree of longitude. The graha with the higher latitude, read from the ephemeris, prevails and gains; the other is weakened. Many books name the lower longitude instead.", nil),
         ("Muhurta", "Choosing a time to begin. The day's five limbs, the rising sign and the planetary hour are weighed against the birth chart: Saravali 7 reads a house's matters as helped under the rising sign, weekday and hour of its lord.", nil),
         ("Hora", "The planetary hour: a twelfth of the day or of the night, each ruled by a graha, the first of the day by the lord of the weekday. Also the name of the second varga.", nil),
-        ("Mulatrikona", "The part of one sign where a graha is strongest for good, stronger than in its own sign: the Sun in Simha 0–20°, the Moon in Vrishabha 4–30°, Mars in Mesha 0–12°, Mercury in Kanya 16–20°, Jupiter in Dhanu 0–10°, Venus in Tula 0–15°, Saturn in Kumbha 0–20°.", nil),
+        ("Mulatrikona", "The part of one sign where a graha is strongest for good, stronger than in its own sign: the Sun in Simha (Leo) 0–20°, the Moon in Vrishabha (Taurus) 4–30°, Mars in Mesha (Aries) 0–12°, Mercury in Kanya (Virgo) 16–20°, Jupiter in Dhanu (Sagittarius) 0–10°, Venus in Tula (Libra) 0–15°, Saturn in Kumbha (Aquarius) 0–20°.", nil),
         ("Dig bala", "Directional strength: Mercury and Jupiter in the 1st house, the Moon and Venus in the 4th, Saturn in the 7th, the Sun and Mars in the 10th. In the house opposite the graha is without it.", nil),
         ("Vedha", "An opening through which a transit's good is lost. Counted from the birth Moon, each favourable place of a graha has one other place; a graha standing there cancels the favourable passage while it stays.", nil),
         ("Upachaya", "The growing houses: 3, 6, 10 and 11. Their results improve with time and effort; malefics do well here.", "Guide"),
@@ -66,15 +66,15 @@ enum Glossary {
         for code in ["Su", "Mo", "Ma", "Me", "Ju", "Ve", "Sa", "Ra", "Ke"] {
             let g = chart?.graha(code)
             list.append(GlossaryEntry(term: "\(Names.lords[code] ?? code) (\(g?.name ?? code))", group: "Grahas", words: Help.graha(code),
-                                      here: g.map { "Here: in \(Names.signs[$0.sign]), the \(Chart.ordinal(chart!.house(ofSign: $0.sign))) house, in \($0.nak_name)." } ?? "", pick: .graha(code)))
+                                      here: g.map { "Here: in \(Names.rashi($0.sign)), the \(Chart.ordinal(chart!.house(ofSign: $0.sign))) house, in \($0.nak_name)." } ?? "", pick: .graha(code)))
         }
         for sign in 0..<12 {
             let here = chart.map { c in "Here: the \(Chart.ordinal(c.house(ofSign: sign))) house" + (c.grahas.filter { $0.sign == sign }.isEmpty ? ", empty." : ", holding \(c.grahas.filter { $0.sign == sign }.map(\.id).joined(separator: " ")).") } ?? ""
-            list.append(GlossaryEntry(term: "\(Names.signs[sign]) (\(Names.signsWestern[sign]))", group: "Signs",
+            list.append(GlossaryEntry(term: "\(Names.rashi(sign))", group: "Signs",
                                       words: Lore.sign(sign) + " Ruled by \(Names.lords[Chart.signLords[sign]] ?? "").", here: here, pick: .sign(sign)))
         }
         for house in 1...12 {
-            let here = chart.map { c in "Here: \(Names.signs[c.sign(ofHouse: house)]), ruled by \(Names.lords[c.lord(ofHouse: house)] ?? "")." } ?? ""
+            let here = chart.map { c in "Here: \(Names.rashi(c.sign(ofHouse: house))), ruled by \(Names.lords[c.lord(ofHouse: house)] ?? "")." } ?? ""
             list.append(GlossaryEntry(term: "\(Chart.ordinal(house)) house · \(Lore.houseNames[house - 1])", group: "Houses",
                                       words: Lore.houses[house - 1].prefix(1).uppercased() + Lore.houses[house - 1].dropFirst() + ". It is \(Lore.houseKind(house)).",
                                       here: here, pick: chart.map { .sign($0.sign(ofHouse: house)) }, workspace: "Guide"))
@@ -82,7 +82,7 @@ enum Glossary {
         let lords = ["Ke", "Ve", "Su", "Mo", "Ma", "Ra", "Ju", "Sa", "Me"], names = chart?.grahas.first?.nak_name == nil ? [] : nakshatraNames
         for index in 0..<27 {
             let start = Double(index) * 360 / 27, end = start + 360 / 27
-            let span = { (lon: Double) in "\(Names.dms(lon.truncatingRemainder(dividingBy: 30)).replacingOccurrences(of: "\u{2033}", with: "").dropLast(3)) \(Names.signs[Int(lon / 30) % 12])" }
+            let span = { (lon: Double) in "\(Names.dms(lon.truncatingRemainder(dividingBy: 30)).replacingOccurrences(of: "\u{2033}", with: "").dropLast(3)) \(Names.rashi(Int(lon / 30) % 12))" }
             let inside = chart?.grahas.filter { $0.nak == index }.map(\.id) ?? []
             list.append(GlossaryEntry(term: names.isEmpty ? nakshatraNames[index] : names[index], group: "Nakshatras",
                                       words: "From \(span(start)) to \(span(end - 0.0001)). Ruled by \(Names.lords[lords[index % 9]] ?? ""). \(Lore.nakshatra(index))",

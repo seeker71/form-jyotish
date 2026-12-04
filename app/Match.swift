@@ -103,7 +103,7 @@ enum Match {
         let apart = (b.sign - a.sign + 12) % 12 + 1
         let bp: Double = [2, 12, 5, 9, 6, 8].contains(apart) ? 0 : 7
         let eased = bp == 0 && (la == lb || maitriPoints[la][lb] >= 5)
-        list.append(Koota(name: "Bhakoot", looksAt: "the two Moon signs, counted from each other", first: Names.signs[a.sign], second: "\(Names.signs[b.sign]), \(Chart.ordinal(apart)) from the first", points: bp, of: 7,
+        list.append(Koota(name: "Bhakoot", looksAt: "the two Moon signs, counted from each other", first: Names.rashi(a.sign), second: "\(Names.rashi(b.sign)), \(Chart.ordinal(apart)) from the first", points: bp, of: 7,
                           words: bp > 0 ? "The Moon signs stand well from each other: feeling flows between them."
                                         : "The signs stand \(apart == 2 || apart == 12 ? "2nd and 12th" : apart == 5 || apart == 9 ? "5th and 9th" : "6th and 8th") from each other, a placing read as asking for attention to \(apart == 2 || apart == 12 ? "shared resources" : apart == 5 || apart == 9 ? "family and children" : "health and adjustment")." + (eased ? " Their lords are the same or friends, which many teachers hold to lift this." : "")))
         let na = nadi(a.nak), nb = nadi(b.nak), np: Double = na == nb ? 0 : 8
@@ -171,7 +171,7 @@ struct MatchCard: View {
                 let name = others.first(where: { $0.id == (otherID ?? others.first?.id) })?.name ?? "Second"
                 let kootas = swapped ? Match.kootas(from: theirs, to: mine) : Match.kootas(from: mine, to: theirs)
                 let total = kootas.reduce(0) { $0 + $1.points }
-                Text("\(swapped ? name : here)'s Moon: \(Names.signs[(swapped ? theirs : mine).sign]), \(Glossary.nakshatraNames[(swapped ? theirs : mine).nak]).   \(swapped ? here : name)'s Moon: \(Names.signs[(swapped ? mine : theirs).sign]), \(Glossary.nakshatraNames[(swapped ? mine : theirs).nak]).")
+                Text("\(swapped ? name : here)'s Moon: \(Names.rashi((swapped ? theirs : mine).sign)), \(Glossary.nakshatraNames[(swapped ? theirs : mine).nak]).   \(swapped ? here : name)'s Moon: \(Names.rashi((swapped ? mine : theirs).sign)), \(Glossary.nakshatraNames[(swapped ? mine : theirs).nak]).")
                     .foregroundStyle(.secondary)
                 VStack(alignment: .leading, spacing: 5) {
                     ForEach(kootas) { k in
