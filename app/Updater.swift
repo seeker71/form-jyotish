@@ -85,7 +85,7 @@ final class Updater: ObservableObject {
         // a newer copy already in place needs only the restart
         if let current = Updater.build, let disk = Updater.onDisk(), disk > current { Updater.relaunch(Bundle.main.bundleURL) }
         Updater.installStagedAndRelaunch()
-        state = .failed("The update could not be put in place. Move Form Jyotish to the Applications folder and start it again.")
+        state = .failed("The update could not be put in place. Move Sol Vedic to the Applications folder and start it again.")
     }
 
     /// Ask GitHub for the latest release and fetch it when it is newer than this build.
@@ -230,7 +230,7 @@ enum UpdateHelper {
             try? files.removeItem(at: packed)
             guard unzip.terminationStatus == 0, build(of: arriving.appendingPathComponent("FormJyotish.app")) == latest else {
                 try? files.removeItem(at: arriving)
-                return .failed("Build \(latest) could not be unpacked as Form Jyotish and was discarded.")
+                return .failed("Build \(latest) could not be unpacked as Sol Vedic and was discarded.")
             }
             try? files.removeItem(at: folder)
             try files.moveItem(at: arriving, to: folder)

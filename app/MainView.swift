@@ -59,7 +59,7 @@ struct MainView: View {
         case .fetching(let build):
             banner("An update is available (build \(build)). Fetching it now…", action: nil)
         case .ready(let build):
-            banner("Build \(build) is ready. It installs the next time Form Jyotish starts.", action: ("Restart now", { updater.restartNow() }))
+            banner("Build \(build) is ready. It installs the next time Sol Vedic starts.", action: ("Restart now", { updater.restartNow() }))
         case .failed(let why):
             banner(why, action: ("Dismiss", { updater.state = .idle }))
         }
@@ -362,7 +362,7 @@ struct ChartSettings: View {
             Button { updater.check(byHand: true) } label: { Label("Check for updates", systemImage: "arrow.down.circle") }
             // the running build, in plain sight beside the button that asks for a newer one
             Text((Bundle.main.infoDictionary?["CFBundleVersion"] as? String).map { "This is build \($0)" } ?? "Running from source")
-                .font(.callout).foregroundStyle(.primary).help("The build of Form Jyotish that is running")
+                .font(.callout).foregroundStyle(.primary).help("The build of Sol Vedic that is running")
             notice
                 .help("Ask GitHub now whether a newer build is published. A newer build is fetched and installs at the next start.")
                 .help("Add a chart for another person or moment")

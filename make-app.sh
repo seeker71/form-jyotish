@@ -43,7 +43,7 @@ cat > "$app/Contents/Info.plist" <<PLIST
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-  <key>CFBundleName</key><string>Form Jyotish</string>
+  <key>CFBundleName</key><string>Sol Vedic</string>
   <key>CFBundleIdentifier</key><string>org.coherence.FormJyotish</string>
   <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundleExecutable</key><string>FormJyotish</string>

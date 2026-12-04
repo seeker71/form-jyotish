@@ -239,7 +239,7 @@ struct Report {
                     OmSeal().frame(width: 36, height: 36).at(288, 34)
                 }
                 content()
-                Text("Form Jyotish · calculated by the Form engine from JPL DE440 · \(Names.ayanamsas[chart.ayanamsa_mode] ?? chart.ayanamsa_mode) ayanamsa, \(chart.node) node")
+                Text("Sol Vedic · calculated by the Form engine from JPL DE440 · \(Names.ayanamsas[chart.ayanamsa_mode] ?? chart.ayanamsa_mode) ayanamsa, \(chart.node) node")
                     .font(.system(size: 7)).at(60, 740)
                 Text("\(name) • \(number)").font(.system(size: 8)).frame(width: 478, alignment: .trailing).at(60, 739)
             }

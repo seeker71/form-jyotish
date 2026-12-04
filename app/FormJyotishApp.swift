@@ -401,7 +401,7 @@ struct FormJyotishApp: App {
     }
 
     var body: some Scene {
-        WindowGroup("Form Jyotish") {
+        WindowGroup("Sol Vedic") {
             MainView()
                 .environmentObject(store)
                 .environmentObject(updater)
