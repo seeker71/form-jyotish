@@ -163,6 +163,43 @@ extension Report {
         }
     }
 
+    /// Jaimini's Ishta Devata on a page of its own: how it is found in this chart, who the deity is and what
+    /// the deity stands for, and how the tradition honours them.
+    func ishtaPage(_ number: Int) -> AnyView {
+        let j = chart.jaimini, ak = j.karakas.first ?? "", found = chart.ishta
+        let name = { (code: String) in Names.lords[code] ?? code }
+        let line = { (head: String, rest: String) in (Text(head).bold() + Text("  " + rest)).font(Ink.times(10.8)).fixedSize(horizontal: false, vertical: true) }
+        let how: String = found.byLord
+            ? "No graha stands in \(Names.rashi(found.sign)) in the navamsa, so its lord, \(name(found.grahas[0])), shows the Ishta Devata."
+            : "In the navamsa \(found.grahas.map(name).joined(separator: " and ")) stand\(found.grahas.count == 1 ? "s" : "") in \(Names.rashi(found.sign)), and so show\(found.grahas.count == 1 ? "s" : "") the Ishta Devata." + (found.grahas.count > 1 ? " Where more than one graha stands there, the strongest is followed first; each is given below." : "")
+        return page(number, title: "Jaimini") {
+            title("Jaimini: Ishta Devata", y: 76)
+            rule(x: 65, y: 95, width: 468)
+            VStack(alignment: .leading, spacing: 7) {
+                subhead("How it is found")
+                prose("The Ishta Devata is the form of the divine a person is naturally drawn to, the one who guides the soul toward release. Jaimini reads it from the navamsa: take the karakamsa, the sign the atmakaraka holds there, and look to the twelfth sign from it, the house of liberation counted from the soul's own place.", size: 10.4)
+                prose("In this chart the atmakaraka is \(["Su", "Mo"].contains(ak) ? "the " : "")\(name(ak)). Its navamsa sign, the karakamsa, is \(Names.rashi(j.karakamsa)). The twelfth from it is \(Names.rashi(found.sign)). \(how)", size: 10.8)
+                ForEach(found.grahas, id: \.self) { code in
+                    if let deity = Lore.ishtaDevata[code] {
+                        VStack(alignment: .leading, spacing: 4) {
+                            subhead("\(deity.name), through \(name(code))").padding(.top, 6)
+                            line("Who", "\(deity.name) is the deity Jaimini gives to \(name(code)). In the line of teaching that names a form of Vishnu for every graha, after Parashara, \(name(code)) is \(deity.avatara).")
+                            line("Qualities", deity.qualities.prefix(1).uppercased() + deity.qualities.dropFirst() + ".")
+                            line("Mantra", deity.mantra + ".")
+                            line("Day", deity.day + ".")
+                            line("How to honour", "Offer \(deity.honour). A little done daily and with attention counts for more than much done rarely: a few minutes with the mantra, a lamp lit, the deity kept in mind at the start of the day.")
+                        }
+                    }
+                }
+                subhead("In daily life").padding(.top, 6)
+                prose("The Ishta Devata is honoured less by ritual than by living the deity's qualities: what the deity stands for is what the soul is asked to grow into. The mantra is traditionally repeated 108 times, on a mala, at the same hour each day, and most of all on the deity's own day.", size: 10.4)
+                prose("Teachers differ on the fine points: some take only the strongest graha in that sign, some read the deity as a form of Vishnu alone, and some count from the karakamsa in the birth chart. The rule used here is stated above so that it can be checked against one's own teacher.", size: 10)
+                closing.padding(.top, 4)
+            }
+            .frame(width: 452, alignment: .leading).at(74, 106)
+        }
+    }
+
     func voicePage(_ number: Int) -> AnyView {
         page(number, title: "Sources and Voice") {
             title("How to Read This Report", y: 76)

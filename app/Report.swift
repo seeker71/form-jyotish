@@ -439,6 +439,7 @@ struct Report {
         makers += wordPages
         makers += housePages
         makers.append(jaiminiPage)
+        makers.append(ishtaPage)
         makers.append(mahasReadPage)
         makers += dashaPages
         makers += kpPages

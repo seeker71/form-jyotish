@@ -127,6 +127,8 @@ struct AnnualCard: View {
             bySign[g.sign, default: []].append(ChartMark(code: g.id, label: "\(g.id)\(back ? "℞" : "") \(Int(g.deg))°", retro: back))
         }
         bySign[muntha, default: []].append(ChartMark(code: "Mu", label: "Mu", sign: muntha))
+        bySign[sky.bhrigu.sign, default: []].append(ChartMark(code: "BP", label: "BP \(ChartMark.degrees(sky.bhrigu.deg, minutes: store.chartMinutes))", sign: sky.bhrigu.sign,
+                                                              note: "The year's Bhrigu point: midway between the Moon and Rahu of the annual chart"))
         return bySign
     }
 
@@ -144,7 +146,7 @@ struct AnnualCard: View {
                 let format = Date.FormatStyle(date: .abbreviated, time: .shortened, timeZone: store.zone)
                 let lord = Chart.signLords[muntha], house = year.house(ofSign: muntha)
                 HStack(alignment: .top, spacing: 18) {
-                    ChartView(style: store.style, title: "Varsha", ascSign: year.asc.sign, marks: marks(year, muntha: muntha)).frame(width: 240, height: 240)
+                    ChartView(style: store.style, title: "", ascSign: year.asc.sign, marks: marks(year, muntha: muntha)).frame(width: 240, height: 240)
                     VStack(alignment: .leading, spacing: 6) {
                         HStack(spacing: 8) {
                             Text("The Sun returns on \(Names.date(julianDay: year.jd).formatted(format)).").fontWeight(.medium)
@@ -162,6 +164,8 @@ struct AnnualCard: View {
                             Button(Names.lords[lord] ?? lord) { store.pick = .graha(lord) }.buttonStyle(.bordered).controlSize(.small).tint(Tint.graha(lord)).help(Help.graha(lord))
                             Text(year.graha(lord).map { "in \(Names.rashi($0.sign)), the \(Chart.ordinal(year.house(ofSign: $0.sign))) house of the year." } ?? "")
                         }
+                        Text("The year's Bhrigu point, midway between the year's Moon and Rahu, stands at \(Names.dms(year.bhrigu.deg)) \(Names.rashi(year.bhrigu.sign)), the \(Chart.ordinal(year.house(ofSign: year.bhrigu.sign))) house of the year and the \(Chart.ordinal(chart.house(ofSign: year.bhrigu.sign))) of the birth. The birth chart's own Bhrigu point, in \(Names.rashi(chart.bhrigu.sign)), falls in the \(Chart.ordinal(year.house(ofSign: chart.bhrigu.sign))) house of the year.")
+                            .fixedSize(horizontal: false, vertical: true)
                         Text("Muntha is the birth lagna carried forward one sign for each year of life. The house it falls in names where the year's attention gathers: \(Lore.houses[house - 1]). \([6, 8, 12].contains(house) ? "In the \(Chart.ordinal(house)) it is read as a year that works through \(house == 6 ? "service and effort" : house == 8 ? "depth and renewal" : "release and rest")." : "")")
                             .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                     }
