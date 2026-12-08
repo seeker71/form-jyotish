@@ -35,7 +35,7 @@ extension Report {
                 }
                 closing.padding(.top, 6)
             }
-            .frame(width: 452, alignment: .leading).at(74, 108)
+            .fitted(from: 108)
         }
     }
 
@@ -59,21 +59,12 @@ extension Report {
         }
     }
 
-    func weighedPage(_ grahas: [Graha], part: Int) -> (Int) -> AnyView {
-        { number in
-            self.page(number, title: "The Grahas Weighed #\(part)") {
-                self.title("Each Graha: What Supports It and What Asks More of It", y: 76)
-                self.rule(x: 65, y: 95, width: 468)
-                VStack(alignment: .leading, spacing: 10) {
-                    ForEach(grahas) { self.weighed($0) }
-                    if part == 2 {
-                        self.prose("The stern words of the tradition are kept so they can be looked up. A debilitated graha gives through effort; a dusthana works through service, depth or release; an aspect of Saturn or Mars asks for patience or courage. Each is a place where strength is gained by use.", size: 10)
-                        self.closing
-                    }
-                }
-                .frame(width: 452, alignment: .leading).at(74, 106)
-            }
-        }
+    /// The nine grahas weighed, on as many pages as their factors need.
+    var weighedPages: [(Int) -> AnyView] {
+        var pieces = chart.grahas.map { Piece(view: AnyView(self.weighed($0))) }
+        pieces.append(Piece(view: AnyView(prose("The stern words of the tradition are kept so they can be looked up. A debilitated graha gives through effort; a dusthana works through service, depth or release; an aspect of Saturn or Mars asks for patience or courage. Each is a place where strength is gained by use.", size: 10))))
+        pieces.append(Piece(view: AnyView(closing)))
+        return flow(header: "The Grahas Weighed", title: "Each Graha: What Supports It and What Asks More of It", pieces: pieces)
     }
 
     private func yogaLine(_ yoga: Yoga) -> String {
@@ -83,39 +74,23 @@ extension Report {
         return line
     }
 
-    /// The yogas, eight to a page: each with its rule, the tradition's reading, a reading to work with, and
-    /// the standing of its grahas.
+    /// The yogas, group by group, on as many pages as they need: each with its rule, the tradition's reading,
+    /// a reading to work with, and the standing of its grahas.
     var yogaPages: [(Int) -> AnyView] {
-        let all = chart.yogas, size = 8
-        let parts: [[Yoga]] = all.isEmpty ? [[]] : stride(from: 0, to: all.count, by: size).map { Array(all[$0..<min($0 + size, all.count)]) }
-        return parts.enumerated().map { index, part in { number in self.yogaPage(number, part: part, index: index, last: index == parts.count - 1) } }
-    }
-
-    private func yogaPage(_ number: Int, part: [Yoga], index: Int, last: Bool) -> AnyView {
         var order: [String] = []
-        for yoga in part where !order.contains(yoga.group) { order.append(yoga.group) }
-        return page(number, title: "Yogas #\(index + 1)") {
-            title("Yogas Formed in the Chart", y: 76)
-            rule(x: 65, y: 95, width: 468)
-            VStack(alignment: .leading, spacing: 8) {
-                if index == 0 { prose(Lore.yogaPrinciple, size: 10) }
-                if chart.yogas.isEmpty { prose("None of the yogas the engine knows is formed in this chart.") }
-                ForEach(order, id: \.self) { group in
-                    VStack(alignment: .leading, spacing: 3) {
-                        subhead(group)
-                        ForEach(part.filter { $0.group == group }) { yoga in
-                            (Text(yoga.name).bold() + Text(yoga.grahas.isEmpty ? "" : "  (" + yoga.grahas.joined(separator: ", ") + ")") + Text(yogaLine(yoga)))
-                                .font(Ink.times(10.2)).fixedSize(horizontal: false, vertical: true)
-                        }
-                    }
-                }
-                if last {
-                    prose("A yoga gives in the periods of the grahas that form it. Points of attention name where the chart asks for awareness; the same teachers read them as places of growth. The readings follow Mantreswara's Phaladipika and Parashara.", size: 10).padding(.top, 4)
-                    closing
-                }
+        for yoga in chart.yogas where !order.contains(yoga.group) { order.append(yoga.group) }
+        var pieces = [Piece(view: AnyView(prose(Lore.yogaPrinciple, size: 10)))]
+        if chart.yogas.isEmpty { pieces.append(Piece(view: AnyView(prose("None of the yogas the engine knows is formed in this chart.")))) }
+        for group in order {
+            for yoga in chart.yogas where yoga.group == group {
+                let line = (Text(yoga.name).bold() + Text(yoga.grahas.isEmpty ? "" : "  (" + yoga.grahas.joined(separator: ", ") + ")") + Text(yogaLine(yoga)))
+                    .font(Ink.times(10.2)).fixedSize(horizontal: false, vertical: true)
+                pieces.append(Piece(group: group, gap: 3, view: AnyView(line)))
             }
-            .frame(width: 452, alignment: .leading).at(74, 106)
         }
+        pieces.append(Piece(gap: 12, view: AnyView(prose("A yoga gives in the periods of the grahas that form it. Points of attention name where the chart asks for awareness; the same teachers read them as places of growth. The readings follow Mantreswara's Phaladipika and Parashara.", size: 10))))
+        pieces.append(Piece(gap: 8, view: AnyView(closing)))
+        return flow(header: "Yogas", title: "Yogas Formed in the Chart", pieces: pieces)
     }
 
     /// Jaimini's reading on one page: the seven chara karakas, the twelve arudha padas and the Chara dasha.
@@ -159,7 +134,7 @@ extension Report {
                 columns(periods)
                 closing.padding(.top, 4)
             }
-            .frame(width: 452, alignment: .leading).at(74, 106)
+            .fitted(from: 106)
         }
     }
 
@@ -196,7 +171,7 @@ extension Report {
                 prose("Teachers differ on the fine points: some take only the strongest graha in that sign, some read the deity as a form of Vishnu alone, and some count from the karakamsa in the birth chart. The rule used here is stated above so that it can be checked against one's own teacher.", size: 10)
                 closing.padding(.top, 4)
             }
-            .frame(width: 452, alignment: .leading).at(74, 106)
+            .fitted(from: 106)
         }
     }
 
@@ -216,11 +191,11 @@ extension Report {
                 prose("Planetary war (graha yuddha) is left out of the shadbala count. Cheshta and drik bala follow B.V. Raman and can differ from other programs by a few virupas. Dasha dates use a year of 365.25 days. " + Lore.schools)
                 closing.padding(.top, 4)
             }
-            .frame(width: 452, alignment: .leading).at(74, 108)
+            .fitted(from: 108)
         }
     }
 
     var wordPages: [(Int) -> AnyView] {
-        [weighedPage(Array(chart.grahas.prefix(5)), part: 1), weighedPage(Array(chart.grahas.dropFirst(5)), part: 2)] + yogaPages
+        weighedPages + yogaPages
     }
 }

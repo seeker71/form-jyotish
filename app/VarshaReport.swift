@@ -66,7 +66,7 @@ struct VarshaReport {
                     }
                 }
             }
-            .frame(width: 452, alignment: .leading).at(74, 106)
+            .fitted(from: 106)
         }
     }
 
@@ -121,10 +121,10 @@ struct VarshaReport {
         return natal.page(number, title: "Varshaphala") {
             natal.title("Varshaphala for \(span) • Completed year \(varsha.age) • Running year \(varsha.age + 1)", y: 76)
             natal.heading("Birth Details", from: 66, to: 284, y: 104)
-            natal.facts(born, x: 72, y: 132, labelWidth: 96)
+            natal.facts(born, x: 72, y: 132, labelWidth: 96, valueWidth: 108)
             Rectangle().fill(Ink.rule).frame(width: 0.7, height: 330).at(299, 122)
             natal.heading("Varshaphala Details", from: 310, to: 532, y: 104)
-            natal.facts(year, x: 316, y: 132, labelWidth: 96)
+            natal.facts(year, x: 316, y: 132, labelWidth: 96, valueWidth: 108)
             Text("Balance of dasha at birth: \(natal.dashaAtBirth.balance)").font(Ink.times(11)).at(72, 452)
             Text("The Varshaphala is cast for the true solar return: the moment the Sun comes back to the exact place among the stars that it held at birth, seen from the birth place. The year runs from that moment to the next return.")
                 .font(Ink.times(9.5)).italic().frame(width: 216, alignment: .leading).at(316, 452)

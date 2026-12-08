@@ -32,25 +32,12 @@ extension Report {
         }
     }
 
+    /// The twelve houses, on as many pages as their limbs need.
     var housePages: [(Int) -> AnyView] {
-        let parts = [[1, 2], [3, 4], [5, 6], [7, 8], [9, 10], [11, 12]]
-        return parts.enumerated().map { index, houses in
-            { number in
-                self.page(number, title: "The Houses Judged #\(index + 1)") {
-                    self.title("The Twelve Houses, Each Judged by Three Limbs", y: 76)
-                    self.rule(x: 65, y: 95, width: 468)
-                    VStack(alignment: .leading, spacing: 9) {
-                        if index == 0 {
-                            Text("A house is read from three limbs: the house itself, its lord, and its karaka, the graha with a natural affinity for its matters. For each limb the page sets what supports it beside what asks more of it. Where the three agree the reading is firm; where they differ it stays mixed. Strength says how fully a graha can act; whether it eases or asks more comes from its nature and the houses it rules. The method is the one Hart de Fouw and Robert Svoboda teach in Light on Life, from Mantreswara's Phaladipika, chapter 15, verses 1 and 6.")
-                                .font(Ink.times(10)).fixedSize(horizontal: false, vertical: true)
-                        }
-                        ForEach(houses, id: \.self) { self.houseBlock($0) }
-                        if index == parts.count - 1 { Text(Lore.balance).font(Ink.times(10)).italic().fixedSize(horizontal: false, vertical: true).padding(.top, 4) }
-                    }
-                    .frame(width: 452, alignment: .leading).at(74, 106)
-                }
-            }
-        }
+        var pieces = [Piece(view: AnyView(Text("A house is read from three limbs: the house itself, its lord, and its karaka, the graha with a natural affinity for its matters. For each limb the page sets what supports it beside what asks more of it. Where the three agree the reading is firm; where they differ it stays mixed. Strength says how fully a graha can act; whether it eases or asks more comes from its nature and the houses it rules. The method is the one Hart de Fouw and Robert Svoboda teach in Light on Life, from Mantreswara's Phaladipika, chapter 15, verses 1 and 6.").font(Ink.times(10)).fixedSize(horizontal: false, vertical: true)))]
+        pieces += (1...12).map { Piece(gap: 9, view: AnyView(self.houseBlock($0))) }
+        pieces.append(Piece(gap: 13, view: AnyView(Text(Lore.balance).font(Ink.times(10)).italic().fixedSize(horizontal: false, vertical: true))))
+        return flow(header: "The Houses Judged", title: "The Twelve Houses, Each Judged by Three Limbs", pieces: pieces)
     }
 }
 
@@ -102,7 +89,7 @@ extension Report {
                 Text("A benefic's aspect supports the house it falls on, and a malefic's asks more of it, unless the graha is that house's own lord. The pages on the twelve houses weigh each aspect in its place.")
                     .font(Ink.times(9.8)).italic().fixedSize(horizontal: false, vertical: true).padding(.top, 4)
             }
-            .frame(width: 452, alignment: .leading).at(74, 106)
+            .fitted(from: 106)
         }
     }
 }

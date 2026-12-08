@@ -18,6 +18,19 @@ extension Lore {
     static let yogaSense = ["supported", "fondness", "long-lived", "good fortune", "splendour", "large-cheeked", "virtuous", "determination", "spear", "cheek", "growth", "constant",
                             "beating", "thrilling", "diamond", "success", "calamity", "comfort", "obstruction", "auspicious", "accomplished", "amenable", "auspicious", "bright white",
                             "priest or god", "chief", "poor support"]
+    /// what a birth under each of the 27 soli-lunar yogas is traditionally said to give, in a few plain words
+    static let yogaBrief = ["strength that gets past obstacles and rivals", "an affectionate, well-liked nature that enjoys life", "vitality and good health", "good fortune and a comfortable life",
+                            "charm, grace and an attractive bearing", "a path with knots in it that builds resilience; it asks for care", "worthy deeds, skill and generosity", "steadiness, patience and resolve",
+                            "a sharp, contesting temperament; it asks for care in conflict", "difficulties to be untied; it asks for persistence", "growth: matters improve with age", "a steady, reliable nature",
+                            "a forceful manner; it asks for gentleness", "a joyful, bright mind", "firmness and strength, like the diamond it is named for", "accomplishment: skills that succeed",
+                            "sudden turns of fortune; it asks for steadiness", "comfort and a love of the good things of life", "delays that are overcome by persistence", "a calm nature drawn to wisdom",
+                            "a capable, accomplished and good-natured person", "good manners, and patience that gets things done", "good fortune in health and standing", "a clear, frank and quick mind",
+                            "trustworthiness and a love of learning and sacred knowledge", "leadership, learning and standing", "a restless, critical streak; it asks for care in keeping harmony"]
+    /// what a birth under each karana is traditionally said to give
+    static let karanaBrief = ["Bava": "an energetic, honest nature that begins things well", "Balava": "devotion to study and practice", "Kaulava": "a friendly, sociable nature, good with people",
+                              "Taitila": "steadiness in love and at home, and a liking for comfort", "Gara": "a patient worker who perseveres, at ease with land and home", "Vanija": "a trader's sense: clever in exchange and dealing",
+                              "Vishti": "a forceful, independent way of working; it asks for care in what is begun", "Shakuni": "sharp intuition and an interest in healing", "Chatushpada": "a practical, steady nature, at ease with animals and land",
+                              "Naga": "depth, intensity and persistence", "Kimstughna": "a cheerful nature given to good works"]
     static let panchangaMethod = "The day is counted from sunrise to sunrise. The hours divide the day from sunrise to sunset into twelve and the night into twelve; the first hour belongs to the lord of the weekday. A reading from any one limb holds only where the rest of the chart says the same (Light on Life, chapter 7). Each limb is given with the moment it ends, on the clock of the place; the hour and a later day's rising sign are read for the place the card names."
     /// the five groups of tithis, as they are used in choosing a time: name, sense, what a time under it suits, how a birth under it is read
     static let tithiGroups: [(name: String, sense: String, suits: String, nature: String)] = [
@@ -231,7 +244,7 @@ extension Report {
                 }
                 Text(Lore.panchangaMethod + " " + Lore.balance).font(Ink.times(9.6)).italic().fixedSize(horizontal: false, vertical: true).padding(.top, 4)
             }
-            .frame(width: 452, alignment: .leading).at(74, 106)
+            .fitted(from: 106)
         }
     }
 }

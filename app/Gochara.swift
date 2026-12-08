@@ -152,7 +152,7 @@ extension Report {
                     Text(Lore.gocharaMethod).font(Ink.times(9.6)).italic().fixedSize(horizontal: false, vertical: true).padding(.top, 3)
                     Text(Lore.balance).font(Ink.times(10)).italic().fixedSize(horizontal: false, vertical: true)
                 }
-                .frame(width: 452, alignment: .leading).at(74, 106)
+                .fitted(from: 106)
             }
         }
     }

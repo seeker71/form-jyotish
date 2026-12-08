@@ -124,6 +124,27 @@ extension View {
     func at(_ x: CGFloat, _ y: CGFloat) -> some View {
         frame(width: 612, height: 792, alignment: .topLeading).offset(x: x, y: y)
     }
+    /// The height this view takes when it is laid out at a width.
+    @MainActor func height(atWidth width: CGFloat) -> CGFloat {
+        let renderer = ImageRenderer(content: frame(width: width, alignment: .leading).fixedSize(horizontal: false, vertical: true))
+        var found: CGFloat = 0
+        renderer.render { size, _ in found = size.height }
+        return found
+    }
+    /// A column of words set inside the page's frame from a height down. A column longer than the room it has
+    /// is set a little smaller, and wider by as much, until it ends inside the frame: nothing runs off a page.
+    @MainActor func fitted(from y: CGFloat, width: CGFloat = 452, floor: CGFloat = 722) -> some View {
+        let room = floor - y
+        var scale: CGFloat = 1
+        if height(atWidth: width) > room {
+            scale = max(0.5, (room / height(atWidth: width)).squareRoot())
+            for _ in 0..<14 where height(atWidth: width / scale) * scale > room && scale > 0.5 { scale *= 0.97 }
+        }
+        return frame(width: width / scale, alignment: .leading).fixedSize(horizontal: false, vertical: true)
+            .scaleEffect(scale, anchor: .topLeading)
+            .frame(width: width, height: room, alignment: .topLeading)
+            .at(74, y)
+    }
     /// Centre a view between two x positions at a height.
     func centred(from x0: CGFloat, to x1: CGFloat, y: CGFloat) -> some View {
         frame(width: x1 - x0, alignment: .center).at(x0, y)
@@ -265,19 +286,64 @@ struct Report {
         }
     }
 
-    func facts(_ rows: [(String, String, Bool)], x: CGFloat, y: CGFloat, labelWidth: CGFloat) -> some View {
+    /// Rows of a label, a colon and a value. With a width for the value, a long value (a place name) turns
+    /// onto a second line inside its column and the rows below move down, so it never runs into what stands beside it.
+    func factRows(_ rows: [(String, String, Bool)], labelWidth: CGFloat, valueWidth: CGFloat? = nil) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             ForEach(rows.indices, id: \.self) { index in
-                HStack(spacing: 0) {
+                HStack(alignment: .top, spacing: 0) {
                     Text(rows[index].0).frame(width: labelWidth, alignment: .leading)
                     Text(rows[index].0.isEmpty ? "" : ":").frame(width: 14, alignment: .leading)
                     Text(rows[index].1).fontWeight(rows[index].2 ? .bold : .regular)
+                        .frame(width: valueWidth, alignment: .leading).fixedSize(horizontal: valueWidth == nil, vertical: true)
                 }
-                .frame(height: 13.8)
+                .frame(minHeight: 13.8)
             }
         }
         .font(Ink.times(11.2))
-        .at(x, y)
+    }
+    func facts(_ rows: [(String, String, Bool)], x: CGFloat, y: CGFloat, labelWidth: CGFloat, valueWidth: CGFloat? = nil) -> some View {
+        factRows(rows, labelWidth: labelWidth, valueWidth: valueWidth).at(x, y)
+    }
+
+    /// One piece of a flowing page: a view, the space above it, and the group it belongs to (a heading is set
+    /// above the first piece of each group on a page).
+    struct Piece { var group: String? = nil; var gap: CGFloat = 10; var view: AnyView }
+
+    /// Pages cut to fit: each piece is measured, and the pieces are laid down the page until the next one would
+    /// pass the frame, which then opens a new page. However much a chart has to say, no page overflows.
+    func flow(header: String, title: String, pieces: [Piece], top: CGFloat = 106) -> [(Int) -> AnyView] {
+        let room: CGFloat = 722 - top
+        let head = { (words: String) in AnyView(Text(words).font(Ink.times(12)).bold().foregroundColor(Ink.maroon)) }
+        let headHeight = head("Ag").height(atWidth: 452)
+        var sheets: [[Piece]] = [[]], used: CGFloat = 0, group: String? = nil
+        for piece in pieces {
+            let tall = piece.view.height(atWidth: 452)
+            let opens = piece.group != nil && piece.group != group
+            var need = tall + (sheets[sheets.count - 1].isEmpty && !opens ? 0 : piece.gap)
+            if opens { need += headHeight + (sheets[sheets.count - 1].isEmpty ? 0 : 8) }
+            if !sheets[sheets.count - 1].isEmpty && used + need > room { sheets.append([]); used = 0; group = nil }
+            let last = sheets.count - 1
+            if let name = piece.group, name != group {
+                let above: CGFloat = sheets[last].isEmpty ? 0 : 8
+                sheets[last].append(Piece(gap: above, view: head(name))); used += headHeight + above
+            }
+            let above: CGFloat = sheets[last].isEmpty ? 0 : piece.gap
+            sheets[last].append(Piece(gap: above, view: piece.view)); used += tall + above
+            group = piece.group
+        }
+        return sheets.enumerated().map { index, sheet in
+            { number in
+                self.page(number, title: "\(header) #\(index + 1)") {
+                    self.title(title, y: 76)
+                    self.rule(x: 65, y: 95, width: 468)
+                    VStack(alignment: .leading, spacing: 0) {
+                        ForEach(sheet.indices, id: \.self) { sheet[$0].view.padding(.top, sheet[$0].gap) }
+                    }
+                    .fitted(from: top)
+                }
+            }
+        }
     }
 
     func tableBand(y: CGFloat, height: CGFloat) -> some View {
@@ -305,6 +371,28 @@ struct Report {
         )
     }
 
+    /// The limbs of the Hindu calendar at birth, each named and said in a few plain words for a reader new to them.
+    var calendarWords: [(String, String)] {
+        let tithi = chart.day.tithi, waxing = tithi < 15, number = tithi % 15 + 1
+        var rows: [(String, String)] = []
+        rows.append(("Paksha: \(Names.paksha(tithi))", waxing
+            ? "The bright fortnight: the two weeks in which the Moon grows from new to full. A birth in it is read as growth and plenty, and what the chart shows tends to improve with time."
+            : "The dark fortnight: the two weeks in which the Moon wanes from full to new. A birth in it is read as completion and turning inward: what the chart shows is deepened and consolidated more than expanded."))
+        let group = Lore.tithiGroups[(tithi % 15) % 5]
+        let which = tithi == 14 ? "This is Poornima, the full Moon, the 15th and last day of the bright fortnight." : tithi == 29 ? "This is Amavasya, the new Moon, the last day of the dark fortnight, given to the ancestors and to inner work."
+            : "This is the \(Chart.ordinal(number)) day of the \(waxing ? "bright" : "dark") fortnight."
+        rows.append(("Tithi: \(Names.tithi(tithi))", "A tithi is a lunar day, one of the thirty steps the Moon takes away from the Sun and back in a month. \(which) It is a \(group.name) tithi (\"\(group.sense)\"): a birth under it is read as \(group.nature)."))
+        if let moon = chart.graha("Mo") {
+            let inclines = Lore.nakClasses.first { $0.members.contains(moon.nak) }.map { " It is a \($0.name) nakshatra, and the Moon there inclines \($0.inclines)." } ?? ""
+            rows.append(("Nakshatra: \(moon.nak_name), pada \(moon.pada)", "A nakshatra is one of the 27 star-groups the Moon passes through in a month; the one the Moon held at birth is the birth star, and it colours the mind and feelings. \(Lore.nakshatra(moon.nak)) Each nakshatra has four quarters, called padas, and the Moon stood in the \(Chart.ordinal(moon.pada)).\(inclines)"))
+        }
+        let yoga = chart.day.yoga
+        rows.append(("Yoga: \(Names.yogas[yoga])", "One of 27 yogas found by adding the positions of the Sun and the Moon; it tells how the two lights work together. \(Names.yogas[yoga]) means \"\(Lore.yogaSense[yoga])\", and a birth under it is traditionally read as giving \(Lore.yogaBrief[yoga])."))
+        let karana = Names.karana(chart.day.karana)
+        rows.append(("Karana: \(karana)", "A karana is half of a tithi, and there are eleven of them; it tells how a person goes about getting things done. \(karana)\(karana == "Vishti" ? ", also called Bhadra," : "") is read as giving \(Lore.karanaBrief[karana] ?? "its own manner of working")."))
+        return rows
+    }
+
     func particulars(_ number: Int) -> AnyView {
         let dasha = dashaAtBirth
         let daylight = zone.daylightSavingTimeOffset(for: moment) / 3600
@@ -327,7 +415,7 @@ struct Report {
         ]
         let calendar: [(String, String, Bool)] = [
             ("Paksha", Names.paksha(chart.day.tithi), true), ("Tithi at birth", Names.tithi(chart.day.tithi), true),
-            ("Nak. at birth", chart.graha("Mo")?.nak_name ?? "", true), ("Yoga at birth", Names.yogas[chart.day.yoga], true),
+            ("Nak. at birth", chart.graha("Mo").map { "\($0.nak_name), pada \($0.pada)" } ?? "", true), ("Yoga at birth", Names.yogas[chart.day.yoga], true),
             ("Karana at birth", Names.karana(chart.day.karana), true), ("", "", false),
             ("Sunrise", clock(chart.day.sunrise), false), ("Sunset", clock(chart.day.sunset), false),
             ("Next - day Sunrise", clock(chart.day.sunrise_after, "EEE HH:mm:ss"), false), ("", "", false),
@@ -338,14 +426,25 @@ struct Report {
             Text(name).font(Ink.times(17)).frame(width: 198, height: 22).background(Color.white)
                 .overlay(Rectangle().stroke(Ink.rule, lineWidth: 0.8)).at(200, 43)
             heading("Birth Particulars", from: 66, to: 284, y: 74)
-            RoundedRectangle(cornerRadius: 14).stroke(Ink.rule, lineWidth: 0.5).frame(width: 218, height: 84).at(66, 97)
-            facts(boxed, x: 76, y: 104, labelWidth: 100)
-            facts(below, x: 76, y: 192, labelWidth: 100)
-            Rectangle().fill(Ink.rule).frame(width: 0.7, height: 250).at(299, 92)
+            VStack(alignment: .leading, spacing: 11) {
+                factRows(boxed, labelWidth: 92, valueWidth: 92).padding(.horizontal, 10).padding(.vertical, 7)
+                    .overlay(RoundedRectangle(cornerRadius: 14).stroke(Ink.rule, lineWidth: 0.5))
+                factRows(below, labelWidth: 92, valueWidth: 92).padding(.horizontal, 10)
+            }
+            .at(66, 97)
+            Rectangle().fill(Ink.rule).frame(width: 0.7, height: 264).at(299, 92)
             heading("Hindu Calendar", from: 310, to: 532, y: 74)
-            facts(calendar, x: 324, y: 104, labelWidth: 100)
+            facts(calendar, x: 322, y: 104, labelWidth: 96, valueWidth: 106)
+            heading("The Hindu Calendar in Plain Words", from: 66, to: 532, y: 380)
+            VStack(alignment: .leading, spacing: 9) {
+                ForEach(Array(calendarWords.enumerated()), id: \.offset) { item in
+                    (Text(item.element.0 + ".  ").bold().foregroundColor(Ink.maroon) + Text(item.element.1))
+                        .font(Ink.times(10.8)).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .fitted(from: 410)
             Text("Sunrise and sunset are the Sun's upper limb at the horizon, with mean refraction.")
-                .font(Ink.times(9)).italic().frame(width: 200, alignment: .leading).at(324, 292)
+                .font(Ink.times(9)).italic().frame(width: 200, alignment: .leading).at(322, 306)
         }
     }
 

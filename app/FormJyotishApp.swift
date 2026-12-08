@@ -194,7 +194,7 @@ struct FormJyotishApp: App {
         }
     }
 
-    /// `FormJyotish --report out.pdf [--public key] [--ayanamsa lahiri|truecitra|raman] [--node mean|true]`:
+    /// `FormJyotish --report out.pdf [--name part-of-a-saved-name] [--public key] [--ayanamsa lahiri|truecitra|raman] [--node mean|true]`:
     /// write the report of a public chart, or of the first saved chart, without opening a window, then leave.
     private static func writeReport(to path: String, arguments: [String]) -> Never {
         func option(_ name: String) -> String? {
@@ -207,7 +207,9 @@ struct FormJyotishApp: App {
         let known = arguments.firstIndex(of: "--public").flatMap { arguments.count > $0 + 1 ? arguments[$0 + 1] : nil }.flatMap { key in PublicCharts.all.first { $0.key == key }?.birth }
         // with --example the report is of the sample chart, an arbitrary moment and place
         let example = arguments.contains("--example") ? Birth(name: "Sample: New Delhi 2000", date: "2000-01-01", time: "17:30:00", zone: "Asia/Kolkata", place: "New Delhi, India", latitude: 28.6139, longitude: 77.209) : nil
-        guard let birth = known ?? example ?? Store().births.first else { print("no saved chart"); exit(1) }
+        // with --name <part> the report is of the saved chart whose name holds that part
+        let saved = Store().births, named = arguments.firstIndex(of: "--name").flatMap { arguments.count > $0 + 1 ? arguments[$0 + 1] : nil }.flatMap { part in saved.first { $0.name.localizedCaseInsensitiveContains(part) } }
+        guard let birth = known ?? example ?? named ?? saved.first else { print("no saved chart"); exit(1) }
         do {
             let node = birth.node ?? option("node") ?? "mean", ayanamsa = birth.ayanamsa ?? option("ayanamsa") ?? "lahiri"
             let chart = try engine.chart(for: birth, node: node, ayanamsa: ayanamsa)

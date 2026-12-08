@@ -144,7 +144,7 @@ extension Report {
                     }
                     Text(Lore.periodPrinciple + " " + Lore.balance).font(Ink.times(9.6)).italic().fixedSize(horizontal: false, vertical: true).padding(.top, 3)
                 }
-                .frame(width: 452, alignment: .leading).at(74, 106)
+                .fitted(from: 106)
             }
         }
     }
@@ -164,7 +164,7 @@ extension Report {
                 }
                 Text("The pages on each graha weighed and on the twelve houses give the detail behind each line. " + Lore.balance).font(Ink.times(9.6)).italic().fixedSize(horizontal: false, vertical: true).padding(.top, 2)
             }
-            .frame(width: 452, alignment: .leading).at(74, 106)
+            .fitted(from: 106)
         }
     }
 }
