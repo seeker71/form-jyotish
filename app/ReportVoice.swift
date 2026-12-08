@@ -25,18 +25,13 @@ extension Report {
     private func subhead(_ words: String) -> some View { Text(words).font(Ink.times(12)).bold().foregroundColor(Ink.maroon) }
     private var closing: some View { Text(Lore.balance).font(Ink.times(10)).italic().fixedSize(horizontal: false, vertical: true) }
 
-    func glancePage(_ number: Int) -> AnyView {
-        page(number, title: "At a Glance") {
-            title("This Chart at a Glance", y: 76)
-            rule(x: 65, y: 95, width: 468)
-            VStack(alignment: .leading, spacing: 11) {
-                ForEach(chart.glance(day: chart.jd, atBirth: true)) { line in
-                    VStack(alignment: .leading, spacing: 2) { subhead(line.heading); prose(line.words) }
-                }
-                closing.padding(.top, 6)
-            }
-            .fitted(from: 108)
+    /// The chart's main facts in plain sentences, on as many pages as they need.
+    var glancePages: [(Int) -> AnyView] {
+        var pieces = chart.glance(day: chart.jd, atBirth: true).map { line in
+            Piece(gap: 11, view: AnyView(VStack(alignment: .leading, spacing: 2) { self.subhead(line.heading); self.prose(line.words) }))
         }
+        pieces.append(Piece(gap: 17, view: AnyView(closing)))
+        return flow(header: "At a Glance", title: "This Chart at a Glance", pieces: pieces, top: 108)
     }
 
     /// what a graha rules and where it stands, then what supports it beside what asks more of it

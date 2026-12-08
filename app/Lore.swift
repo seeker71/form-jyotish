@@ -30,6 +30,46 @@ enum Lore {
         return "\(signSymbols[sign].capitalized): a \(modes[sign % 3]) \(elements[sign % 4]) sign, one that \(quality)."
     }
 
+    /// what a rising sign gives to body, temperament and approach, in plain words
+    static let lagnaQualities = [
+        "Mesha rising gives a direct, energetic and independent nature: quick to act, fond of a challenge and happiest leading the way; it learns patience over time.",
+        "Vrishabha rising gives a steady, patient and practical nature: fond of comfort, beauty and security, slow to change course and very persistent once committed.",
+        "Mithuna rising gives a curious, quick and talkative nature: good with words and ideas, interested in many things, and in need of variety to stay engaged.",
+        "Karka rising gives a sensitive, caring and protective nature: closely tied to home and family, led by feeling, and strong in memory and intuition.",
+        "Simha rising gives a warm, proud and generous nature: a natural presence, a wish to lead and to be recognised, and loyalty to those it takes under its wing.",
+        "Kanya rising gives a careful, discerning and helpful nature: an eye for detail, a wish to improve things, and skill in analysis, health and practical service.",
+        "Tula rising gives a gracious, fair-minded and sociable nature: a strong sense of balance and beauty, a gift for relationship, and a dislike of discord.",
+        "Vrischika rising gives an intense, private and determined nature: strong will, deep feeling, a wish to get to the bottom of things and great staying power.",
+        "Dhanu rising gives an optimistic, principled and freedom-loving nature: drawn to learning, travel, teaching and meaning, frank in speech and guided by belief.",
+        "Makara rising gives a serious, disciplined and ambitious nature: patient, responsible, willing to work long for a result, and growing more at ease with age.",
+        "Kumbha rising gives an independent, thoughtful and humane nature: drawn to ideas, groups and causes, original in outlook and steady in its convictions.",
+        "Meena rising gives a gentle, imaginative and compassionate nature: intuitive, adaptable, drawn to the spiritual and the artistic, and in need of time apart to restore itself."]
+    /// the direction the chart ruler gives to a life, by the house it stands in
+    static let rulerDirection = [
+        "life turns toward self-development, and a person makes their own way by their own character and effort.",
+        "life turns toward building resources, family and values, with speech and what is earned and kept in the foreground.",
+        "life turns toward one's own initiative: skills, writing and communication, courage, and the company of siblings and peers.",
+        "life turns toward home, roots and inner contentment: property, family, the mother, and a settled private life.",
+        "life turns toward creativity, learning and children: intelligence put to use, teaching, counsel and what one brings into being.",
+        "life turns toward service and problem-solving: daily work, health, and growing strong by meeting obstacles and competition.",
+        "life turns toward partnership and dealings with others: marriage, business, clients and the public.",
+        "life turns toward depth and transformation: research, hidden matters, shared resources, and changes that remake a person.",
+        "life turns toward meaning and good fortune: higher learning, teachers, belief, travel and the guidance of elders.",
+        "life turns toward work in the world: career, responsibility, achievement and a visible public role.",
+        "life turns toward gains and community: friends, networks, income and the fulfilment of long-held aims.",
+        "life turns toward release and the inner life: retreat, foreign places, spiritual practice and service given without need of credit."]
+    /// the character each nakshatra gives, in plain words
+    static let nakQualities = [
+        "quick, pioneering and eager to begin, with a healer's instinct to help", "strong-willed and creative, able to carry what is heavy and see it through", "sharp, direct and purifying, cutting to the truth and protecting what it cares for",
+        "charming, fertile and fond of beauty, steadily growing what it values", "curious, gentle and searching, always looking for the next thing to learn", "intense in feeling and keen in mind, growing through upheavals that clear the air",
+        "resilient and generous, returning to goodness after every difficulty", "nourishing, dutiful and caring, making whatever it tends grow", "penetrating, perceptive and strategic, holding on firmly, with deep insight when used well",
+        "dignified and conscious of lineage, with natural authority and respect for tradition", "warm, affectionate and creative, with a love of enjoyment, rest, the arts and relationship", "reliable, helpful and generous, steady in friendship and true to agreements",
+        "skilful, clever and resourceful, good with the hands and at making things happen", "artistic and striking, with an eye for design and a wish to create something beautiful", "independent, adaptable and self-made, moving freely and finding its own balance",
+        "single-minded and determined, with the patience to reach a chosen goal", "devoted, loyal and cooperative, succeeding through friendship and often far from home", "protective, responsible and courageous, taking charge as the senior one",
+        "searching and uncompromising, going to the root of a matter and uprooting what is false", "confident, persuasive and optimistic, with convictions that do not easily yield", "principled and enduring, winning lasting results through integrity",
+        "attentive, a listener and learner, connecting people and passing knowledge on", "rhythmic, generous and ambitious, with a feel for music, timing and wealth", "independent, private and inquiring, with a healer's or scientist's turn of mind",
+        "idealistic, intense and passionate about a cause, willing to be changed by it", "deep, wise and self-controlled, with a calm that comes from within", "kind, nourishing and protective, guiding others safely to where they are going"]
+
     /// each nakshatra's presiding deity and symbol
     static let nakshatras: [(deity: String, symbol: String)] = [
         ("the Ashwini Kumaras, physicians of the gods", "a horse's head"), ("Yama, lord of restraint", "the womb"), ("Agni, fire", "a blade or flame"),
@@ -130,13 +170,23 @@ extension Chart {
         let placed = { (g: Graha) in "\(Names.rashi(g.sign)), the \(Chart.ordinal(self.house(ofSign: g.sign))) house" }
         let names = { (list: [Graha]) in list.map { name($0.id) }.joined(separator: ", ") }
         let lagnaLord = lord(ofHouse: 1)
-        var lines = [GlanceLine(heading: "The lagna", words: "\(Names.rashi(asc.sign)) rises, \(Lore.sign(asc.sign).lowercased()) Its lord, \(name(lagnaLord)), stands in \(graha(lagnaLord).map(placed) ?? "").",
-                                signs: [asc.sign], grahas: [lagnaLord])]
+        let ascNak = asc.nak_name
+        var lines = [GlanceLine(heading: "The lagna", words: "\(Names.rashi(asc.sign)) rises, \(Lore.sign(asc.sign).lowercased()) The lagna is the sign that was rising in the east at birth: it describes the body, the temperament and the way a person meets the world. \(Lore.lagnaQualities[asc.sign]) The lagna's degree falls in the nakshatra \(ascNak), pada \(asc.pada), which adds its own colour: \(Lore.nakQualities[asc.nak]).",
+                                signs: [asc.sign])]
+        if let ruler = graha(lagnaLord) {
+            let house = self.house(ofSign: ruler.sign)
+            lines.append(GlanceLine(heading: "The chart ruler", words: "\(name(lagnaLord)), lord of the lagna, is the ruler of the whole chart: where it stands shows where life's energy naturally goes, and its condition shows how readily that path opens. It stands in \(placed(ruler)): \(Lore.rulerDirection[house - 1]) It is in the nakshatra \(ruler.nak_name), pada \(ruler.pada), so that direction is pursued in this manner: \(Lore.nakQualities[ruler.nak]).",
+                                    signs: [ruler.sign], grahas: [lagnaLord]))
+        }
         if let moon = graha("Mo") {
-            lines.append(GlanceLine(heading: "The Moon", words: "The Moon is in \(placed(moon)), in the nakshatra \(moon.nak_name), pada \(moon.pada). \(Lore.nakshatra(moon.nak))", signs: [moon.sign], grahas: ["Mo"]))
+            lines.append(GlanceLine(heading: "The Moon", words: "The Moon is in \(placed(moon)), in the nakshatra \(moon.nak_name), pada \(moon.pada). The Moon shows the mind, the feelings and what brings comfort, and its nakshatra, the birth star, is the most personal mark in the chart. \(Lore.nakshatra(moon.nak)) \(moon.nak_name) gives the mind this character: \(Lore.nakQualities[moon.nak]).", signs: [moon.sign], grahas: ["Mo"]))
         }
         if let sun = graha("Su") {
-            lines.append(GlanceLine(heading: "The Sun", words: "The Sun is in \(placed(sun)). The Moon is \(self.day.tithi < 15 ? "waxing" : "waning"): the birth fell on \(Names.tithi(self.day.tithi)).", signs: [sun.sign], grahas: ["Su"]))
+            let waxing = self.day.tithi < 15
+            let phase = waxing
+                ? "The Moon was waxing, growing toward full: the birth fell on \(Names.tithi(self.day.tithi)). A waxing Moon is read as an outgoing, building nature: energy and confidence tend to grow over time, and a person does well by starting things and being seen."
+                : "The Moon was waning, moving from full toward new: the birth fell on \(Names.tithi(self.day.tithi)). A waning Moon is read as a reflective, inward nature: a person does well by finishing, refining and letting go of what is no longer needed, and draws strength from quiet and time alone."
+            lines.append(GlanceLine(heading: "The Sun", words: "The Sun is in \(placed(sun)). The Sun shows the sense of self, vitality and purpose. \(phase)", signs: [sun.sign], grahas: ["Su"]))
         }
         let high = seven.filter { $0.status == "Exalt." || $0.status == "Own" }, low = seven.filter { $0.status == "Debil." }
         let back = seven.filter(\.retro), burnt = seven.filter { $0.combust == true }
@@ -152,20 +202,22 @@ extension Chart {
                                                                        name(seven[first].id), strengthRatio(first), name(seven[last].id), strengthRatio(last)),
                                     grahas: [seven[first].id, seven[last].id], workspace: "Strength"))
         }
-        lines.append(GlanceLine(heading: "Yogas", words: yogas.isEmpty ? "None of the yogas the app knows is formed." : "\(yogas.count) are formed, among them \(yogas.map(\.name).reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }.prefix(3).joined(separator: ", ")).", workspace: "Yogas"))
+        lines.append(GlanceLine(heading: "Yogas", words: yogas.isEmpty ? "None of the yogas the app knows is formed." : "\(yogas.count) \(yogas.count == 1 ? "yoga is" : "yogas are") formed in this chart.", workspace: "Yogas"))
         let running = Vimshottari.running(at: day, in: dasha, depth: 2)
         if running.count == 2 {
             let maha = running[0].lord, antar = running[1].lord, ruled = housesRuled(by: maha)
             let standing = graha(maha).map { " and stands in the \(Chart.ordinal(self.house(ofSign: $0.sign)))" } ?? ""
             lines.append(GlanceLine(heading: atBirth ? "The time at birth" : "The time under view",
-                                    words: "The mahadasha of \(name(maha)) is running, with the antardasha of \(name(antar)). \(name(maha)) \(ruled.isEmpty ? "rules no house" : "rules the " + ruled.map(Chart.ordinal).joined(separator: " and "))\(standing).",
+                                    words: "The mahadasha of \(name(maha)) is running, with the antardasha of \(name(antar)). \(name(maha)) \(ruled.isEmpty ? "rules no house" : "rules the " + ruled.map(Chart.ordinal).joined(separator: " and "))\(standing). \(atBirth ? "This matters because the mahadasha is the chapter of life a person is born into: its lord sets the tone of the early years, and the houses it rules and stands in are the areas of life most active in them. Each later mahadasha hands the lead to another graha in the same way." : "This matters because the mahadasha lord sets the theme of the present chapter of life: the houses it rules and stands in are the areas most active now, and the antardasha lord shows what is in focus within it.")",
                                     grahas: [maha, antar], workspace: "Dasha", pick: .period(lords: [maha], start: running[0].start, end: running[0].end)))
         }
         let agreed = (1...12).map { ($0, limbs(ofHouse: $0).map(\.leaning)) }
         let firm = agreed.filter { $0.1.allSatisfy { $0 > 0 } }.map(\.0), asking = agreed.filter { $0.1.allSatisfy { $0 < 0 } }.map(\.0)
         let named = { (list: [Int]) in list.map { "\(Chart.ordinal($0)) (\(Lore.houseNames[$0 - 1].lowercased()))" }.joined(separator: ", ") }
-        let both = [firm.isEmpty ? nil : "House, lord and karaka agree in support for the \(named(firm)).", asking.isEmpty ? nil : "\(firm.isEmpty ? "House, lord and karaka" : "They") agree in asking more for the \(named(asking)): there care and steady effort build capacity."].compactMap { $0 }
-        lines.append(GlanceLine(heading: "Where the houses are firm", words: both.isEmpty ? "No house has its three limbs, the house, its lord and its karaka, all saying the same thing: each house reads as mixed." : both.joined(separator: " ") + " The other houses read as mixed.", signs: (firm + asking).map { sign(ofHouse: $0) }, workspace: "Guide"))
+        let both = [firm.isEmpty ? nil : "House, lord and karaka agree in support for the \(named(firm)).", asking.isEmpty ? nil : "\(firm.isEmpty ? "House, lord and karaka" : "They") agree in asking more for the \(named(asking))."].compactMap { $0 }
+        let key = "Each house is an area of life, and it is judged by three things: the house itself, the graha that rules it, and its karaka, the graha with a natural tie to its matters. "
+        let meanings = " Support means that area tends to come easily and can be relied on. Asking more means it does not come ready-made: it needs conscious attention, patience and repeated effort, and where that is given it becomes a real strength, often a more lasting one than what came easily. Mixed means the three do not agree, some helping and some holding back, so results there vary with the period that is running and with how the person handles it; most houses in most charts are mixed."
+        lines.append(GlanceLine(heading: "Where the houses are firm", words: key + (both.isEmpty ? "No house has all three saying the same thing: each house reads as mixed." : both.joined(separator: " ") + " The other houses read as mixed.") + meanings, signs: (firm + asking).map { sign(ofHouse: $0) }, workspace: "Guide"))
         return lines
     }
 }

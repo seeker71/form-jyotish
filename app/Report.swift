@@ -334,7 +334,7 @@ struct Report {
         }
         return sheets.enumerated().map { index, sheet in
             { number in
-                self.page(number, title: "\(header) #\(index + 1)") {
+                self.page(number, title: sheets.count > 1 ? "\(header) #\(index + 1)" : header) {
                     self.title(title, y: 76)
                     self.rule(x: 65, y: 95, width: 468)
                     VStack(alignment: .leading, spacing: 0) {
@@ -435,7 +435,7 @@ struct Report {
             Rectangle().fill(Ink.rule).frame(width: 0.7, height: 264).at(299, 92)
             heading("Hindu Calendar", from: 310, to: 532, y: 74)
             facts(calendar, x: 322, y: 104, labelWidth: 96, valueWidth: 106)
-            heading("The Hindu Calendar in Plain Words", from: 66, to: 532, y: 380)
+            heading("Understanding the Hindu Calendar", from: 66, to: 532, y: 380)
             VStack(alignment: .leading, spacing: 9) {
                 ForEach(Array(calendarWords.enumerated()), id: \.offset) { item in
                     (Text(item.element.0 + ".  ").bold().foregroundColor(Ink.maroon) + Text(item.element.1))
@@ -539,7 +539,7 @@ struct Report {
     }
 
     var pages: [AnyView] {
-        var makers: [(Int) -> AnyView] = [{ _ in cover }, particulars, glancePage, birthChart, bhavaPage]
+        var makers: [(Int) -> AnyView] = [{ _ in cover }, particulars] + glancePages + [birthChart, bhavaPage]
         makers += vargaPages
         makers.append(panchangaPage)
         makers += strengthPages
