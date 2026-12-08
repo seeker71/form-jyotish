@@ -33,8 +33,8 @@ struct VarshaReport {
     // MARK: text pages
 
     /// a heading with its paragraphs: what the text pages are made of
-    struct Block { var head: String; var lines: [String]; var bullets = false; var rows: [[String]] = [] }
-    private static let rowWidths: [CGFloat] = [236, 100, 46, 70]
+    struct Block { var head: String; var lines: [String]; var bullets = false; var rows: [[String]] = []; var linesFirst = 0 }
+    private static let rowWidths: [CGFloat] = [216, 96, 40, 100]
 
     private func lineCount(_ words: String, perLine: Int) -> Int { max(1, Int((Double(words.count) / Double(perLine)).rounded(.up))) }
     private func height(_ block: Block) -> Int { 2 + (block.rows.isEmpty ? 0 : block.rows.count + 2) + block.lines.reduce(0) { $0 + lineCount($1, perLine: block.bullets ? 88 : 92) } }
@@ -61,6 +61,9 @@ struct VarshaReport {
                     let block = blocks[index]
                     VStack(alignment: .leading, spacing: 3) {
                         Text(block.head).font(Ink.times(12)).bold().foregroundColor(Ink.maroon).fixedSize(horizontal: false, vertical: true)
+                        ForEach(0..<min(block.linesFirst, block.lines.count), id: \.self) { line in
+                            Text(block.lines[line]).font(Ink.times(10.8)).fixedSize(horizontal: false, vertical: true)
+                        }
                         if !block.rows.isEmpty {
                             VStack(alignment: .leading, spacing: 0) {
                                 ForEach(block.rows.indices, id: \.self) { row in
@@ -70,7 +73,7 @@ struct VarshaReport {
                             }
                             .padding(.vertical, 3)
                         }
-                        ForEach(block.lines.indices, id: \.self) { line in
+                        ForEach(block.lines.indices.filter { $0 >= block.linesFirst }, id: \.self) { line in
                             Text((block.bullets ? "–  " : "") + block.lines[line]).font(Ink.times(10.8)).fixedSize(horizontal: false, vertical: true)
                         }
                     }
@@ -265,17 +268,19 @@ struct VarshaReport {
 
     private var yogaBlock: Block {
         let chiefs = varsha.chiefs, links = varsha.links
-        let label = { (code: String) in "\(self.name(code)) (\(chiefs.first { $0.code == code }?.roles ?? ""))" }
-        var lines = ["Tajika yogas show whether what the year promises actually completes. In an Ithasala the swifter graha is still closing on the slower one within their orb of light: the matter comes through. In an Easarapha it has already passed: the moment has gone."]
+        let label = { (code: String) in "\(self.name(code)) (\((chiefs.first { $0.code == code }?.roles ?? "").replacingOccurrences(of: " lord", with: "").replacingOccurrences(of: " and ", with: ", ")))" }
+        var lines = ["Three grahas steer the year: the lord of the year's rising sign (you and your own efforts), the lord of the year (the year's main theme) and the lord of the Muntha (where the year's attention gathers). This section asks one simple question of each pair: are they moving toward each other, or away?",
+                     "When two are closing in on each other, what they promise together tends to happen; the tradition calls this Ithasala. When they have already met and are moving apart, the chance has passed; this is Easarapha. When they are too far apart, or stand where they cannot see each other, they simply do not help each other this year."]
         if links.isEmpty {
-            lines.append("This year \(name(chiefs.first?.code ?? "")) holds all three offices (\(chiefs.first?.roles ?? "")), so there is no pair to compare: the year rests on that one graha's condition, described above.")
+            lines.append("This year \(name(chiefs.first?.code ?? "")) holds all three roles, so there is no pair to compare: the year rests on that one graha's condition, described above.")
         } else {
             lines += links.map(varsha.verdict)
         }
-        let rows = links.isEmpty ? [] : [["Pair", "Aspect", "Apart", "Yoga"]] + links.map {
-            ["\(label($0.fast)) – \(label($0.slow))", $0.aspect, String(format: "%.1f°", $0.gap), $0.yoga ?? "None"]
+        let rows = links.isEmpty ? [] : [["The pair, with the role each holds", "How they stand", "Apart", "Result"]] + links.map {
+            ["\(label($0.fast)) – \(label($0.slow))", $0.aspect == "None" ? "Not facing" : $0.aspect, $0.aspect == "None" ? "–" : String(format: "%.1f°", $0.gap),
+             $0.yoga == nil ? "No link" : $0.yoga == "Easarapha" ? "Moving apart: no" : "Coming together: yes"]
         }
-        return Block(head: "Tajika yogas: Ithasala and Easarapha", lines: lines, rows: rows)
+        return Block(head: "Will the year's promises come through?", lines: lines, rows: rows, linesFirst: 2)
     }
 
     private var yearBlocks: [Block] {
@@ -283,8 +288,8 @@ struct VarshaReport {
         let moon = varsha.year.bhrigu
         return [
             Block(head: "The year as a whole", lines: varsha.synthesis(passages: passages)),
-            Block(head: "\(name(lord.code)), lord of the year", lines: [
-                "The lord of the year, the Varshesha, sets the tone of the whole twelve months. This year it is \(name(lord.code)), with a strength of \(String(format: "%.2f", power)) out of 20.",
+            Block(head: "\(Varsha.capital(Varsha.name(lord.code))), lord of the year", lines: [
+                "The lord of the year, the Varshesha, sets the tone of the whole twelve months. This year it is \(Varsha.name(lord.code)), with a strength of \(String(format: "%.2f", power)) out of 20.",
                 Varsha.yearThemes[lord.code] ?? ""] + varsha.yearLordWords(lord.code)),
             Block(head: "Muntha in the \(Chart.ordinal(varsha.munthaHouse)) house", lines: [
                 "The Muntha is a moving point that starts at your birth lagna and advances one sign for every year of life. Where it lands shows where the year's attention gathers. This year it is in \(Names.rashi(varsha.munthaSign)), the \(Chart.ordinal(varsha.munthaHouse)) house of the annual chart.",
@@ -307,13 +312,13 @@ struct VarshaReport {
     private var transitBlocks: [Block] {
         guard let moon = varsha.natal.graha("Mo") else { return [] }
         let begin = varsha.year.jd, close = begin + Varsha.length
-        var seen: Set<String> = []
+        var seen: Set<String> = [], places: Set<String> = []
         return stays.map { stay in
             let house = (stay.sign - moon.sign + 12) % 12 + 1
             let until = stay.end >= close ? "the end of the year" : day(stay.end)
             let first = seen.insert(stay.code).inserted
             return Block(head: "\(name(stay.code)) in \(Names.rashi(stay.sign)), the \(Chart.ordinal(house)) from the Moon: \(stay.start <= begin ? "from the start of the year" : day(stay.start)) to \(until)",
-                         lines: Varsha.transit(stay.code, fromMoon: house, sign: stay.sign, first: first), bullets: true)
+                         lines: Varsha.transit(stay.code, fromMoon: house, sign: stay.sign, first: first, again: !places.insert("\(stay.code)\(stay.sign)").inserted), bullets: true)
         }
     }
 
@@ -321,7 +326,7 @@ struct VarshaReport {
         [Block(head: "How to use this report", lines: [
             "An annual chart never replaces the birth chart. It shows which parts of the birth chart are switched on this year. Read it together with the birth chart and the dasha that is running.",
             "The readings here describe conditions, in everyday language, and leave the choices with you. A graha is read as afflicted when it is debilitated, combust, at a gandanta degree (the last degree of a water sign or the first of a fire sign) or under 8 of 20 in Pancha-vargiya Bala; its good results are then given as conditional. Where a period asks for care, it names where attention is best spent; it does not predict misfortune.",
-            "The method is Tajika, as taught in the Tajika Neelakanthi: the true solar return, the Muntha, Harsha and Pancha-vargiya Bala, the five office-bearers, the Ithasala and Easarapha yogas and the Mudda dasha. Positions come from the JPL DE440 ephemeris."])]
+            "The method is Tajika, as taught in the Tajika Neelakanthi: the true solar return, the Muntha, Harsha and Pancha-vargiya Bala, the five office-bearers, the Ithasala and Easarapha yogas (whether two grahas are closing or parting) and the Mudda dasha. Positions come from the JPL DE440 ephemeris."])]
     }
 
     var pages: [AnyView] {

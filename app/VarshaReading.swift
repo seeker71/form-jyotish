@@ -168,7 +168,7 @@ extension Varsha {
 
     func yearLordWords(_ code: String) -> [String] {
         let who = Varsha.name(code), house = max(1, self.house(of: code)), strains = self.strains(code), lifts = self.lifts(code)
-        let helps = Varsha.helps(code, house: house)
+        let helps = ![6, 8, 12].contains(house)
         var lines: [String] = []
         if strains.isEmpty {
             lines.append(lifts.isEmpty
@@ -185,7 +185,7 @@ extension Varsha {
         } else if helps {
             lines.append(place + " It is well placed there.")
         } else {
-            lines.append(place + " That house asks for care: \(Varsha.care[house - 1]).")
+            lines.append(place + " The \(Varsha.ordinal(house)) is a difficult house for a year lord" + (lifts.isEmpty ? "" : ", though its strength helps it cope") + ": \(Varsha.care[house - 1]).")
         }
         return lines
     }
@@ -237,9 +237,9 @@ extension Varsha {
         let pair = [x, y].sorted { (Varsha.pace.firstIndex(of: $0) ?? 9) < (Varsha.pace.firstIndex(of: $1) ?? 9) }
         guard x != y, let fast = graha(pair[0]), let slow = graha(pair[1]) else { return nil }
         let count = (slow.sign - fast.sign + 12) % 12 + 1
-        let (aspect, friendly): (String, Bool?) = count == 1 ? ("Conjunction", nil) : [5, 9].contains(count) ? ("Trine, friendly", true)
-            : [3, 11].contains(count) ? ("Sextile, friendly", true) : [4, 10].contains(count) ? ("Square, hostile", false)
-            : count == 7 ? ("Opposition, hostile", false) : ("None", nil)
+        let (aspect, friendly): (String, Bool?) = count == 1 ? ("Side by side", nil) : [5, 9].contains(count) ? ("Helping each other", true)
+            : [3, 11].contains(count) ? ("Helping each other", true) : [4, 10].contains(count) ? ("In tension", false)
+            : count == 7 ? ("Opposed", false) : ("None", nil)
         let gap = slow.deg - fast.deg, orb = ((Varsha.orbs[pair[0]] ?? 8) + (Varsha.orbs[pair[1]] ?? 8)) / 2
         var yoga: String? = nil
         if aspect != "None", abs(gap) <= orb {
@@ -262,22 +262,22 @@ extension Varsha {
         return codes.indices.flatMap { i in codes.indices.filter { $0 > i }.compactMap { self.link(codes[i], codes[$0]) } }
     }
     func verdict(_ link: Link) -> String {
-        let a = Varsha.capital(Varsha.name(link.fast)), b = Varsha.name(link.slow)
+        let a = Varsha.capital(Varsha.name(link.fast)), b = Varsha.name(link.slow), gap = String(format: "%.1f", link.gap)
         let weak = [link.fast, link.slow].filter { !strains($0).isEmpty }.map(Varsha.name)
-        let drag = weak.isEmpty ? "" : " Because \(Varsha.list(weak)) \(weak.count == 1 ? "is" : "are") under strain this year, it comes later and in smaller measure than the yoga alone would give."
+        let drag = weak.isEmpty ? "" : " Because \(Varsha.list(weak)) \(weak.count == 1 ? "is" : "are") under strain this year, expect it later and in smaller measure."
         switch link.yoga {
         case "Poorna Ithasala", "Ithasala":
-            let full = link.yoga == "Poorna Ithasala" ? "within a degree, the yoga at its fullest" : "\(String(format: "%.1f", link.gap))° apart and closing"
-            let how = link.friendly == true ? "Yes: what these two promise between them is completed, and with cooperation."
-                : link.friendly == false ? "Yes, but against resistance: what they promise is completed through obstacles, opposition or a struggle."
-                : "Yes: joined in one sign, they act as one and what they promise is completed."
-            return "\(a) and \(b): \(link.yoga ?? "") (\(full)). \(how)\(drag)"
+            let near = link.yoga == "Poorna Ithasala" ? "are less than a degree apart and still closing, the strongest form of this link (Poorna Ithasala)" : "are \(gap)° apart and moving toward each other (Ithasala)"
+            let how = link.friendly == true ? "Yes: what these two stand for this year comes together, and with help from others."
+                : link.friendly == false ? "Yes, but the hard way: it comes together through obstacles, disagreement or a struggle, so expect to work for it."
+                : "Yes: standing in the same sign they act as one, and what they stand for comes together."
+            return "\(a) and \(b) \(near). \(how)\(drag)"
         case "Easarapha":
-            return "\(a) and \(b): Easarapha (\(String(format: "%.1f", link.gap))° apart and separating). No: the moment between these two has passed. What they promise together is behind you, falls through, or fades after a hopeful start, so do not build plans on it this year."
+            return "\(a) and \(b) are \(gap)° apart and moving away from each other (Easarapha). No: the chance between these two has already passed. What they promise together is behind you, or fades after a hopeful start, so do not build plans on it this year."
         default:
             return link.aspect == "None"
-                ? "\(a) and \(b): no yoga. Their signs do not aspect each other, so the two do not work together this year; each gives by its own strength alone."
-                : "\(a) and \(b): no yoga. Their signs aspect, but the degrees stand \(String(format: "%.1f", link.gap))° apart, beyond their joint orb of \(String(format: "%.1f", link.orb))°, so nothing is completed between them this year."
+                ? "\(a) and \(b) have no link this year: they stand in signs that do not face each other, so neither helps nor hinders the other. Each gives by its own strength alone."
+                : "\(a) and \(b) face each other but are \(gap)° apart, too far for either to reach the other (their reach is \(String(format: "%.1f", link.orb))°). No link forms, so nothing is completed between them this year; each gives by its own strength alone."
         }
     }
 
@@ -309,7 +309,10 @@ extension Varsha {
 
     /// One stay of a slow graha, read by its house from the birth Moon and by its dignity in the sign it is
     /// passing through. `first` is false when the same graha was already read in an earlier sign this year.
-    static func transit(_ code: String, fromMoon house: Int, sign: Int, first: Bool) -> [String] {
+    static func transit(_ code: String, fromMoon house: Int, sign: Int, first: Bool, again: Bool = false) -> [String] {
+        if again {
+            return ["\(capital(name(code))) returns to \(Names.rashi(sign)), the \(ordinal(house)) house from your birth Moon, after stepping out of it earlier in the year. The reading given above for that stay holds again: this is the second pass over the same ground, and the chance to finish what the first began."]
+        }
         let who = name(code), helps = transitHelps(code, fromMoon: house)
         let fallen = debilitated(code, sign: sign), high = Lore.exalted[code] == sign || (seven.contains(code) && Chart.signLords[sign] == code)
         let state = Lore.exalted[code] == sign ? "exalted in \(Names.rashi(sign))" : "in its own sign, \(Names.rashi(sign))"
@@ -356,9 +359,10 @@ extension Varsha {
         }
 
         let steady = Varsha.seven.filter { strains($0).isEmpty && strength($0) >= 10 }.sorted { strength($0) > strength($1) }
-        if let best = steady.first {
+        let open = steady.first { ![6, 8, 12].contains(self.house(of: $0)) }
+        if let best = open ?? steady.first {
             let house = max(1, self.house(of: best))
-            lines.append("The most dependable support this year comes from \(Varsha.name(best)), the strongest unafflicted graha of the annual chart (\(score(best)) of 20), in the \(Varsha.ordinal(house)) house: \(Varsha.topics[house - 1]). When other things are slow, lean there.")
+            lines.append("The most dependable support this year comes from \(Varsha.name(best)), " + (open == steady.first ? "the strongest unafflicted graha of the annual chart" : "a strong and unafflicted graha of the annual chart") + " (\(score(best)) of 20), in the \(Varsha.ordinal(house)) house: \(Varsha.topics[house - 1]). " + (open == nil ? "That is a demanding house, so its help comes through effort, service or letting go rather than through ease." : "When other things are slow, lean there."))
         }
         let weak = Varsha.seven.filter { !strains($0).isEmpty }
         if !weak.isEmpty {
