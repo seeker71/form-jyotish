@@ -23,7 +23,7 @@ extension Lore {
         "Malavya yoga": m("strength, prosperity, a happy household, good vehicles, learning, renown and steady senses.", "a gift for beauty, relationship and ease. It asks that comfort also serve others."),
         "Shasha yoga": m("wide acclaim, good helpers, strength and authority over a village or more; the texts also warn of taking what belongs to others.", "endurance and organising power. It asks for integrity in the use of authority."),
         // ---- yogas of status and wealth ----
-        "Dharma-karma-adhipati raja yoga": m("a rise in one's field of endeavour; a raja yoga.", "purpose (the trikona) joined with action (the kendra). It shows most in the periods of these two grahas; a link through the 7th lord is the mildest."),
+        "Raja yoga (kendra and trikona lords)": m("a rise in one's field of endeavour; a raja yoga.", "purpose (the trikona) joined with action (the kendra). It shows most in the periods of these two grahas; a link through the 7th lord is the mildest. It gives most when both grahas stand in a kendra or a trikona, and less when one of them stands in the 6th, 8th or 12th. The pair of the 9th and 10th lords is listed on its own as Dharma-karmadhipati yoga."),
         "Dharma-karmadhipati yoga (9th and 10th)": m("the foremost raja yoga: fortune and work joined, giving standing and achievement.", "what a person believes in and what they do become one path."),
         "Yogakaraka": m("one graha that alone carries a raja yoga for this lagna.", "the graha whose periods most readily bring purpose and action together."),
         "Dhana yoga": m("it brings wealth.", "the houses of self and fortune linked with those of income and gain. Resources grow where effort follows these grahas' periods."),
@@ -195,7 +195,7 @@ extension Lore {
         "Budhaditya yoga": "The Sun and Mercury in one sign; read at its best when it reaches the 1st or the 5th.",
         "Chandra-Mangala yoga": "The Moon and Mars in one sign, or facing each other.",
         "Dhana yoga": "Lords of the 2nd or 11th joined with lords of the 1st, 5th or 9th (together, exchanged or facing), or such a lord seated in the 2nd or 11th.",
-        "Dharma-karma-adhipati raja yoga": "The lord of a trikona (1st, 5th, 9th) and the lord of a kendra (1st, 4th, 7th, 10th) together, exchanged or facing each other.",
+        "Raja yoga (kendra and trikona lords)": "The lord of a trikona (1st, 5th, 9th) and the lord of a kendra (1st, 4th, 7th, 10th) together, exchanged or facing each other.",
         "Dur yoga (the lords reversed)": "The lords of the 6th, 8th and 12th in kendras or trikonas, and the lords of the 1st, 4th, 9th and 10th in the 6th, 8th or 12th.",
         "Gaja-Kesari yoga": "Jupiter in a kendra from the lagna or the Moon, joined or aspected by a benefic, and neither debilitated nor combust.",
         "Kesari yoga": "Jupiter in a kendra (1st, 4th, 7th, 10th) from the Moon.",

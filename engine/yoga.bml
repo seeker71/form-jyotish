@@ -126,11 +126,20 @@ section [form.bml] {
   // ---- lords joined: raja and dhana yogas ----
   def yg-joined(s, a, b) = s[a] == s[b] || yg-exchange(s, a, b) || yg-from(s[a], s[b]) == 6;
   def yg-how(s, a, b) = s[a] == s[b] ? "together in one sign" : yg-exchange(s, a, b) ? "in each other's signs" : "facing each other";
+  // where the two stand decides how much the yoga gives: a partner in the 6th, 8th or 12th drains it
+  def yg-raja-low(s, asc, g) = yg-in([5, 7, 11], yg-from(asc, s[g]));
+  def yg-raja-seat(s, asc, a, b) {
+   let la = yg-raja-low(s, asc, a); let lb = yg-raja-low(s, asc, b);
+   let wa = yg-names()[a] + " stands in the " + yg-ords()[yg-from(asc, s[a])]; let wb = yg-names()[b] + " stands in the " + yg-ords()[yg-from(asc, s[b])];
+   la && lb ? "; " + wa + " and " + wb + ", both among the 6th, 8th and 12th, so the yoga forms but gives little" :
+    la ? "; " + wa + ", one of the 6th, 8th and 12th, which weakens the yoga: it forms, but gives less and with more effort" :
+    lb ? "; " + wb + ", one of the 6th, 8th and 12th, which weakens the yoga: it forms, but gives less and with more effort" : "";
+  }
   def yg-raja(s, asc) {
    let angles = [0, 3, 6, 9] |> map(h => yg-lord(asc, h)); let trines = [0, 4, 8] |> map(h => yg-lord(asc, h));
    let hits = yg-pairs(st-seven()) |> filter(p => ((yg-in(angles, p[0]) && yg-in(trines, p[1])) || (yg-in(trines, p[0]) && yg-in(angles, p[1]))) && yg-joined(s, p[0], p[1]));
    let makers = st-seven() |> filter(i => i != yg-lord(asc, 0) && yg-in([3, 6, 9] |> map(h => yg-lord(asc, h)), i) && yg-in([4, 8] |> map(h => yg-lord(asc, h)), i));
-   append(hits |> map(p => ["Dharma-karma-adhipati raja yoga", "Status", p, "The lord of a kendra and the lord of a trikona, " + yg-names()[p[0]] + " and " + yg-names()[p[1]] + ", " + yg-how(s, p[0], p[1])]),
+   append(hits |> map(p => ["Raja yoga (kendra and trikona lords)", "Status", p, "The lord of a kendra and the lord of a trikona, " + yg-names()[p[0]] + " and " + yg-names()[p[1]] + ", " + yg-how(s, p[0], p[1]) + yg-raja-seat(s, asc, p[0], p[1])]),
     makers |> map(i => ["Yogakaraka", "Status", [i], yg-names()[i] + " rules both a kendra and a trikona from the lagna"]));
   }
   def yg-dhana(s, asc) {
