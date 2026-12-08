@@ -170,6 +170,8 @@ struct FormJyotishApp: App {
                             kernel: URL(fileURLWithPath: defaults.string(forKey: "kernelPath") ?? Engine.defaultKernel))
         let saved = Store().births
         guard let birth = option("name").flatMap({ part in saved.first { $0.name.localizedCaseInsensitiveContains(part) } }) ?? saved.first else { print("no saved chart"); exit(1) }
+        // the engine reads a name it does not know as Lahiri, so a misspelt one is refused here
+        if let asked = option("ayanamsa"), Names.ayanamsas[asked] == nil { print("unknown ayanamsa \(asked): one of \(Names.ayanamsas.keys.sorted().joined(separator: ", "))"); exit(1) }
         do {
             let node = option("node") ?? birth.node ?? defaults.string(forKey: "node") ?? "mean", ayanamsa = option("ayanamsa") ?? birth.ayanamsa ?? defaults.string(forKey: "ayanamsa") ?? "lahiri"
             let natal = try engine.chart(for: birth, node: node, ayanamsa: ayanamsa)

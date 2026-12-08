@@ -100,14 +100,22 @@ struct ProFormaCard: View {
 
     private var yogaGrahas: [String] { chart.grahas.map(\.id).filter { code in chart.yogas.contains { $0.grahas.contains(code) } } }
 
+    /// What the yoga gives, in the texts' words and as a condition to work with.
+    private func brings(_ yoga: Yoga) -> String {
+        guard let meaning = Lore.yogaMeaning(yoga, in: chart) else { return "—" }
+        let said = meaning.tradition.prefix(1).uppercased() + meaning.tradition.dropFirst()
+        return said + "\n" + meaning.reading.prefix(1).uppercased() + meaning.reading.dropFirst()
+    }
+
     @ViewBuilder private var yogaVichara: some View {
         step(1, "Yoga Vichara")
         prompt("i.", "Identify – make list")
         if chart.yogas.isEmpty { answer("No yoga of the app's set is formed in this chart.") }
-        table(["Yoga", "Grahas", "The rule it met"], [220, 150, 570], chart.yogas.map { yoga in
-            (nil, [SheetCell(text: yoga.name + (Lore.yogaBeyondBook(yoga.name) ? " *" : ""), width: 220, met: true),
-                   SheetCell(text: yoga.grahas.isEmpty ? "—" : yoga.grahas.map(name).joined(separator: ", "), width: 150),
-                   SheetCell(text: yoga.why, width: 570)]) })
+        table(["Yoga", "Grahas", "The rule it met", "What this yoga brings"], [180, 110, 300, 350], chart.yogas.map { yoga in
+            (nil, [SheetCell(text: yoga.name + (Lore.yogaBeyondBook(yoga.name) ? " *" : ""), width: 180, met: true),
+                   SheetCell(text: yoga.grahas.isEmpty ? "—" : yoga.grahas.map(name).joined(separator: ", "), width: 110),
+                   SheetCell(text: yoga.why, width: 300),
+                   SheetCell(text: brings(yoga), width: 350)]) })
         if chart.yogas.contains(where: { Lore.yogaBeyondBook($0.name) }) { answer("* a yoga Light on Life does not name.").foregroundStyle(.secondary) }
         prompt("ii.", "Assess condition and placement")
         table(["Graha", "Yogas it forms", "Condition", "Placement"], [80, 220, 440, 200], yogaGrahas.map { code in
