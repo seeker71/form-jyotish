@@ -145,7 +145,7 @@ struct ProFormaCard: View {
         answer("1. The symbol of the rashi.", "\(Names.rashi(lagna)), a \(Lore.modes[lagna % 3]) \(Lore.elements[lagna % 4]) rashi. \(lore.image). Its people: \(lore.traits.joined(separator: "; ")). At its hardest: \(lore.hardest).")
         answer("2. Its ruler.", "\(name(code)): \(Lore.grahaMeanings[code]?.essence ?? ""). It \(lore.verb).")
         answer("3. The strength of the grahas in its houses.", chart.grahas.prefix(7).map { g in
-            let k = chart.keyFactors(g), mark = !k.primaryStrength.isEmpty && k.primaryWeakness.isEmpty ? "strong" : k.primaryStrength.isEmpty && !k.primaryWeakness.isEmpty ? "weak" : !k.primaryStrength.isEmpty ? "mixed" : "middling"
+            let k = chart.keyFactors(g), mark = !k.primaryStrength.isEmpty && k.primaryWeakness.isEmpty ? "strong" : k.primaryStrength.isEmpty && !k.primaryWeakness.isEmpty ? "weak" : !k.primaryStrength.isEmpty ? "mixed" : "moderate"
             return "\(name(g.id)) in the \(ord(chart.house(ofSign: g.sign))), \(mark)" }.joined(separator: "; ") + ".")
         answer("4. The lagna lord's regard for the other house lords.", (2...12).map { h -> String in
             let other = chart.lord(ofHouse: h), regard = Lore.natural[code]?[other]
@@ -295,7 +295,7 @@ struct RahuKetuProFormaCard: View {
         let k = chart.keyFactors(g), score = 2 * k.primaryStrength.count - 2 * k.primaryWeakness.count + k.secondaryStrength.count - k.secondaryWeakness.count
         let lines = [("Primary strength", k.primaryStrength), ("Primary weakness", k.primaryWeakness), ("Secondary strength", k.secondaryStrength), ("Secondary weakness", k.secondaryWeakness)]
             .filter { !$0.1.isEmpty }.map { "\($0.0): \($0.1.joined(separator: "; "))" }
-        let verdict = score >= 2 ? "Strong" : score <= -2 ? "Weak" : score > 0 ? "Leans strong" : score < 0 ? "Leans weak" : "Middling"
+        let verdict = score >= 2 ? "Strong" : score <= -2 ? "Weak" : score > 0 ? "Leans strong" : score < 0 ? "Leans weak" : "Moderate"
         return (score, verdict + (lines.isEmpty ? "" : "\n" + lines.joined(separator: "\n")))
     }
 

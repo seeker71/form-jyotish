@@ -124,7 +124,7 @@ struct Varsha {
     }
     /// a quarter of the five together: of 20
     func strength(_ code: String) -> Double { pancha(code).reduce(0, +) / 4 }
-    static func grade(_ strength: Double) -> String { strength >= 10 ? "strong" : strength >= 5 ? "of middling strength" : "weak" }
+    static func grade(_ strength: Double) -> String { strength >= 10 ? "strong" : strength >= 5 ? "of moderate strength" : "weak" }
 
     // MARK: the five office-bearers and the lord of the year
 
@@ -279,7 +279,7 @@ extension Varsha {
     ]
     static func yearStrength(_ strength: Double) -> String {
         strength >= 10 ? "It is strong in this year's chart, so these themes come easily and tend to deliver."
-            : strength >= 5 ? "Its strength is middling: results come, but through steady effort and with some friction along the way."
+            : strength >= 5 ? "Its strength is moderate: results come, but through steady effort and with some friction along the way."
             : "It is weak in this year's chart: keep expectations modest in these areas, plan carefully and lean on the support you have."
     }
 

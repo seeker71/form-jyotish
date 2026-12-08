@@ -191,7 +191,7 @@ struct VarshaReport {
             natal.title("Varshesha and Muntha", y: 510)
             natal.facts(facts, x: 190, y: 536, labelWidth: 130)
             Text(lord.why).font(Ink.times(9.8)).italic().fixedSize(horizontal: false, vertical: true).frame(width: 440, alignment: .leading).at(86, 628)
-            Text("Harsha Bala gives five points for each of four comforts a graha may have in the year's chart. Pancha-vargiya Bala weighs it by sign, exaltation, hadda, drekkana and navamsha, and takes a quarter of the sum: 10 or more is strong, 5 to 10 middling, under 5 weak.")
+            Text("Harsha Bala gives five points for each of four comforts a graha may have in the year's chart. Pancha-vargiya Bala weighs it by sign, exaltation, hadda, drekkana and navamsha, and takes a quarter of the sum: 10 or more is strong, 5 to 10 moderate, under 5 weak.")
                 .font(Ink.times(9.8)).italic().fixedSize(horizontal: false, vertical: true).frame(width: 440, alignment: .leading).at(86, 668)
         }
     }
@@ -212,7 +212,7 @@ struct VarshaReport {
             Block(head: "Muntha in \(["Su", "Mo"].contains(munthesh) ? "the sign of the \(name(munthesh))" : "a sign of \(name(munthesh))")", lines: [Varsha.munthaLords[munthesh] ?? ""]),
             Block(head: "The Muntha's lord, \(name(munthesh))", lines: [
                 Varsha.muntheshWords(munthesh, house: varsha.house(of: munthesh)),
-                "Its strength this year is \(String(format: "%.2f", varsha.strength(munthesh))) out of 20, which counts as \(Varsha.grade(varsha.strength(munthesh)).replacingOccurrences(of: "of middling strength", with: "middling")): the Muntha delivers as far as its lord is able to."]),
+                "Its strength this year is \(String(format: "%.2f", varsha.strength(munthesh))) out of 20, which counts as \(Varsha.grade(varsha.strength(munthesh)).replacingOccurrences(of: "of moderate strength", with: "moderate")): the Muntha delivers as far as its lord is able to."]),
             Block(head: "The year's Bhrigu point", lines: [
                 "The Bhrigu point, midway from Rahu to the Moon, marks a sensitive degree where events tend to ripen. In the annual chart it stands at \(Names.dms(moon.deg)) \(Names.rashi(moon.sign)), the \(Chart.ordinal(varsha.house(ofSign: moon.sign))) house of the year: \(Varsha.topics[varsha.house(ofSign: moon.sign) - 1]). Notice when the Moon or a slower graha crosses that degree during the year."]),
         ]
