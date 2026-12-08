@@ -240,8 +240,8 @@ extension Varsha {
     ]
     static let benefics: Set<String> = ["Mo", "Me", "Ju", "Ve"]
     static func ordinal(_ n: Int) -> String { Chart.ordinal(n) }
-    private static func name(_ code: String) -> String { (["Su", "Mo"].contains(code) ? "the " : "") + (Names.lords[code] ?? code) }
-    private static func capital(_ words: String) -> String { words.prefix(1).uppercased() + words.dropFirst() }
+    static func name(_ code: String) -> String { (["Su", "Mo"].contains(code) ? "the " : "") + (Names.lords[code] ?? code) }
+    static func capital(_ words: String) -> String { words.prefix(1).uppercased() + words.dropFirst() }
 
     /// a graha in a house of the year: gentle grahas help except in the 6th, 8th and 12th; forceful ones help in the 3rd, 6th, 10th and 11th
     static func helps(_ code: String, house: Int) -> Bool { benefics.contains(code) ? ![6, 8, 12].contains(house) : [3, 6, 10, 11].contains(house) }
@@ -261,13 +261,6 @@ extension Varsha {
         "Ke": "disconnection, distraction and abrupt changes of heart",
     ]
 
-    static func period(_ code: String, house: Int) -> [String] {
-        let lead = "\(capital(name(code))) sits in the \(ordinal(house)) house of the year, so these weeks bring \(brings[code] ?? "") to \(topics[house - 1])."
-        return helps(code, house: house)
-            ? [lead, "This is a helpful placement: things in this area tend to move, and effort is rewarded. What \(name(code)) offers here is \(gift[code] ?? "").", "Make the most of it: \(goodUse[house - 1])."]
-            : [lead, "This placement asks for care rather than push. With \(name(code)) the thing to watch is \(shadow[code] ?? "").", "\(capital(care[house - 1])).", "It passes with the period; steady handling now prevents most of the trouble."]
-    }
-
     static let yearThemes: [String: String] = [
         "Su": "This is a year about leadership, visibility and standing on your own feet. Matters to do with authority, your father or employer, your vitality and being recognised come to the front.",
         "Mo": "This is a year coloured by feeling, home, family and your dealings with the public. Emotional wellbeing, your mother, changes of place and mood, and what nourishes you are central.",
@@ -277,12 +270,6 @@ extension Varsha {
         "Ve": "This is a year about relationships, comfort, art and enjoyment. Partnership, beauty, money spent on pleasure, and reconciliation are highlighted.",
         "Sa": "This is a year of responsibility and slow, real progress. Work, duty, structure, older people and endurance are the themes. What you build patiently lasts; shortcuts do not.",
     ]
-    static func yearStrength(_ strength: Double) -> String {
-        strength >= 10 ? "It is strong in this year's chart, so these themes come easily and tend to deliver."
-            : strength >= 5 ? "Its strength is moderate: results come, but through steady effort and with some friction along the way."
-            : "It is weak in this year's chart: keep expectations modest in these areas, plan carefully and lean on the support you have."
-    }
-
     static let munthaHouses = [
         "The year turns on you. Health, confidence and fresh starts are favoured, and taking the initiative is rewarded.",
         "The focus is on earnings, savings, food and family. It is a good year to build your resources and to speak with care.",
@@ -306,12 +293,6 @@ extension Varsha {
         "Ve": "In a sign of Venus it brings pleasure, affection, comfort and enjoyment of the arts.",
         "Sa": "In a sign of Saturn it asks for patience and discipline; progress is slow but solid.",
     ]
-    static func muntheshWords(_ code: String, house: Int) -> String {
-        let easy = [1, 2, 3, 5, 9, 10, 11].contains(house)
-        return "\(capital(name(code))), the lord of the Muntha, sits in the \(ordinal(house)) house of the year, so the year's energy flows toward \(topics[house - 1]). "
-            + (easy ? "That is a supportive place for it: \(goodUse[house - 1])." : "That place asks for care: \(care[house - 1]).")
-    }
-
     /// a slow graha passing through a house counted from the birth Moon
     static func transitHelps(_ code: String, fromMoon house: Int) -> Bool {
         switch code {
@@ -319,11 +300,5 @@ extension Varsha {
         case "Sa": return [3, 6, 11].contains(house)
         default: return [3, 6, 10, 11].contains(house)
         }
-    }
-    static func transit(_ code: String, fromMoon house: Int) -> [String] {
-        let lead = "\(capital(name(code))) moves through the \(ordinal(house)) house from your birth Moon, bringing \(brings[code] ?? "") to \(topics[house - 1])."
-        return transitHelps(code, fromMoon: house)
-            ? [lead, "This is one of the supportive positions for \(name(code)), which offers \(gift[code] ?? "").", "A good time to \(goodUse[house - 1])."]
-            : [lead, "This is one of the testing positions for \(name(code)): it works more by pressure than by ease, and the thing to watch is \(shadow[code] ?? "").", "\(capital(care[house - 1])).", "Slow transits like this one teach through repetition; small, consistent choices matter more than big moves."]
     }
 }

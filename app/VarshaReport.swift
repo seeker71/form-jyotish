@@ -33,10 +33,11 @@ struct VarshaReport {
     // MARK: text pages
 
     /// a heading with its paragraphs: what the text pages are made of
-    struct Block { var head: String; var lines: [String]; var bullets = false }
+    struct Block { var head: String; var lines: [String]; var bullets = false; var rows: [[String]] = [] }
+    private static let rowWidths: [CGFloat] = [236, 100, 46, 70]
 
     private func lineCount(_ words: String, perLine: Int) -> Int { max(1, Int((Double(words.count) / Double(perLine)).rounded(.up))) }
-    private func height(_ block: Block) -> Int { 2 + block.lines.reduce(0) { $0 + lineCount($1, perLine: block.bullets ? 88 : 92) } }
+    private func height(_ block: Block) -> Int { 2 + (block.rows.isEmpty ? 0 : block.rows.count + 2) + block.lines.reduce(0) { $0 + lineCount($1, perLine: block.bullets ? 88 : 92) } }
 
     /// the blocks laid over as many pages as they need, each page filled as far as it goes
     private func paged(_ blocks: [Block], capacity: Int = 44) -> [[Block]] {
@@ -60,6 +61,15 @@ struct VarshaReport {
                     let block = blocks[index]
                     VStack(alignment: .leading, spacing: 3) {
                         Text(block.head).font(Ink.times(12)).bold().foregroundColor(Ink.maroon).fixedSize(horizontal: false, vertical: true)
+                        if !block.rows.isEmpty {
+                            VStack(alignment: .leading, spacing: 0) {
+                                ForEach(block.rows.indices, id: \.self) { row in
+                                    tableRow(block.rows[row], widths: VarshaReport.rowWidths, bold: row == 0)
+                                        .padding(.vertical, 1).background(row == 0 ? Ink.rule.opacity(0.25) : Color.clear)
+                                }
+                            }
+                            .padding(.vertical, 3)
+                        }
                         ForEach(block.lines.indices, id: \.self) { line in
                             Text((block.bullets ? "–  " : "") + block.lines[line]).font(Ink.times(10.8)).fixedSize(horizontal: false, vertical: true)
                         }
@@ -198,36 +208,8 @@ struct VarshaReport {
 
     // MARK: the year read
 
-    private var yearBlocks: [Block] {
-        let lord = varsha.yearLord, power = varsha.strength(lord.code), munthesh = varsha.munthesh
-        let moon = varsha.year.bhrigu
-        return [
-            Block(head: "\(name(lord.code)), lord of the year", lines: [
-                "The lord of the year, the Varshesha, sets the tone of the whole twelve months. This year it is \(name(lord.code)), with a strength of \(String(format: "%.2f", power)) out of 20.",
-                Varsha.yearThemes[lord.code] ?? "", Varsha.yearStrength(power),
-                "\(name(lord.code)) sits in the \(Chart.ordinal(varsha.house(of: lord.code))) house of the year, so much of this plays out through \(Varsha.topics[max(1, varsha.house(of: lord.code)) - 1])."]),
-            Block(head: "Muntha in the \(Chart.ordinal(varsha.munthaHouse)) house", lines: [
-                "The Muntha is a moving point that starts at your birth lagna and advances one sign for every year of life. Where it lands shows where the year's attention gathers. This year it is in \(Names.rashi(varsha.munthaSign)), the \(Chart.ordinal(varsha.munthaHouse)) house of the annual chart.",
-                Varsha.munthaHouses[varsha.munthaHouse - 1]]),
-            Block(head: "Muntha in \(["Su", "Mo"].contains(munthesh) ? "the sign of the \(name(munthesh))" : "a sign of \(name(munthesh))")", lines: [Varsha.munthaLords[munthesh] ?? ""]),
-            Block(head: "The Muntha's lord, \(name(munthesh))", lines: [
-                Varsha.muntheshWords(munthesh, house: varsha.house(of: munthesh)),
-                "Its strength this year is \(String(format: "%.2f", varsha.strength(munthesh))) out of 20, which counts as \(Varsha.grade(varsha.strength(munthesh)).replacingOccurrences(of: "of moderate strength", with: "moderate")): the Muntha delivers as far as its lord is able to."]),
-            Block(head: "The year's Bhrigu point", lines: [
-                "The Bhrigu point, midway from Rahu to the Moon, marks a sensitive degree where events tend to ripen. In the annual chart it stands at \(Names.dms(moon.deg)) \(Names.rashi(moon.sign)), the \(Chart.ordinal(varsha.house(ofSign: moon.sign))) house of the year: \(Varsha.topics[varsha.house(ofSign: moon.sign) - 1]). Notice when the Moon or a slower graha crosses that degree during the year."]),
-        ]
-    }
-
-    private var dashaBlocks: [Block] {
-        varsha.mudda.map { period in
-            let house = varsha.house(of: period.lord)
-            return Block(head: "\(name(period.lord)): \(day(period.start)) to \(day(period.end))", lines: Varsha.period(period.lord, house: max(1, house)), bullets: true)
-        }
-    }
-
     /// the stays of Jupiter, Saturn, Rahu and Ketu in each sign over the year, in the order they begin
-    private var transitBlocks: [Block] {
-        guard let moon = varsha.natal.graha("Mo") else { return [] }
+    private var stays: [(code: String, sign: Int, start: Double, end: Double)] {
         let begin = varsha.year.jd, close = begin + Varsha.length
         var stays: [(code: String, sign: Int, start: Double, end: Double)] = []
         for code in ["Ju", "Sa", "Ra"] {
@@ -240,28 +222,115 @@ struct VarshaReport {
             stays.append((code, sign, from, close))
         }
         stays += stays.filter { $0.code == "Ra" }.map { ("Ke", ($0.sign + 6) % 12, $0.start, $0.end) }
-        return stays.sorted { $0.start != $1.start ? $0.start < $1.start : $0.code < $1.code }.map { stay in
+        return stays.sorted { $0.start != $1.start ? $0.start < $1.start : $0.code < $1.code }
+    }
+    private func dates(_ start: Double, _ end: Double) -> String {
+        let begin = varsha.year.jd, close = begin + Varsha.length
+        if start <= begin && end >= close { return "for the whole year" }
+        return start <= begin ? "until \(day(end))" : end >= close ? "from \(day(start))" : "from \(day(start)) to \(day(end))"
+    }
+    /// the heavy passages over the birth Moon this year, each with the dates it holds
+    private var passages: [String] {
+        guard let moon = varsha.natal.graha("Mo") else { return [] }
+        return stays.compactMap { stay in
+            Varsha.heavy(stay.code, fromMoon: (stay.sign - moon.sign + 12) % 12 + 1).map { "\($0) (\(dates(stay.start, stay.end)))" }
+        }
+    }
+
+    /// the Vimshottari periods the year runs inside: the annual chart is always weighed against them
+    private var dashaNote: String {
+        let chart = varsha.natal, begin = varsha.year.jd, close = begin + Varsha.length
+        let running = Vimshottari.running(at: begin, in: chart.dasha, depth: 2)
+        guard let maha = running.first else { return "" }
+        var note = "Note: always weigh this annual chart against your active \(name(maha.lord)) Mahadasha"
+        if running.count > 1 { note += " and \(name(running[1].lord)) Antardasha (to \(day(running[1].end)))" }
+        note += "."
+        let later = Vimshottari.running(at: min(close - 1, (running.count > 1 ? running[1].end : maha.end) + 1), in: chart.dasha, depth: 2)
+        if running.count > 1, running[1].end < close, later.count > 1 {
+            note += later[0].lord != maha.lord ? " During the year the \(name(later[0].lord)) Mahadasha begins, with the \(name(later[1].lord)) Antardasha."
+                : " The \(name(later[1].lord)) Antardasha follows within the year."
+        }
+        if let g = chart.graha(maha.lord) {
+            let house = chart.house(ofSign: g.sign)
+            var hard: [String] = []
+            if g.status == "Debil." { hard.append("debilitated") }
+            if g.combust == true, maha.lord != "Mo", maha.lord != "Su" { hard.append("combust") }
+            if [6, 8, 12].contains(house) { hard.append("in the \(Chart.ordinal(house)) house") }
+            note += hard.isEmpty
+                ? " The Mahadasha is the main chapter of life and the annual chart is one page within it: the year can only bring what that chapter allows."
+                : " In your birth chart \(name(maha.lord)) is \(hard.joined(separator: " and ")), which makes this a demanding main period, so even a moderate annual chart can feel intense while it runs."
+        }
+        return note
+    }
+
+    private var yogaBlock: Block {
+        let chiefs = varsha.chiefs, links = varsha.links
+        let label = { (code: String) in "\(self.name(code)) (\(chiefs.first { $0.code == code }?.roles ?? ""))" }
+        var lines = ["Tajika yogas show whether what the year promises actually completes. In an Ithasala the swifter graha is still closing on the slower one within their orb of light: the matter comes through. In an Easarapha it has already passed: the moment has gone."]
+        if links.isEmpty {
+            lines.append("This year \(name(chiefs.first?.code ?? "")) holds all three offices (\(chiefs.first?.roles ?? "")), so there is no pair to compare: the year rests on that one graha's condition, described above.")
+        } else {
+            lines += links.map(varsha.verdict)
+        }
+        let rows = links.isEmpty ? [] : [["Pair", "Aspect", "Apart", "Yoga"]] + links.map {
+            ["\(label($0.fast)) – \(label($0.slow))", $0.aspect, String(format: "%.1f°", $0.gap), $0.yoga ?? "None"]
+        }
+        return Block(head: "Tajika yogas: Ithasala and Easarapha", lines: lines, rows: rows)
+    }
+
+    private var yearBlocks: [Block] {
+        let lord = varsha.yearLord, power = varsha.strength(lord.code), munthesh = varsha.munthesh
+        let moon = varsha.year.bhrigu
+        return [
+            Block(head: "The year as a whole", lines: varsha.synthesis(passages: passages)),
+            Block(head: "\(name(lord.code)), lord of the year", lines: [
+                "The lord of the year, the Varshesha, sets the tone of the whole twelve months. This year it is \(name(lord.code)), with a strength of \(String(format: "%.2f", power)) out of 20.",
+                Varsha.yearThemes[lord.code] ?? ""] + varsha.yearLordWords(lord.code)),
+            Block(head: "Muntha in the \(Chart.ordinal(varsha.munthaHouse)) house", lines: [
+                "The Muntha is a moving point that starts at your birth lagna and advances one sign for every year of life. Where it lands shows where the year's attention gathers. This year it is in \(Names.rashi(varsha.munthaSign)), the \(Chart.ordinal(varsha.munthaHouse)) house of the annual chart.",
+                Varsha.munthaHouses[varsha.munthaHouse - 1], varsha.munthaTemper]),
+            Block(head: "Muntha in \(["Su", "Mo"].contains(munthesh) ? "the sign of the \(name(munthesh))" : "a sign of \(name(munthesh))")", lines: [Varsha.munthaLords[munthesh] ?? ""]),
+            Block(head: "The Muntha's lord, \(munthesh == "Mo" || munthesh == "Su" ? "the " : "")\(name(munthesh))", lines: varsha.muntheshWords()),
+            yogaBlock,
+            Block(head: "The year's Bhrigu point", lines: [
+                "The Bhrigu point, midway from Rahu to the Moon, marks a sensitive degree where events tend to ripen. In the annual chart it stands at \(Names.dms(moon.deg)) \(Names.rashi(moon.sign)), the \(Chart.ordinal(varsha.house(ofSign: moon.sign))) house of the year: \(Varsha.topics[varsha.house(ofSign: moon.sign) - 1]). Notice when the Moon or a slower graha crosses that degree during the year."]),
+        ]
+    }
+
+    private var dashaBlocks: [Block] {
+        var told: Set<Varsha.Strain> = [], houses: [Int: String] = [:]
+        return varsha.mudda.map { period in
+            Block(head: "\(name(period.lord)): \(day(period.start)) to \(day(period.end))", lines: varsha.period(period.lord, told: &told, houses: &houses), bullets: true)
+        }
+    }
+
+    private var transitBlocks: [Block] {
+        guard let moon = varsha.natal.graha("Mo") else { return [] }
+        let begin = varsha.year.jd, close = begin + Varsha.length
+        var seen: Set<String> = []
+        return stays.map { stay in
             let house = (stay.sign - moon.sign + 12) % 12 + 1
             let until = stay.end >= close ? "the end of the year" : day(stay.end)
+            let first = seen.insert(stay.code).inserted
             return Block(head: "\(name(stay.code)) in \(Names.rashi(stay.sign)), the \(Chart.ordinal(house)) from the Moon: \(stay.start <= begin ? "from the start of the year" : day(stay.start)) to \(until)",
-                         lines: Varsha.transit(stay.code, fromMoon: house), bullets: true)
+                         lines: Varsha.transit(stay.code, fromMoon: house, sign: stay.sign, first: first), bullets: true)
         }
     }
 
     private var closingBlocks: [Block] {
         [Block(head: "How to use this report", lines: [
             "An annual chart never replaces the birth chart. It shows which parts of the birth chart are switched on this year. Read it together with the birth chart and the dasha that is running.",
-            "The readings here describe conditions, in everyday language, and leave the choices with you. Where a period asks for care, it names where attention is best spent; it does not predict misfortune.",
-            "The method is Tajika, as taught in the Tajika Neelakanthi: the true solar return, the Muntha, Harsha and Pancha-vargiya Bala, the five office-bearers and the Mudda dasha. Positions come from the JPL DE440 ephemeris."])]
+            "The readings here describe conditions, in everyday language, and leave the choices with you. A graha is read as afflicted when it is debilitated, combust, at a gandanta degree (the last degree of a water sign or the first of a fire sign) or under 8 of 20 in Pancha-vargiya Bala; its good results are then given as conditional. Where a period asks for care, it names where attention is best spent; it does not predict misfortune.",
+            "The method is Tajika, as taught in the Tajika Neelakanthi: the true solar return, the Muntha, Harsha and Pancha-vargiya Bala, the five office-bearers, the Ithasala and Easarapha yogas and the Mudda dasha. Positions come from the JPL DE440 ephemeris."])]
     }
 
     var pages: [AnyView] {
         var makers: [(Int) -> AnyView] = [{ _ in self.cover }, particulars, { self.natal.birthChart($0) }, { self.yearReport.birthChart($0) }, strengthPage]
-        makers += textPages(header: "The Year Read", title: "The Year at a Glance", intro: nil, blocks: yearBlocks)
+        makers += textPages(header: "The Year Read", title: "The Year at a Glance", intro: dashaNote.isEmpty ? nil : dashaNote, blocks: yearBlocks)
         makers += textPages(header: "Mudda Dasha", title: "The Year in Periods: Mudda Dasha",
-                            intro: "The Mudda dasha divides the year among the nine grahas, in the order and proportions of the lifelong Vimshottari dasha. Each period is read by the house its graha occupies in the annual chart.", blocks: dashaBlocks)
+                            intro: "The Mudda dasha divides the year among the nine grahas, in the order and proportions of the lifelong Vimshottari dasha. Each period is read by the house its graha occupies in the annual chart, and then by that graha's condition there: a favourable house gives freely only when its graha is in a state to deliver.", blocks: dashaBlocks)
         makers += textPages(header: "Transits", title: "Slow Transits from the Birth Moon",
-                            intro: "Jupiter, Saturn, Rahu and Ketu move slowly enough to colour months at a time. Each is read by the house it passes through, counted from the Moon's sign at birth.", blocks: transitBlocks + closingBlocks)
+                            intro: "Jupiter, Saturn, Rahu and Ketu move slowly enough to colour months at a time. Each is read by the house it passes through, counted from the Moon's sign at birth, and by its dignity in the sign it is passing.", blocks: transitBlocks + closingBlocks)
         return makers.enumerated().map { $1($0 + 1) }
     }
 
