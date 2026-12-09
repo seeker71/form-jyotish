@@ -14,6 +14,17 @@ struct GocharaRow: Identifiable {
     /// whether the graha is in the third of the sign where it gives
     let giving: Bool
     let third: String
+    /// Jupiter over the Moon: warm and visible, with the classical caution against overreach
+    var mixed = false
+    /// how the graha stands in the sign it passes: 1 exalted, own or a friend's; -1 debilitated or an enemy's; 0 neutral
+    var footing = 0
+    /// the same passage counted from the birth lagna, and for the slow grahas whether that place is good (1), hard (-1) or neutral (0)
+    var fromLagna = 0
+    var lagnaTone: Int? = nil
+    /// the slow grahas, whose passages last long enough to be read from both counts
+    var slow: Bool { ["Ju", "Sa", "Ra", "Ke"].contains(id) }
+    /// the reading from the Moon, as one word
+    var place: String { mixed ? "mixed" : favourable ? "favourable" : "asks more" }
 }
 
 extension Lore {
@@ -29,7 +40,21 @@ extension Lore {
     ]
     /// father and son do not cancel each other: the Sun and Saturn, the Moon and Mercury
     static let vedhaExempt: [String: String] = ["Su": "Sa", "Sa": "Su", "Mo": "Me", "Me": "Mo", "Ra": "Ke", "Ke": "Ra"]
-    static let gocharaMethod = "Counted from the birth Moon. A graha in a favourable place gives its good unless another graha stands in that place's vedha, which cancels it; the Sun and Saturn do not cancel each other, nor the Moon and Mercury; Rahu and Ketu, always opposite, are not counted against each other. The Sun and Mars give in the first third of a sign, Jupiter and Venus in the middle third, the Moon and Saturn in the last, Mercury and the nodes throughout (Phaladipika 26). Light on Life counts transits from the lagna first and gives this as the second way."
+    /// how a graha stands in a sign by nature: 1 exalted, in its own sign or a friend's; -1 debilitated or an enemy's; 0 neutral
+    static func footing(_ code: String, sign: Int) -> Int {
+        if Varsha.debilitated(code, sign: sign) { return -1 }
+        let lord = Chart.signLords[sign]
+        if exalted[code] == sign || lord == code { return 1 }
+        return natural[code]?[lord] ?? 0
+    }
+    static func footingWords(_ code: String, sign: Int) -> String? {
+        if exalted[code] == sign { return "exalted in \(Names.rashi(sign))" }
+        if Varsha.debilitated(code, sign: sign) { return "debilitated in \(Names.rashi(sign))" }
+        if Chart.signLords[sign] == code { return "in its own sign, \(Names.rashi(sign))" }
+        let host = natural[code]?[Chart.signLords[sign]] ?? 0
+        return host > 0 ? "in a friend's sign, \(Names.rashi(sign))" : host < 0 ? "in an enemy's sign, \(Names.rashi(sign))" : nil
+    }
+    static let gocharaMethod = "Counted from the birth Moon. Jupiter over the Moon itself is read as mixed: warmth and visibility, with the classical caution against overreach and expense. Each graha is also weighed by the sign it passes: exalted, own or a friend's sign helps it, an enemy's or debilitation strains it. For Jupiter, Saturn, Rahu and Ketu the place counted from the lagna is set beside the count from the Moon: the Moon shows how a passage is felt, the lagna what it does in outer life. A graha in a favourable place gives its good unless another graha stands in that place's vedha, which cancels it; the Sun and Saturn do not cancel each other, nor the Moon and Mercury; Rahu and Ketu, always opposite, are not counted against each other. The Sun and Mars give in the first third of a sign, Jupiter and Venus in the middle third, the Moon and Saturn in the last, Mercury and the nodes throughout (Phaladipika 26). Light on Life counts transits from the lagna first and gives this as the second way."
 }
 
 extension Chart {
@@ -44,18 +69,35 @@ extension Chart {
             let part = g.deg < 10 ? 0 : g.deg < 20 ? 1 : 2
             let wanted: Int? = ["Su", "Ma"].contains(g.id) ? 0 : ["Ju", "Ve"].contains(g.id) ? 1 : ["Mo", "Sa"].contains(g.id) ? 2 : nil
             let third = wanted.map { ["first third", "middle third", "last third"][$0] } ?? "throughout"
-            return GocharaRow(id: g.id, fromMoon: from, favourable: vedha != nil, vedhaPlace: vedha, vedhaBy: blockers, giving: wanted == nil || wanted == part, third: third)
+            var row = GocharaRow(id: g.id, fromMoon: from, favourable: vedha != nil, vedhaPlace: vedha, vedhaBy: blockers, giving: wanted == nil || wanted == part, third: third)
+            row.mixed = g.id == "Ju" && from == 1
+            row.footing = ["Ra", "Ke"].contains(g.id) ? 0 : Lore.footing(g.id, sign: g.sign)
+            row.fromLagna = house(ofSign: g.sign)
+            if row.slow { row.lagnaTone = Varsha.lagnaTone(g.id, house: row.fromLagna) }
+            return row
         }
     }
 
     /// one row of the count from the Moon, as a sentence
-    func gocharaWords(_ row: GocharaRow) -> String {
+    func gocharaWords(_ row: GocharaRow, sky: Chart? = nil) -> String {
         var text = "\(["Su", "Mo"].contains(row.id) ? "The " : "")\(called(row.id)) passes the \(Chart.ordinal(row.fromMoon)) from the Moon, "
-        if let place = row.vedhaPlace {
+        if row.mixed {
+            text += "a mixed place: it brings warmth, confidence and visibility, with the classical caution against taking on too much and against expense"
+            if row.footing != 0 { text += row.footing > 0 ? ", and its sign lets the generous side lead" : ", and its sign gives the caution real weight" }
+        } else if let place = row.vedhaPlace {
             text += row.vedhaBy.isEmpty ? "a favourable place, and nothing stands in its vedha (the \(Chart.ordinal(place)))"
                                         : "a favourable place, cancelled for now by \(row.vedhaBy.map(called).joined(separator: " and ")) in its vedha (the \(Chart.ordinal(place)))"
         } else { text += "a place that asks more" }
         text += row.third == "throughout" ? "; it gives throughout the sign." : "; it gives in the \(row.third) of a sign, \(row.giving ? "where it is now" : "which it is not in now")."
+        if let sign = sky?.graha(row.id)?.sign, !["Ra", "Ke"].contains(row.id), let words = Lore.footingWords(row.id, sign: sign) {
+            let helps = row.mixed || row.favourable
+            text += " It is \(words), " + (row.footing > 0 ? (helps ? "so it gives readily." : "which takes some of the edge off.") : row.footing < 0 ? (helps ? "so its good comes with friction." : "so the strain is felt more.") : "which neither helps nor hinders it.")
+        }
+        if row.slow {
+            text += " " + Varsha.lagnaWords(row.id, house: row.fromLagna, fromMoon: row.mixed ? 0 : row.favourable ? 1 : -1)
+                .replacingOccurrences(of: "your lagna", with: "the lagna")
+                .replacingOccurrences(of: "even while the mind feels the strain", with: "even while the mind feels it")
+        }
         return text
     }
 
@@ -82,6 +124,18 @@ extension Chart {
         let reached = (code == "Ju" ? [5, 7, 9] : [3, 7, 10]).map { Chart.ordinal(house(ofSign: (g.sign + $0 - 1) % 12)) }
         let natal = graha(code).flatMap { weakness($0) }
         return "\(called(code)) is passing through \(Names.rashi(g.sign))\(g.retro ? ", retrograde" : ""), the \(Chart.ordinal(house(ofSign: g.sign))) house from the lagna, and from there aspects the \(reached[0]), \(reached[1]) and \(reached[2]). \(code == "Ju" ? "Jupiter's passage is read as easing the houses it touches" : "Saturn's passage is read as asking for work and patience in the houses it touches")\(natal.map { ", in the measure of its place at birth, where it is \($0)" } ?? "")."
+            + (Lore.footingWords(code, sign: g.sign).map { " It is \($0), for this passage, " + (Lore.footing(code, sign: g.sign) > 0 ? "which helps it." : "which strains it.") } ?? "")
+            + moonCount(code, sign: g.sign)
+    }
+    /// the slow graha's place from the Moon, set beside its place from the lagna
+    private func moonCount(_ code: String, sign: Int) -> String {
+        guard let moon = graha("Mo") else { return "" }
+        let from = (sign - moon.sign + 12) % 12 + 1
+        let moonTone = code == "Ju" && from == 1 ? 0 : Varsha.transitHelps(code, fromMoon: from) ? 1 : -1
+        let lagnaTone = Varsha.lagnaTone(code, house: house(ofSign: sign))
+        let place = code == "Ju" && from == 1 ? "over the Moon itself, a mixed place" : "the \(Chart.ordinal(from)) from the Moon, \(moonTone > 0 ? "a good place" : "a harder place") for it"
+        let agree = moonTone == 0 || lagnaTone == 0 ? "" : moonTone == lagnaTone ? ": the two counts agree" : ": the two counts disagree, so read it as mixed"
+        return " Counted from the Moon it is \(place)\(agree)."
     }
 }
 
@@ -93,7 +147,7 @@ struct GocharaCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             if let sky = store.sky {
-                let heads: [(String, CGFloat)] = [("Graha", 84), ("From Moon", 84), ("Place", 110), ("Vedha", 190), ("Gives in", 150)]
+                let heads: [(String, CGFloat)] = [("Graha", 84), ("From Moon", 84), ("Place", 96), ("Sign", 76), ("From lagna", 116), ("Vedha", 190), ("Gives in", 150)]
                 ScrollView(.horizontal) {
                     VStack(alignment: .leading, spacing: 3) {
                         HStack(spacing: 0) { ForEach(heads, id: \.0) { Text($0.0).font(.caption).foregroundStyle(.secondary).frame(width: $0.1, alignment: .leading) } }
@@ -102,13 +156,17 @@ struct GocharaCard: View {
                             HStack(spacing: 0) {
                                 Text(Names.lords[row.id] ?? row.id).fontWeight(.medium).foregroundStyle(Tint.graha(row.id)).frame(width: 84, alignment: .leading)
                                 Text(Chart.ordinal(row.fromMoon)).frame(width: 84, alignment: .leading)
-                                Text(row.favourable ? "favourable" : "asks more").foregroundStyle(open ? AnyShapeStyle(.green) : row.favourable ? AnyShapeStyle(.secondary) : AnyShapeStyle(.orange)).frame(width: 110, alignment: .leading)
+                                Text(row.place).foregroundStyle(row.mixed ? AnyShapeStyle(.primary) : open ? AnyShapeStyle(.green) : row.favourable ? AnyShapeStyle(.secondary) : AnyShapeStyle(.orange)).frame(width: 96, alignment: .leading)
+                                Text(["Ra", "Ke"].contains(row.id) ? "" : row.footing > 0 ? "supports" : row.footing < 0 ? "strains" : "neutral")
+                                    .foregroundStyle(row.footing > 0 ? AnyShapeStyle(.green) : row.footing < 0 ? AnyShapeStyle(.orange) : AnyShapeStyle(.secondary)).frame(width: 76, alignment: .leading)
+                                Text(Chart.ordinal(row.fromLagna) + (row.lagnaTone.map { $0 > 0 ? " · good" : $0 < 0 ? " · hard" : " · neutral" } ?? ""))
+                                    .foregroundStyle(row.lagnaTone.map { $0 > 0 ? AnyShapeStyle(.green) : $0 < 0 ? AnyShapeStyle(.orange) : AnyShapeStyle(.secondary) } ?? AnyShapeStyle(.secondary)).frame(width: 116, alignment: .leading)
                                 Text(row.vedhaPlace.map { place in row.vedhaBy.isEmpty ? "\(Chart.ordinal(place)): open" : "\(Chart.ordinal(place)): cancelled by \(row.vedhaBy.joined(separator: " "))" } ?? "").frame(width: 190, alignment: .leading)
                                 Text(row.third + (row.third == "throughout" ? "" : row.giving ? " · now" : " · not now")).foregroundStyle(row.giving ? .primary : .secondary).frame(width: 150, alignment: .leading)
                             }
                             .contentShape(Rectangle())
                             .onTapGesture { store.pick = .graha(row.id) }
-                            .help(natal.gocharaWords(row))
+                            .help(natal.gocharaWords(row, sky: sky))
                         }
                     }
                     .monospacedDigit()
@@ -141,14 +199,14 @@ extension Report {
                 self.title("The Transits Read against the Birth Chart", y: 76)
                 self.rule(x: 65, y: 95, width: 468)
                 VStack(alignment: .leading, spacing: 7) {
-                    prose("Transits bring forward what the birth chart and the running period already hold; they do not change its nature. They are read first from the lagna, then from the Moon.")
+                    prose("Transits bring forward what the birth chart and the running period already hold; they do not change its nature. They are read first from the lagna, then from the Moon, and each graha by how it stands in the sign it passes.")
                     head("The lords of the running period")
                     if lords.isEmpty { prose("The day of this report lies outside the 120 years of the Vimshottari cycle, so no period is running.") }
                     ForEach(lords, id: \.self) { prose($0) }
                     head("Jupiter and Saturn").padding(.top, 3)
                     ForEach(["Ju", "Sa"].compactMap { self.chart.slowPassing($0, sky: sky) }, id: \.self) { prose($0) }
                     head("Counted from the Moon (gochara)").padding(.top, 3)
-                    ForEach(self.chart.gochara(sky: sky)) { row in Text("· " + self.chart.gocharaWords(row)).font(Ink.times(10.2)).fixedSize(horizontal: false, vertical: true) }
+                    ForEach(self.chart.gochara(sky: sky)) { row in Text("· " + self.chart.gocharaWords(row, sky: sky)).font(Ink.times(10.2)).fixedSize(horizontal: false, vertical: true) }
                     Text(Lore.gocharaMethod).font(Ink.times(9.6)).italic().fixedSize(horizontal: false, vertical: true).padding(.top, 3)
                     Text(Lore.balance).font(Ink.times(10)).italic().fixedSize(horizontal: false, vertical: true)
                 }

@@ -380,6 +380,9 @@ extension Report {
             if [12, 1, 2].contains(fromMoon) { words += " Saturn stands \(Chart.ordinal(fromMoon)) from the Moon: this is Sade Sati, Saturn's passage over the Moon, read as a season for maturing and consolidating." }
             if [4, 8].contains(fromMoon) { words += " Saturn stands \(Chart.ordinal(fromMoon)) from the Moon, a passage traditionally read as a time to simplify and build resilience." }
         }
+        if let jupiter = sky.graha("Ju"), (jupiter.sign - moonSign + 12) % 12 == 0 {
+            words += " Jupiter is over the Moon: a mixed passage of warmth and visibility, with a caution against overreach" + (Lore.footing("Ju", sign: jupiter.sign) >= 0 ? ", and its sign lets the generous side lead." : ".")
+        }
         return words + " " + Lore.balance
     }
 
