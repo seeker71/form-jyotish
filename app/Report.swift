@@ -38,13 +38,15 @@ enum Ink {
 struct BrandButton: ButtonStyle {
     var filled = false
     var square = false
+    /// smaller words and padding, for the narrow chart list
+    var small = false
     @Environment(\.isEnabled) private var enabled
     func makeBody(configuration: Configuration) -> some View {
         let shape = RoundedRectangle(cornerRadius: square ? 8 : 20, style: .continuous)
         return configuration.label
-            .font(Ink.serif(14, filled ? .semibold : .regular))
+            .font(Ink.serif(small ? 13 : 14, filled ? .semibold : .regular))
             .foregroundStyle(filled ? Ink.ivory : Ink.navy)
-            .padding(.horizontal, square ? 9 : 16).padding(.vertical, 6)
+            .padding(.horizontal, square ? 9 : small ? 11 : 16).padding(.vertical, small ? 4 : 6)
             .background(shape.fill(filled ? Ink.navy : configuration.isPressed ? Ink.softParchment : Ink.ivory))
             .overlay(shape.stroke(Ink.champagne.opacity(filled ? 0 : 0.9), lineWidth: 1))
             .opacity(enabled ? 1 : 0.45)

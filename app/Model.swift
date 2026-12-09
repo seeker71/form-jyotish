@@ -2,6 +2,15 @@ import Foundation
 
 /// What a person enters: a moment and a place.
 struct Birth: Codable, Identifiable, Hashable {
+    /// A client's name as the chart list shows it: surname first ("Mathews, Deanne"). A name already written
+    /// surname first, a single name, or a name that is not a person's (a sample, a public chart) stays as written.
+    static func listed(_ name: String) -> String {
+        let words = name.split(separator: " ").map(String.init)
+        guard !name.isEmpty else { return "Unnamed" }
+        guard words.count >= 2, !name.contains(","), !name.contains(":"), !name.contains("("), let last = words.last, last.allSatisfy({ $0.isLetter || $0 == "-" || $0 == "'" }) else { return name }
+        return "\(last), \(words.dropLast().joined(separator: " "))"
+    }
+
     var id = UUID()
     var name = "New chart"
     var date = "2000-01-01"

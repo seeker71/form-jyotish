@@ -9,16 +9,31 @@ struct MainView: View {
     var body: some View {
         NavigationSplitView {
             // the list above, the settings below it as a plain second row: nothing laid over the list
+            // the clients on Warm Ivory, surname first and in order of surname; the chosen one a navy pill
             VStack(spacing: 0) {
-                List(selection: $store.current) {
-                    ForEach(store.births) { birth in
-                        Text(birth.name.isEmpty ? "Unnamed" : birth.name)
-                            .tag(birth.id)
+                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: 2) {
+                        ForEach(store.births.sorted { Birth.listed($0.name).lowercased() < Birth.listed($1.name).lowercased() }) { birth in
+                            let chosen = store.current == birth.id
+                            Button { store.current = birth.id } label: {
+                                Text(Birth.listed(birth.name)).font(Ink.serif(15, chosen ? .semibold : .regular)).lineLimit(1)
+                                    .foregroundStyle(chosen ? Ink.ivory : Ink.navy)
+                                    .padding(.horizontal, 12).padding(.vertical, 6)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .background(Capsule().fill(Ink.navy.opacity(chosen ? 1 : 0)))
+                                    .contentShape(Capsule())
+                            }
+                            .buttonStyle(.plain)
                             .contextMenu { Button("Delete", role: .destructive) { store.remove(birth.id) } }
+                        }
                     }
+                    .padding(.horizontal, 10).padding(.vertical, 8)
                 }
-                ChartSettings()
+                Rectangle().fill(Ink.champagne.opacity(0.6)).frame(height: 1)
+                ChartSettings().padding(.top, 8)
             }
+            .fontDesign(.serif).foregroundStyle(Ink.navy).tint(Ink.navy)
+            .background(Ink.ivory)
             .navigationSplitViewColumnWidth(min: 170, ideal: 190)
             .toolbar { Button { store.add() } label: { Label("New chart", systemImage: "plus") } }
         } detail: {
@@ -391,7 +406,7 @@ struct ChartSettings: View {
 
     private func row<Content: View>(_ title: String, _ help: String, @ViewBuilder _ picker: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text(title).font(.caption).foregroundStyle(.secondary)
+            Text(title).font(.caption).foregroundStyle(Ink.gold)
             picker().labelsHidden().frame(maxWidth: .infinity, alignment: .leading)
         }
         .help(help)
@@ -399,19 +414,19 @@ struct ChartSettings: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Button { store.add() } label: { Label("New chart", systemImage: "plus") }
-            Button { store.editBirth() } label: { Label("Birth data", systemImage: "pencil") }.disabled(store.birth == nil)
+            Button { store.add() } label: { Label("New chart", systemImage: "plus") }.buttonStyle(BrandButton(small: true))
+            Button { store.editBirth() } label: { Label("Birth data", systemImage: "pencil") }.buttonStyle(BrandButton(small: true)).disabled(store.birth == nil)
                 .help("Open the form with this chart's name, date, time and place")
-            Button { store.reportAsked += 1 } label: { Label("Report (PDF)", systemImage: "doc.richtext") }.disabled(store.chart == nil)
+            Button { store.reportAsked += 1 } label: { Label("Report (PDF)", systemImage: "doc.richtext") }.buttonStyle(BrandButton(small: true)).disabled(store.chart == nil)
                 .help("Write this chart's report as a PDF: charts, tables, each graha weighed, the yogas and the dashas")
-            Button { updater.check(byHand: true) } label: { Label("Check for updates", systemImage: "arrow.down.circle") }
+            Button { updater.check(byHand: true) } label: { Label("Check for updates", systemImage: "arrow.down.circle") }.buttonStyle(BrandButton(small: true))
             // the running build, in plain sight beside the button that asks for a newer one
             Text((Bundle.main.infoDictionary?["CFBundleVersion"] as? String).map { "This is build \($0)" } ?? "Running from source")
-                .font(.callout).foregroundStyle(.primary).help("The build of Sol Vedic that is running")
+                .font(.callout).foregroundStyle(Ink.navy.opacity(0.8)).help("The build of Sol Vedic that is running")
             notice
                 .help("Ask GitHub now whether a newer build is published. A newer build is fetched and installs at the next start.")
                 .help("Add a chart for another person or moment")
-            Divider()
+            Rectangle().fill(Ink.champagne.opacity(0.6)).frame(height: 1)
             row("Guidance", "Learning: plain words on each card. Familiar: how each card is reached and which conventions it follows. Off: no words on the cards; the ? on each card and ⌘K still explain.") {
                 Picker("Guidance", selection: Binding(get: { store.guidance }, set: { store.guidance = $0 })) { Text("Learning").tag("learning"); Text("Familiar").tag("familiar"); Text("Off").tag("off") }
             }
