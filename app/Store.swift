@@ -69,7 +69,7 @@ final class Store: ObservableObject {
         "Strength": ["bala-sky", "bala-table", "bala-keys", "bala-navamsa", "bala-relations", "bala-charts", "chart:0", "avasthas", "shadbala", "ashtakavarga"],
         "Yogas": ["chart:0", "yogas", "aspects"],
         "KP": ["kp-grahas", "kp-cusps", "kp-houses", "kp-planets"],
-        "Transits": ["chart:0", "transit-chart", "gochara", "dina", "transits", "transit-dates", "timeline"],
+        "Transits": ["chart:0", "transit-chart", "gochara", "shani", "dina", "transits", "transit-dates", "timeline"],
     ]
     /// the desk's arrangement was redrawn at this number; an earlier saved arrangement gives way to it once
     static let layoutVersion = 4

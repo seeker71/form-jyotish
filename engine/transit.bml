@@ -5,6 +5,7 @@
 //        [jd, "ingress", graha, the sign entered, direction]
 //        [jd, "station", graha, the new direction, the new direction]
 //        [jd, "contact", graha, the birth point's index, direction]
+//   tr-only(c, g, start, end)                one graha's ingresses and stations alone
 //
 // Grahas are numbered 0 to 8 (Sun Moon Mars Mercury Jupiter Venus Saturn Rahu Ketu); direction is 1 moving
 // forward and -1 moving backward. c is the reading's context: [ephemeris path, segments, node, ayanamsa].
@@ -72,6 +73,8 @@ section [form.bml] {
   }
   def tr-graha(c, g, start, end, natal) = tr-scan(c, g, start, tr-at(c, g, start), end, tr-at(c, g, end), tr-steps()[g], natal)[2];
   def tr-each(c, gs, start, end, natal) = nil?(gs) ? [] : append(tr-graha(c, gs[0], start, end, natal), tr-each(c, gs[1:], start, end, natal));
+  // one graha alone, its ingresses and stations: for a long span, such as Saturn's over a lifetime
+  def tr-only(c, g, start, end) = tr-graha(c, g, start, end, []);
   def tr-events(c, start, end, moon, natal) = tr-each(c, moon ? [0, 1, 2, 3, 4, 5, 6, 7, 8] : [0, 2, 3, 4, 5, 6, 7, 8], start, end, natal);
  }
  0;

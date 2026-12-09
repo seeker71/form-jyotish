@@ -19,7 +19,7 @@ extension Lore {
 
 /// The report's pages in words: the chart at a glance, each graha weighed, the yogas, and how to read the report.
 extension Report {
-    private func prose(_ words: String, size: CGFloat = 10.8) -> some View {
+    func prose(_ words: String, size: CGFloat = 10.8) -> some View {
         Text(words).font(Ink.times(size)).fixedSize(horizontal: false, vertical: true)
     }
     private func subhead(_ words: String) -> some View { Text(words).font(Ink.times(12)).bold().foregroundColor(Ink.maroon) }

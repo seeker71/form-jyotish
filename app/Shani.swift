@@ -1,0 +1,190 @@
+import SwiftUI
+
+/// Saturn's major passages over a life, dated: Sade Sati, Ashtama Shani, Ardhashtama and Kantaka Shani and the
+/// Saturn return on the testing side; Saturn in the 3rd, 6th and 11th from the Moon on the supportive side.
+/// Saturn's sign changes do not depend on the chart, only on the ayanamsa, so they are read once from the
+/// engine (ShaniTable) and each chart only counts houses from its own Moon.
+enum Shani {
+    struct Stay { var sign: Int; var start: Double; var end: Double }
+    struct Phase: Identifiable { var name: String; var sign: Int; var start: Double; var end: Double; var id: String { "\(name)\(start)" } }
+    struct Passage: Identifiable {
+        var key: String
+        var title: String
+        var challenging: Bool
+        var start: Double
+        var end: Double
+        var phases: [Phase]
+        var words: String
+        var id: String { "\(key)\(start)" }
+        func holds(_ jd: Double) -> Bool { start <= jd && jd < end }
+    }
+
+    /// Saturn's stays in each sign, in order, under an ayanamsa
+    static func stays(ayanamsa: String) -> [Stay] {
+        let flat = ShaniTable.ingresses[ayanamsa] ?? ShaniTable.ingresses["lahiri"] ?? []
+        let entries = stride(from: 0, to: flat.count - 1, by: 2).map { (jd: flat[$0], sign: Int(flat[$0 + 1])) }
+        return entries.indices.dropLast().map { Stay(sign: entries[$0].sign, start: entries[$0].jd, end: entries[$0 + 1].jd) }
+    }
+
+    private static func kind(house: Int) -> (key: String, title: String, challenging: Bool)? {
+        switch house {
+        case 12, 1, 2: return ("sade", "Sade Sati", true)
+        case 8: return ("ashtama", "Ashtama Shani", true)
+        case 4: return ("ardha", "Ardhashtama Shani", true)
+        case 7: return ("kantaka7", "Kantaka Shani in the 7th", true)
+        case 10: return ("kantaka10", "Kantaka Shani in the 10th", true)
+        case 3: return ("third", "Saturn in the 3rd from the Moon", false)
+        case 6: return ("sixth", "Saturn in the 6th from the Moon", false)
+        case 11: return ("eleventh", "Saturn in the 11th from the Moon", false)
+        default: return nil
+        }
+    }
+    private static func phaseName(key: String, house: Int) -> String {
+        guard key == "sade" else { return "" }
+        return house == 12 ? "Rising phase, 12th from the Moon" : house == 1 ? "Peak phase, over the Moon" : "Setting phase, 2nd from the Moon"
+    }
+
+    static let words: [String: String] = [
+        "sade": "Saturn's seven and a half years around the Moon: it crosses the sign before your Moon, the Moon's own sign and the sign after it. This is a long season of pressure on the mind and of growing up. Life is simplified, responsibilities grow and some things end. The middle phase is felt most personally. What is built patiently in these years lasts.",
+        "ashtama": "Saturn in the 8th sign from your Moon, for about two and a half years. Energy runs lower, results are slow, and things you thought settled ask to be rebuilt. Take care with health, shared money and risk. It is a time for endurance and simplicity, and it is hard on anyone who passes through it.",
+        "ardha": "Saturn in the 4th sign from your Moon, called \"half of the eighth\" because it is a milder cousin of Ashtama Shani. Pressure falls on home, property, family and peace of mind. Moves, repairs and worry about a parent are common. Protect your rest.",
+        "kantaka7": "Saturn in the 7th sign from your Moon, directly opposite it. Kantaka means thorn: progress is possible but pricks along the way. Partnerships, marriage and dealings with others are tested, and travel and tiredness increase. Patience with other people is the remedy.",
+        "kantaka10": "Saturn in the 10th sign from your Moon. Kantaka means thorn: work is heavy and your standing is tested. Changes of role, demanding superiors and a sense of effort without reward are typical. Do the job well and stay out of power struggles; the record you build here counts later.",
+        "return": "Saturn comes back to the sign it held when you were born, about every 29 and a half years. It is a time of reckoning: what does not truly fit is dropped, and commitments made now tend to hold for decades. It feels heavy while it happens, and it is one of the great turning points of adult life.",
+        "third": "Saturn in the 3rd sign from your Moon, one of its three good places. Courage and persistence pay: obstacles give way, efforts succeed and you get your message across. It usually arrives as the relief after Sade Sati.",
+        "sixth": "Saturn in the 6th sign from your Moon, one of its three good places. You outlast rivals, clear debts and recover from illness. Disciplined daily work is rewarded.",
+        "eleventh": "Saturn in the 11th sign from your Moon, the best place it can hold. Long effort turns into income and recognition, and hopes held for years come within reach. It is a time to ask for what you have earned.",
+    ]
+
+    private static func dignity(_ sign: Int) -> String? {
+        sign == 6 ? "Saturn is exalted in Tula (Libra), which steadies it" : sign == 0 ? "Saturn is debilitated in Mesha (Aries), which makes it harder to handle"
+            : sign == 9 || sign == 10 ? "Saturn is in its own sign, \(Names.rashi(sign)), which makes it fair" : nil
+    }
+    /// what Saturn's own dignity in the signs of a passage adds: a strong Saturn tests fairly and gives fully, a fallen one does neither
+    static func note(_ passage: Passage) -> String? {
+        let found = Array(Set(passage.phases.map(\.sign))).sorted().compactMap(dignity)
+        guard !found.isEmpty else { return nil }
+        return found.joined(separator: "; ") + (passage.challenging ? "." : ": \(found.contains { $0.contains("debilitated") } ? "the support comes after more effort" : "the support is dependable").")
+    }
+
+    /// Every major passage in a span, oldest first. A stay Saturn steps out of for a few months of retrograde
+    /// motion and then resumes is one passage, not two.
+    static func passages(natal: Chart, from: Double? = nil, to: Double? = nil) -> [Passage] {
+        guard let moon = natal.graha("Mo") else { return [] }
+        let open = from ?? natal.jd, close = to ?? natal.jd + 36525
+        let stays = stays(ayanamsa: natal.ayanamsa_mode).filter { $0.end > natal.jd }
+        var found: [Passage] = []
+        let add = { (key: String, title: String, challenging: Bool, name: String, stay: Stay) in
+            let start = max(stay.start, natal.jd)
+            if let at = found.lastIndex(where: { $0.key == key }), start - found[at].end < 320 {
+                found[at].end = stay.end
+                if let phase = found[at].phases.firstIndex(where: { $0.sign == stay.sign }) { found[at].phases[phase].end = stay.end }
+                else { found[at].phases.append(Phase(name: name, sign: stay.sign, start: start, end: stay.end)) }
+            } else {
+                found.append(Passage(key: key, title: title, challenging: challenging, start: start, end: stay.end,
+                                     phases: [Phase(name: name, sign: stay.sign, start: start, end: stay.end)], words: words[key] ?? ""))
+            }
+        }
+        for stay in stays {
+            let house = (stay.sign - moon.sign + 12) % 12 + 1
+            if let kind = kind(house: house) { add(kind.key, kind.title, kind.challenging, phaseName(key: kind.key, house: house), stay) }
+            // the stay Saturn was born into is the birth placement itself, not a return
+            if let saturn = natal.graha("Sa"), stay.sign == saturn.sign, stay.start > natal.jd + 3650 { add("return", "Saturn return", true, "", stay) }
+        }
+        return found.filter { $0.end > open && $0.start < close }.sorted { $0.start < $1.start }
+    }
+
+    static func month(_ jd: Double, zone: TimeZone = .current) -> String {
+        let format = DateFormatter(); format.dateFormat = "MMM yyyy"; format.timeZone = zone
+        return format.string(from: Names.date(julianDay: jd))
+    }
+    static func span(_ start: Double, _ end: Double) -> String { "\(month(start)) to \(month(end))" }
+    /// where a passage stands against a moment: running, ahead or behind
+    static func standing(_ passage: Passage, at jd: Double) -> String {
+        let years = { (days: Double) -> String in
+            let months = Int((days / 30.44).rounded())
+            return months < 18 ? "\(max(1, months)) month\(months == 1 ? "" : "s")" : String(format: "%.0f years", days / 365.25)
+        }
+        if passage.holds(jd) { return "Running now, \(years(passage.end - jd)) to go" }
+        return passage.start > jd ? "Begins in \(years(passage.start - jd))" : "Ended \(years(jd - passage.end)) ago"
+    }
+    static let method = "Counted from the sign of the Moon at birth, the way Saturn's passages are traditionally judged. Saturn takes about two and a half years to cross a sign and 29 and a half to circle the zodiac. It gives its good in the 3rd, 6th and 11th from the Moon and tests in the 12th, 1st and 2nd (Sade Sati), the 8th (Ashtama Shani) and the 4th, 7th and 10th (Ardhashtama and Kantaka Shani); the 5th and 9th are neutral and are not listed. Every passage acts within what the running dasha allows, and a strong Moon and Saturn at birth carry the testing ones more easily."
+}
+
+/// Saturn's major passages against this chart, under two headlines, with the one running now marked.
+struct ShaniCard: View {
+    @EnvironmentObject var store: Store
+    let natal: Chart
+    @State private var wholeLife = false
+
+    private func rows(_ passages: [Shani.Passage], now: Double) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if passages.isEmpty { Text("None in this span.").foregroundStyle(.secondary) }
+            ForEach(passages) { passage in
+                let running = passage.holds(now)
+                VStack(alignment: .leading, spacing: 3) {
+                    HStack(alignment: .firstTextBaseline, spacing: 10) {
+                        Text(passage.title).fontWeight(.semibold)
+                        Text(Shani.span(passage.start, passage.end)).monospacedDigit()
+                        Text(Shani.standing(passage, at: now)).font(.footnote).fontWeight(running ? .semibold : .regular)
+                            .foregroundStyle(running ? (passage.challenging ? Color.orange : Color.green) : Color.secondary)
+                    }
+                    if passage.phases.count > 1 || passage.key == "sade" {
+                        ForEach(passage.phases) { phase in
+                            Text("· \(phase.name.isEmpty ? "In" : phase.name + ", in") \(Names.rashi(phase.sign)): \(Shani.span(phase.start, phase.end))")
+                                .font(.footnote).foregroundStyle(phase.start <= now && now < phase.end ? .primary : .secondary)
+                        }
+                    }
+                    Text(passage.words + (Shani.note(passage).map { " " + $0 } ?? "")).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(8).frame(maxWidth: .infinity, alignment: .leading)
+                .background(RoundedRectangle(cornerRadius: 6).fill((passage.challenging ? Color.orange : Color.green).opacity(running ? 0.14 : 0.04)))
+                .contentShape(Rectangle())
+                .onTapGesture { store.pick = .graha("Sa"); store.go(to: max(passage.start, natal.jd) + 1) }
+                .help("Go to the start of this passage")
+            }
+        }
+    }
+
+    var body: some View {
+        let now = store.viewDay ?? natal.jd
+        let all = wholeLife ? Shani.passages(natal: natal) : Shani.passages(natal: natal, from: now - 365.25, to: now + 30 * 365.25)
+        VStack(alignment: .leading, spacing: 12) {
+            Picker("Span", selection: $wholeLife) { Text("Now and the next 30 years").tag(false); Text("Whole life").tag(true) }
+                .pickerStyle(.segmented).labelsHidden().frame(width: 360)
+                .help("Passages from a year before the time bar's moment to thirty years after it, or from birth to the age of 100")
+            Text("Challenging Placements and Timing").font(.title3).fontWeight(.semibold).foregroundStyle(.orange)
+            rows(all.filter(\.challenging), now: now)
+            Text("Supportive Placements and Timing").font(.title3).fontWeight(.semibold).foregroundStyle(.green).padding(.top, 4)
+            rows(all.filter { !$0.challenging }, now: now)
+            Text(Shani.method).font(.footnote).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: 760, alignment: .leading)
+    }
+}
+
+extension Report {
+    /// Saturn's passages from a year before the report's moment to thirty years after it, under the two headlines
+    var shaniPages: [(Int) -> AnyView] {
+        let now = transit?.jd ?? (Date().timeIntervalSince1970 / 86400 + 2440587.5)
+        let all = Shani.passages(natal: chart, from: now - 365.25, to: now + 30 * 365.25)
+        guard !all.isEmpty else { return [] }
+        let block = { (passage: Shani.Passage) -> AnyView in
+            AnyView(VStack(alignment: .leading, spacing: 2) {
+                (Text(passage.title).bold() + Text("   \(Shani.span(passage.start, passage.end))") + Text("   \(Shani.standing(passage, at: now))").italic())
+                    .font(Ink.times(11)).fixedSize(horizontal: false, vertical: true)
+                if passage.phases.count > 1 || passage.key == "sade" {
+                    ForEach(passage.phases) { phase in
+                        Text("· \(phase.name.isEmpty ? "In" : phase.name + ", in") \(Names.rashi(phase.sign)): \(Shani.span(phase.start, phase.end))").font(Ink.times(10))
+                    }
+                }
+                self.prose(passage.words + (Shani.note(passage).map { " " + $0 } ?? ""))
+            })
+        }
+        var pieces = [Piece(gap: 0, view: AnyView(Text("Saturn's major passages over this chart from \(Shani.month(now - 365.25)) to \(Shani.month(now + 30 * 365.25)), counted from the birth Moon in \(Names.rashi(moonSign)).").font(Ink.times(10.2)).italic().fixedSize(horizontal: false, vertical: true)))]
+        pieces += all.filter(\.challenging).map { Piece(group: "Challenging Placements and Timing", gap: 9, view: block($0)) }
+        pieces += all.filter { !$0.challenging }.map { Piece(group: "Supportive Placements and Timing", gap: 9, view: block($0)) }
+        pieces.append(Piece(gap: 14, view: AnyView(Text(Shani.method).font(Ink.times(9.8)).italic().fixedSize(horizontal: false, vertical: true))))
+        return flow(header: "Saturn", title: "Saturn's Major Passages", pieces: pieces)
+    }
+}

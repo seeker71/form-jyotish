@@ -162,6 +162,7 @@ extension Help {
         case "dina": return "The day's five limbs with the moment each ends, the ground for choosing a time."
         case "gochara": return "Favourable places from the Moon after Phaladipika 26, with vedha and the giving third of the sign."
         case "transits": return "The sky of the time bar's moment under this chart's ayanamsa, with houses counted from the birth lagna and the birth Moon."
+        case "shani": return "Sade Sati, Ashtama Shani and Saturn's other testing and supportive passages over this chart, each with its dates."
         case "transit-dates": return "Sign changes and stations found by search, each to within a minute."
         case "match": return "Ashtakoota by the standard tables, 36 points, counted from the bride's Moon to the groom's."
         case "annual": return "Tajika Varshaphal: the sidereal return of the Sun to its birth longitude, cast for the birth place. Muntha moves one sign a year from the birth lagna."
