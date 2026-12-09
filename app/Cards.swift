@@ -171,7 +171,7 @@ struct Workspace: View {
             .animation(.easeInOut(duration: 0.22), value: store.enlarged)
             .padding(16)
             .frame(width: width, alignment: .leading)
-            .background(Ink.parchment)
+            .background(Ink.ground(store.workspace))
             .offset(y: -Store.probeScroll)
         }
         // a card not yet in view is not built yet, so the desk scrolls to the card's row, which is always known
