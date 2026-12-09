@@ -14,8 +14,6 @@ enum Ink {
     static let gold = hex(0x8B6A2A)           // Warm Brown Gold: text, headings, key accents
     /// the app's accent, for selections, highlights and controls
     static let accent = gold
-    /// the ground a page stands on: Luminous Parchment, and Soft Parchment on the Guide, for contrast
-    static func ground(_ workspace: String) -> Color { workspace == "Guide" ? softParchment : parchment }
 
     /// the brand's serif, for the pages dressed in the brand (the Guide)
     static func serif(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font { .system(size: size, weight: weight, design: .serif) }

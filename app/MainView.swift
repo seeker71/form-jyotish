@@ -24,8 +24,8 @@ struct MainView: View {
         } detail: {
             // the tabs stand above the zoomed area, not in it: see WorkspaceTabs
             VStack(spacing: 0) {
-                // the tabs wear the page's own ground
-                WorkspaceTabs().background(Ink.ground(store.workspace))
+                // the tabs wear the page's own ground: parchment
+                WorkspaceTabs().background(Ink.parchment)
                 Rectangle().fill(Ink.champagne.opacity(0.6)).frame(height: 1)
                 Zoomed(scale: store.textScale) { room in
                     VStack(spacing: 0) {
