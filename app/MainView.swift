@@ -24,17 +24,18 @@ struct MainView: View {
         } detail: {
             // the tabs stand above the zoomed area, not in it: see WorkspaceTabs
             VStack(spacing: 0) {
-                // the tabs wear the page's own ground: parchment on the Guide, plain elsewhere
-                WorkspaceTabs().background(store.workspace == "Guide" ? Ink.parchment : Color.clear)
+                // the tabs wear the page's own ground: parchment
+                WorkspaceTabs().background(Ink.parchment)
                 Rectangle().fill(Ink.champagne.opacity(0.6)).frame(height: 1)
                 Zoomed(scale: store.textScale) { room in
                     VStack(spacing: 0) {
                         HStack(spacing: 0) {
-                            Workspace()
+                            // every page in the brand: serif type, navy words (each graha keeps its colour)
+                            Workspace().fontDesign(.serif).foregroundStyle(Ink.navy)
                             if store.inspectorShown {
                                 InspectorHandle()
                                 // the explanations give way before the workspace does when text is large or the window narrow
-                                Inspector().frame(width: max(60, min(store.inspectorWidth, max(Store.inspectorNarrowest, room.width - 600))))
+                                Inspector().fontDesign(.serif).foregroundStyle(Ink.navy).background(Ink.ivory).frame(width: max(60, min(store.inspectorWidth, max(Store.inspectorNarrowest, room.width - 600))))
                             }
                         }
                         Rectangle().fill(Ink.champagne.opacity(0.6)).frame(height: 1)

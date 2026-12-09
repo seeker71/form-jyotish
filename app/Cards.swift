@@ -144,13 +144,9 @@ struct Workspace: View {
             LazyVStack(alignment: .leading, spacing: 14) {
                 if let problem = store.problem { Label(problem, systemImage: "exclamationmark.triangle").foregroundStyle(.red) }
                 if store.showHelp {
-                    if store.workspace == "Guide" {
-                        HStack(alignment: .top, spacing: 12) {
-                            Image(systemName: "sparkle").font(.system(size: 20)).foregroundStyle(Ink.champagne)
-                            Text(Help.workspace(store.workspace)).font(Ink.serif(13).italic()).foregroundStyle(Ink.navy).fixedSize(horizontal: false, vertical: true)
-                        }
-                    } else {
-                        Label(Help.workspace(store.workspace), systemImage: "lightbulb").font(.callout).foregroundStyle(.secondary)
+                    HStack(alignment: .top, spacing: 12) {
+                        Image(systemName: "sparkle").font(.system(size: 20)).foregroundStyle(Ink.champagne)
+                        Text(Help.workspace(store.workspace)).font(Ink.serif(13).italic()).foregroundStyle(Ink.navy).fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 if store.cards.isEmpty {
@@ -175,7 +171,7 @@ struct Workspace: View {
             .animation(.easeInOut(duration: 0.22), value: store.enlarged)
             .padding(16)
             .frame(width: width, alignment: .leading)
-            .background(store.workspace == "Guide" ? Ink.parchment : Color.clear)
+            .background(Ink.parchment)
             .offset(y: -Store.probeScroll)
         }
         // a card not yet in view is not built yet, so the desk scrolls to the card's row, which is always known
@@ -194,13 +190,11 @@ struct Card: View {
     var limit: CGFloat? = nil
     @State private var hovering = false
     @State private var targeted = false
-    /// the Guide is dressed in the brand: ivory cards edged in champagne gold, serif headings in brown gold
-    private var branded: Bool { store.workspace == "Guide" }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text(Catalog.info(id).title).font(branded ? Ink.serif(22, .semibold) : .headline).foregroundStyle(branded ? AnyShapeStyle(Ink.gold) : AnyShapeStyle(.primary)).help(Help.card(id) + " Drag this title onto another card to move the card there.")
+                Text(Catalog.info(id).title).font(Ink.serif(22, .semibold)).foregroundStyle(Ink.gold).help(Help.card(id) + " Drag this title onto another card to move the card there.")
                     .draggable(id)
                 if Catalog.additions.contains(id) {
                     Text("ADDITION · not in Light on Life").font(.caption2).fontWeight(.bold).foregroundStyle(.white).padding(.horizontal, 8).padding(.vertical, 2).background(Capsule().fill(Catalog.additionTint))
@@ -226,14 +220,15 @@ struct Card: View {
                     .accessibilityLabel("Card options for \(Catalog.info(id).title)")
             }
             if store.showHelp, !Help.card(id).isEmpty {
-                Text(store.familiar ? (Help.method(id) ?? Help.card(id)) : Help.card(id)).font(branded ? Ink.serif(13) : .footnote).foregroundStyle(branded ? AnyShapeStyle(Ink.navy.opacity(0.85)) : AnyShapeStyle(.secondary)).fixedSize(horizontal: false, vertical: true)
+                Text(store.familiar ? (Help.method(id) ?? Help.card(id)) : Help.card(id)).font(Ink.serif(13)).foregroundStyle(Ink.navy.opacity(0.85)).fixedSize(horizontal: false, vertical: true)
             }
             if let limit { ScrollView { content.frame(maxWidth: .infinity, alignment: .leading) }.frame(maxHeight: limit - 70) } else { content }
             if let words = legend { Text(words).font(.caption).foregroundStyle(.secondary).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading) }
         }
-        .padding(branded ? 20 : 12)
-        .background(RoundedRectangle(cornerRadius: branded ? 14 : 10).fill(branded ? Ink.ivory : Color(nsColor: .controlBackgroundColor)))
-        .overlay(RoundedRectangle(cornerRadius: branded ? 14 : 10).stroke(targeted ? Ink.accent : branded ? Ink.champagne.opacity(hovering ? 1 : 0.7) : Color.primary.opacity(hovering ? 0.25 : 0.08), lineWidth: targeted ? 2 : 1))
+        // every card in the brand's dress: ivory, edged in champagne gold
+        .padding(20)
+        .background(RoundedRectangle(cornerRadius: 14).fill(Ink.ivory))
+        .overlay(RoundedRectangle(cornerRadius: 14).stroke(targeted ? Ink.accent : Ink.champagne.opacity(hovering ? 1 : 0.7), lineWidth: targeted ? 2 : 1))
         .background(RoundedRectangle(cornerRadius: 10).fill(Catalog.additionTint.opacity(Catalog.additions.contains(id) ? 0.07 : 0)))
         .overlay(RoundedRectangle(cornerRadius: 10).stroke(Catalog.additionTint.opacity(Catalog.additions.contains(id) ? 0.85 : 0), style: StrokeStyle(lineWidth: 1.5, dash: [7, 4])))
         .onHover { hovering = $0 }
