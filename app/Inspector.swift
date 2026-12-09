@@ -61,7 +61,7 @@ struct Inspector: View {
                 .contentShape(Rectangle())
                 .onTapGesture { store.explanation = Lore.explain(term: name, chart: store.chart) }
                 .help("Click for what \(name.lowercased()) means")
-            Text(value).underline(about != nil, color: Color.accentColor.opacity(0.6))
+            Text(value).underline(about != nil, color: Ink.accent.opacity(0.6))
                 .contentShape(Rectangle())
                 .onTapGesture { store.explanation = about ?? Lore.explain(term: name, chart: store.chart) }
                 .help(about == nil ? "Click for what \(name.lowercased()) means" : "Click for what this means")

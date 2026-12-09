@@ -35,7 +35,7 @@ struct KarakaCard: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.vertical, 2).padding(.horizontal, 6)
-                .background(RoundedRectangle(cornerRadius: 5).fill(Color.accentColor.opacity(store.pick?.graha == code ? 0.2 : 0)))
+                .background(RoundedRectangle(cornerRadius: 5).fill(Ink.accent.opacity(store.pick?.graha == code ? 0.2 : 0)))
                 .contentShape(Rectangle())
                 .onTapGesture { store.pick = .graha(code) }
             }
@@ -72,7 +72,7 @@ struct ArudhaCard: View {
                         Text("the \(Chart.ordinal(chart.house(ofSign: sign))) house").foregroundStyle(.secondary).lineLimit(1).fixedSize()
                     }
                     .padding(.vertical, 1.5).padding(.horizontal, 6)
-                    .background(RoundedRectangle(cornerRadius: 5).fill(Color.accentColor.opacity(store.pick == .sign(sign) ? 0.2 : 0)))
+                    .background(RoundedRectangle(cornerRadius: 5).fill(Ink.accent.opacity(store.pick == .sign(sign) ? 0.2 : 0)))
                     .contentShape(Rectangle())
                     .onTapGesture { store.pick = .sign(sign) }
                 }

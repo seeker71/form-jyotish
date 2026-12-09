@@ -104,7 +104,7 @@ struct TransitDates: View {
                         }
                     }
                     .padding(.vertical, 2).padding(.horizontal, 6)
-                    .background(RoundedRectangle(cornerRadius: 5).fill(Color.accentColor.opacity(chosen ? 0.16 : 0)))
+                    .background(RoundedRectangle(cornerRadius: 5).fill(Ink.accent.opacity(chosen ? 0.16 : 0)))
                     .contentShape(Rectangle())
                     .onTapGesture { store.pick = .graha(event.graha); store.go(to: event.jd) }
                     .help("Go to this moment")

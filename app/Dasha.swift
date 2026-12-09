@@ -52,7 +52,7 @@ struct DashaTimeline: View {
                             let rect = CGRect(x: x0, y: y + 1, width: max(0.5, x1 - x0), height: rowHeight - 2)
                             let picked = store.pick == .period(lords: entry.lords, start: entry.period.start, end: entry.period.end)
                             context.fill(Path(rect), with: .color(Tint.graha(entry.period.lord).opacity(picked ? 0.6 : 0.28)))
-                            context.stroke(Path(rect), with: .color(picked ? .accentColor : .primary.opacity(0.25)), lineWidth: picked ? 2 : 0.5)
+                            context.stroke(Path(rect), with: .color(picked ? Ink.accent : .primary.opacity(0.25)), lineWidth: picked ? 2 : 0.5)
                             if rect.width > 24 {
                                 let name = rect.width > 70 ? (Names.lords[entry.period.lord] ?? entry.period.lord) : entry.period.lord
                                 context.draw(Text(name).font(.system(size: 11)), at: CGPoint(x: rect.midX, y: rect.midY), anchor: .center)
@@ -62,7 +62,7 @@ struct DashaTimeline: View {
                     if let day = store.viewDay, day >= start, day <= start + days {
                         let x = (day - start) / days * width
                         var line = Path(); line.move(to: CGPoint(x: x, y: 0)); line.addLine(to: CGPoint(x: x, y: CGFloat(rows.count) * rowHeight))
-                        context.stroke(line, with: .color(.accentColor), lineWidth: 2)
+                        context.stroke(line, with: .color(Ink.accent), lineWidth: 2)
                     }
                 }
                 .contentShape(Rectangle())
@@ -121,7 +121,7 @@ struct DashaNode: View {
             }
             .fontWeight(running ? .bold : .regular)
             .padding(.vertical, 1).padding(.horizontal, 4)
-            .background(RoundedRectangle(cornerRadius: 5).fill(Color.accentColor.opacity(store.pick == pick ? 0.25 : 0)))
+            .background(RoundedRectangle(cornerRadius: 5).fill(Ink.accent.opacity(store.pick == pick ? 0.25 : 0)))
             .contentShape(Rectangle())
             .onTapGesture { store.pick = pick }
             if open {

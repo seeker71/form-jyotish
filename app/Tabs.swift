@@ -33,7 +33,7 @@ struct WorkspaceTabs: View {
             Button { store.inspectorShown.toggle() } label: {
                 Image(systemName: "sidebar.right").font(.system(size: 14 * scale)).padding(5 * scale).contentShape(Rectangle())
             }
-            .buttonStyle(.plain).foregroundStyle(store.inspectorShown ? Color.accentColor : Color.secondary)
+            .buttonStyle(.plain).foregroundStyle(store.inspectorShown ? Ink.accent : Color.secondary)
             .accessibilityLabel(store.inspectorShown ? "Hide the explanation column" : "Show the explanation column")
             .help(store.inspectorShown ? "Hide the explanation column at the right (⌥⌘I)" : "Show the explanation column at the right (⌥⌘I)")
         }
@@ -47,7 +47,7 @@ struct WorkspaceTabs: View {
                 .font(.system(size: 13 * scale, weight: chosen ? .semibold : .regular))
                 .foregroundStyle(addition ? Catalog.additionTint : chosen ? Color.primary : Color.secondary)
                 .padding(.horizontal, 12 * scale).padding(.vertical, 5 * scale)
-                .background(Capsule().fill(Color.accentColor.opacity(chosen ? 0.22 : 0)))
+                .background(Capsule().fill(Ink.accent.opacity(chosen ? 0.22 : 0)))
                 .contentShape(Capsule())
         }
         .buttonStyle(.plain)

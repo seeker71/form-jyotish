@@ -76,8 +76,8 @@ struct ChartView: View {
     // MARK: shared pieces
 
     private func wash(_ sign: Int) -> Color {
-        if store.pick == .sign(sign) { return Color.accentColor.opacity(0.22) }
-        if store.hover == .sign(sign) { return Color.accentColor.opacity(0.09) }
+        if store.pick == .sign(sign) { return Ink.accent.opacity(0.22) }
+        if store.hover == .sign(sign) { return Ink.accent.opacity(0.09) }
         if aspected.contains(sign) { return Color.orange.opacity(0.16) }
         if owned.contains(sign) { return Color.green.opacity(0.14) }
         return Color.primary.opacity(0.0001)
@@ -90,9 +90,9 @@ struct ChartView: View {
             .font(.system(size: size, weight: mark.transit ? .regular : .medium))
             .italic(mark.transit)
             .underline(mark.retro)
-            .foregroundStyle(mark.code == "As" ? Color.accentColor : Tint.graha(mark.code).opacity(mark.transit ? 0.75 : 1))
+            .foregroundStyle(mark.code == "As" ? Ink.accent : Tint.graha(mark.code).opacity(mark.transit ? 0.75 : 1))
             .padding(.horizontal, 3)
-            .background(Capsule().fill(Color.accentColor.opacity(chosen ? 0.3 : near ? 0.14 : 0)))
+            .background(Capsule().fill(Ink.accent.opacity(chosen ? 0.3 : near ? 0.14 : 0)))
             .contentShape(Rectangle())
             .onTapGesture { store.pick = pick }
             .onHover { inside in store.hover = inside ? pick : (store.hover == pick ? nil : store.hover) }
@@ -131,7 +131,7 @@ struct ChartView: View {
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing).padding(3).allowsHitTesting(false)
                     if sign == ascSign {
                         Path { p in p.move(to: CGPoint(x: 0, y: cell * 0.3)); p.addLine(to: CGPoint(x: cell * 0.3, y: 0)) }
-                            .stroke(Color.accentColor, lineWidth: 2).allowsHitTesting(false)
+                            .stroke(Ink.accent, lineWidth: 2).allowsHitTesting(false)
                     }
                     labels(sign, perRow: 2, size: max(10, side * 0.04)).padding(.top, side * 0.02)
                 }

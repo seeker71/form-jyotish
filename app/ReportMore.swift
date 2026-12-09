@@ -12,16 +12,16 @@ extension Report {
         Text((three ? Names.lordsThree[code] : Names.lords[code]) ?? code).foregroundColor(Ink.graha(code))
     }
     func title(_ words: String, y: CGFloat) -> some View {
-        Text(words).font(Ink.times(14.5)).foregroundColor(Ink.maroon).centred(from: 50, to: 548, y: y)
+        Text(words).font(Ink.times(14.5)).foregroundColor(Ink.gold).centred(from: 50, to: 548, y: y)
     }
     func band(x: CGFloat, y: CGFloat, width: CGFloat, height: CGFloat) -> some View {
         ZStack(alignment: .topLeading) {
-            Rectangle().fill(Ink.band).frame(width: width, height: height).at(x, y)
-            Rectangle().fill(Ink.rule).frame(width: width, height: 0.7).at(x, y)
-            Rectangle().fill(Ink.rule).frame(width: width, height: 0.7).at(x, y + height)
+            Rectangle().fill(Ink.softParchment).frame(width: width, height: height).at(x, y)
+            Rectangle().fill(Ink.champagne).frame(width: width, height: 0.7).at(x, y)
+            Rectangle().fill(Ink.champagne).frame(width: width, height: 0.7).at(x, y + height)
         }
     }
-    func rule(x: CGFloat, y: CGFloat, width: CGFloat) -> some View { Rectangle().fill(Ink.rule).frame(width: width, height: 0.7).at(x, y) }
+    func rule(x: CGFloat, y: CGFloat, width: CGFloat) -> some View { Rectangle().fill(Ink.champagne).frame(width: width, height: 0.7).at(x, y) }
 
     // MARK: divisional charts
 
@@ -44,7 +44,7 @@ extension Report {
                     ForEach(0..<8, id: \.self) { slot in
                         let index = half * 8 + slot, varga = self.vargaHouses(index, of: self.chart)
                         let x: CGFloat = slot % 2 == 0 ? 64 : 312, y = 62 + CGFloat(slot / 2) * 164
-                        Text(Names.vargas[index]).font(Ink.times(13.5)).foregroundColor(Ink.maroon).at(x, y)
+                        Text(Names.vargas[index]).font(Ink.times(13.5)).foregroundColor(Ink.gold).at(x, y)
                         NorthPanel(firstSign: varga.first, houses: varga.houses, codeSize: 11).frame(width: 222, height: 140).at(x, y + 19)
                     }
                 }
@@ -59,8 +59,8 @@ extension Report {
         let top = y + (note.isEmpty ? 17 : 31)
         return ZStack(alignment: .topLeading) {
             heading.font(Ink.times(11.5)).bold().at(x, y)
-            Text(corner).font(Ink.times(11.5)).foregroundColor(Ink.maroon).frame(width: 140, alignment: .trailing).at(x, y)
-            Text(note).font(Ink.times(10.3)).foregroundColor(Ink.maroon).at(x, y + 15)
+            Text(corner).font(Ink.times(11.5)).foregroundColor(Ink.gold).frame(width: 140, alignment: .trailing).at(x, y)
+            Text(note).font(Ink.times(10.3)).foregroundColor(Ink.gold).at(x, y + 15)
             band(x: x, y: top, width: 140, height: 18)
             HStack(spacing: 0) {
                 Text("Antar").frame(width: 43, alignment: .leading)
@@ -193,7 +193,7 @@ extension Report {
         return page(number, title: "Krishnamurti Paddhati - Chart") {
             title("Krishnamurti Paddhati", y: 76)
             rule(x: 65, y: 95, width: 468)
-            Text("\(text(moment, "d MMMM yyyy")) • \(text(moment, "HH:mm")) hrs. • \(birth.place)").font(Ink.times(11.5)).foregroundColor(Ink.maroon).centred(from: 50, to: 548, y: 103)
+            Text("\(text(moment, "d MMMM yyyy")) • \(text(moment, "HH:mm")) hrs. • \(birth.place)").font(Ink.times(11.5)).foregroundColor(Ink.gold).centred(from: 50, to: 548, y: 103)
             band(x: 100, y: 120, width: 398, height: 17)
             HStack(spacing: 0) {
                 Text("Planet").frame(width: widths[0], alignment: .leading); Text("R/C").frame(width: widths[1], alignment: .leading)
@@ -217,9 +217,9 @@ extension Report {
             }
             .font(Ink.times(10.6)).at(110, 141)
             rule(x: 100, y: 322, width: 398)
-            Text("Birth Chart").font(Ink.times(13.5)).foregroundColor(Ink.maroon).centred(from: 64, to: 286, y: 328)
+            Text("Birth Chart").font(Ink.times(13.5)).foregroundColor(Ink.gold).centred(from: 64, to: 286, y: 328)
             NorthPanel(firstSign: lagna.sign, houses: houses(bySign, first: lagna.sign), codeSize: 12).frame(width: 222, height: 150).at(64, 346)
-            Text("Cuspal Chart").font(Ink.times(13.5)).foregroundColor(Ink.maroon).centred(from: 312, to: 534, y: 328)
+            Text("Cuspal Chart").font(Ink.times(13.5)).foregroundColor(Ink.gold).centred(from: 312, to: 534, y: 328)
             NorthPanel(firstSign: lagna.sign, houses: byHouse, codeSize: 12, numbered: false).frame(width: 222, height: 150).at(312, 346)
             title("Bhava Details (Placidus System)", y: 508)
             band(x: 100, y: 528, width: 398, height: 17)
@@ -344,7 +344,7 @@ extension Report {
             return self.page(number, title: "Transits") {
                 self.title("Transits over the Birth Chart", y: 76)
                 Text("The sky on \(self.text(Names.date(julianDay: sky.jd), "d MMMM yyyy • HH:mm")) hrs, set in the houses of the birth lagna")
-                    .font(Ink.times(11)).foregroundColor(Ink.maroon).centred(from: 50, to: 548, y: 97)
+                    .font(Ink.times(11)).foregroundColor(Ink.gold).centred(from: 50, to: 548, y: 97)
                 NorthPanel(firstSign: lagna, houses: self.houses(bySign, first: lagna), codeSize: 14, stacked: true).frame(width: 470, height: 300).at(64, 118)
                 self.band(x: 65, y: 440, width: 468, height: 18)
                 HStack(spacing: 0) { ForEach(heads.indices, id: \.self) { Text(heads[$0]).frame(width: widths[$0], alignment: .leading) } }

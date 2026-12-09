@@ -1,14 +1,19 @@
 import AppKit
 import SwiftUI
 
-/// The report's palette and type: maroon headings, a thin red frame, cream chart panels edged in orange,
+/// The Sol Vedic brand palette, used across the app and its reports: Warm Brown Gold for headings and key accents,
+/// Muted Champagne Gold for lines and frames, ivory and parchment for panels, Deep Celestial Navy for depth;
 /// Times throughout, and one colour per graha.
 enum Ink {
-    static let maroon = Color(red: 0.58, green: 0.04, blue: 0.04)
-    static let rule = Color(red: 0.86, green: 0.12, blue: 0.12)
-    static let cream = Color(red: 1.0, green: 0.995, blue: 0.88)
-    static let band = Color(red: 0.995, green: 0.93, blue: 0.80)
-    static let orange = Color(red: 0.91, green: 0.50, blue: 0.05)
+    static func hex(_ v: UInt32) -> Color { Color(.sRGB, red: Double(v >> 16 & 255) / 255, green: Double(v >> 8 & 255) / 255, blue: Double(v & 255) / 255) }
+    static let parchment = hex(0xF9E2C6)      // Luminous Parchment: the signature background
+    static let ivory = hex(0xEFE4D1)          // Warm Ivory: clean, calm spaces
+    static let softParchment = hex(0xE4D6BF)  // Soft Parchment: layers, panels, contrast
+    static let champagne = hex(0xC5AB7C)      // Muted Champagne Gold: icons, lines, highlights
+    static let navy = hex(0x1E2940)           // Deep Celestial Navy
+    static let gold = hex(0x8B6A2A)           // Warm Brown Gold: text, headings, key accents
+    /// the app's accent, for selections, highlights and controls
+    static let accent = gold
 
     static func times(_ size: CGFloat) -> Font { .custom("Times New Roman", size: size) }
 
@@ -77,9 +82,9 @@ struct NorthPanel: View {
             }
         }
         .padding(4.5)
-        .background(Ink.cream)
+        .background(Ink.ivory)
         .overlay(Rectangle().strokeBorder(Color.black, lineWidth: 0.5).padding(3.6))
-        .overlay(Rectangle().strokeBorder(Ink.orange, lineWidth: 2.4).padding(0.6))
+        .overlay(Rectangle().strokeBorder(Ink.champagne, lineWidth: 2.4).padding(0.6))
         .overlay(Rectangle().strokeBorder(Color.black, lineWidth: 0.5))
     }
 
@@ -109,7 +114,7 @@ struct OmSeal: View {
     var body: some View {
         ZStack {
             Circle().fill(Color.white)
-            Circle().trim(from: 0.06, to: 0.44).stroke(Ink.rule, style: StrokeStyle(lineWidth: 3.2, lineCap: .round)).padding(2)
+            Circle().trim(from: 0.06, to: 0.44).stroke(Ink.champagne, style: StrokeStyle(lineWidth: 3.2, lineCap: .round)).padding(2)
             Text("ॐ").font(.system(size: 19)).offset(y: -2)
         }
     }
@@ -262,7 +267,7 @@ struct Report {
         AnyView(
             ZStack(alignment: .topLeading) {
                 Color.white
-                RoundedRectangle(cornerRadius: 18).stroke(Ink.rule, lineWidth: 0.8).frame(width: 498, height: 678).at(50, 54)
+                RoundedRectangle(cornerRadius: 18).stroke(Ink.champagne, lineWidth: 0.8).frame(width: 498, height: 678).at(50, 54)
                 if seal {
                     Text(name).font(Ink.times(12)).at(60, 38)
                     Text(title).font(Ink.times(12)).frame(width: 478, alignment: .trailing).at(60, 38)
@@ -281,8 +286,8 @@ struct Report {
 
     func heading(_ title: String, from x0: CGFloat, to x1: CGFloat, y: CGFloat) -> some View {
         ZStack(alignment: .topLeading) {
-            Text(title).font(Ink.times(14.5)).foregroundColor(Ink.maroon).centred(from: x0, to: x1, y: y)
-            Rectangle().fill(Ink.rule).frame(width: x1 - x0, height: 0.7).at(x0, y + 18)
+            Text(title).font(Ink.times(14.5)).foregroundColor(Ink.gold).centred(from: x0, to: x1, y: y)
+            Rectangle().fill(Ink.champagne).frame(width: x1 - x0, height: 0.7).at(x0, y + 18)
         }
     }
 
@@ -314,7 +319,7 @@ struct Report {
     /// pass the frame, which then opens a new page. However much a chart has to say, no page overflows.
     func flow(header: String, title: String, pieces: [Piece], top: CGFloat = 106) -> [(Int) -> AnyView] {
         let room: CGFloat = 722 - top
-        let head = { (words: String) in AnyView(Text(words).font(Ink.times(12)).bold().foregroundColor(Ink.maroon)) }
+        let head = { (words: String) in AnyView(Text(words).font(Ink.times(12)).bold().foregroundColor(Ink.gold)) }
         let headHeight = head("Ag").height(atWidth: 452)
         var sheets: [[Piece]] = [[]], used: CGFloat = 0, group: String? = nil
         for piece in pieces {
@@ -348,9 +353,9 @@ struct Report {
 
     func tableBand(y: CGFloat, height: CGFloat) -> some View {
         ZStack(alignment: .topLeading) {
-            Rectangle().fill(Ink.band).frame(width: 468, height: height).at(65, y)
-            Rectangle().fill(Ink.rule).frame(width: 468, height: 0.7).at(65, y)
-            Rectangle().fill(Ink.rule).frame(width: 468, height: 0.7).at(65, y + height)
+            Rectangle().fill(Ink.softParchment).frame(width: 468, height: height).at(65, y)
+            Rectangle().fill(Ink.champagne).frame(width: 468, height: 0.7).at(65, y)
+            Rectangle().fill(Ink.champagne).frame(width: 468, height: 0.7).at(65, y + height)
         }
     }
 
@@ -360,9 +365,9 @@ struct Report {
         AnyView(
             ZStack(alignment: .topLeading) {
                 Color.white
-                Text(name).font(Ink.times(20)).foregroundColor(Ink.maroon).centred(from: 0, to: 612, y: 103)
+                Text(name).font(Ink.times(20)).foregroundColor(Ink.gold).centred(from: 0, to: 612, y: 103)
                 Text("\(text(moment, "d MMMM yyyy")) • \(text(moment, "HH:mm:ss")) hrs. • \(birth.place)")
-                    .font(Ink.times(14)).foregroundColor(Ink.maroon).centred(from: 0, to: 612, y: 133)
+                    .font(Ink.times(14)).foregroundColor(Ink.gold).centred(from: 0, to: 612, y: 133)
                 Text("Processed On: \(text(Date(), "d MMMM yyyy", zone: .current))").font(Ink.times(11)).centred(from: 0, to: 612, y: 744)
             }
             .frame(width: 612, height: 792)
@@ -424,21 +429,21 @@ struct Report {
         ]
         return page(number, title: "", seal: false) {
             Text(name).font(Ink.times(17)).frame(width: 198, height: 22).background(Color.white)
-                .overlay(Rectangle().stroke(Ink.rule, lineWidth: 0.8)).at(200, 43)
+                .overlay(Rectangle().stroke(Ink.champagne, lineWidth: 0.8)).at(200, 43)
             heading("Birth Particulars", from: 66, to: 284, y: 74)
             VStack(alignment: .leading, spacing: 11) {
                 factRows(boxed, labelWidth: 92, valueWidth: 92).padding(.horizontal, 10).padding(.vertical, 7)
-                    .overlay(RoundedRectangle(cornerRadius: 14).stroke(Ink.rule, lineWidth: 0.5))
+                    .overlay(RoundedRectangle(cornerRadius: 14).stroke(Ink.champagne, lineWidth: 0.5))
                 factRows(below, labelWidth: 92, valueWidth: 92).padding(.horizontal, 10)
             }
             .at(66, 97)
-            Rectangle().fill(Ink.rule).frame(width: 0.7, height: 264).at(299, 92)
+            Rectangle().fill(Ink.champagne).frame(width: 0.7, height: 264).at(299, 92)
             heading("Hindu Calendar", from: 310, to: 532, y: 74)
             facts(calendar, x: 322, y: 104, labelWidth: 96, valueWidth: 106)
             heading("Understanding the Hindu Calendar", from: 66, to: 532, y: 380)
             VStack(alignment: .leading, spacing: 9) {
                 ForEach(Array(calendarWords.enumerated()), id: \.offset) { item in
-                    (Text(item.element.0 + ".  ").bold().foregroundColor(Ink.maroon) + Text(item.element.1))
+                    (Text(item.element.0 + ".  ").bold().foregroundColor(Ink.gold) + Text(item.element.1))
                         .font(Ink.times(10.8)).fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -463,11 +468,11 @@ struct Report {
         let titles = ["Planet", "R/C", "Sign", "Degree", "Speed", "Nakshatra", "Pada", "RL", "NL", "SL", "SS", "Status", "SB"]
         let lord = { (code: String) in Text(code).foregroundColor(Ink.graha(code)) }
         return page(number, title: chartTitle) {
-            Text(headline).font(Ink.times(11.5)).bold().foregroundColor(Ink.maroon).centred(from: 50, to: 548, y: 76)
+            Text(headline).font(Ink.times(11.5)).bold().foregroundColor(Ink.gold).centred(from: 50, to: 548, y: 76)
             NorthPanel(firstSign: asc.sign, houses: rasiHouses, codeSize: 14, stacked: true).frame(width: 470, height: 272).at(64, 94)
-            Text("Moon").font(Ink.times(11.5)).bold().foregroundColor(Ink.maroon).at(64, 377)
+            Text("Moon").font(Ink.times(11.5)).bold().foregroundColor(Ink.gold).at(64, 377)
             NorthPanel(firstSign: moonSign, houses: moonHouses, codeSize: 11).frame(width: 226, height: 146).at(64, 392)
-            Text("Navamsha").font(Ink.times(11.5)).bold().foregroundColor(Ink.maroon).at(308, 377)
+            Text("Navamsha").font(Ink.times(11.5)).bold().foregroundColor(Ink.gold).at(308, 377)
             NorthPanel(firstSign: asc.navamsa, houses: navamsaHouses, codeSize: 11).frame(width: 226, height: 146).at(308, 392)
             tableBand(y: 559, height: 18)
             HStack(spacing: 0) {
@@ -496,7 +501,7 @@ struct Report {
                 }
             }
             .font(Ink.times(10.8)).at(70, 583)
-            Rectangle().fill(Ink.rule).frame(width: 468, height: 0.7).at(65, 726)
+            Rectangle().fill(Ink.champagne).frame(width: 468, height: 0.7).at(65, 726)
         }
     }
 
@@ -507,13 +512,13 @@ struct Report {
             return AnyView(HStack(spacing: 0) { Text(p.sign).frame(width: 52, alignment: .leading); Text(p.degrees).frame(width: 82, alignment: .leading) })
         }
         return page(number, title: "Chandra, Navamsha and Bhava") {
-            Text("Moon Chart").font(Ink.times(13.5)).foregroundColor(Ink.maroon).centred(from: 64, to: 290, y: 76)
+            Text("Moon Chart").font(Ink.times(13.5)).foregroundColor(Ink.gold).centred(from: 64, to: 290, y: 76)
             NorthPanel(firstSign: moonSign, houses: moonHouses, codeSize: 13).frame(width: 226, height: 174).at(64, 93)
-            Text("Navamsha").font(Ink.times(13.5)).foregroundColor(Ink.maroon).centred(from: 312, to: 534, y: 76)
+            Text("Navamsha").font(Ink.times(13.5)).foregroundColor(Ink.gold).centred(from: 312, to: 534, y: 76)
             NorthPanel(firstSign: chart.asc.navamsa, houses: navamsaHouses, codeSize: 13).frame(width: 222, height: 174).at(312, 93)
-            Text("Bhava (Sripati)").font(Ink.times(13.5)).foregroundColor(Ink.maroon).centred(from: 154, to: 444, y: 287)
+            Text("Bhava (Sripati)").font(Ink.times(13.5)).foregroundColor(Ink.gold).centred(from: 154, to: 444, y: 287)
             NorthPanel(firstSign: chart.asc.sign, houses: bhavaHouses, codeSize: 13).frame(width: 290, height: 174).at(154, 304)
-            Text("Bhava Spashta - Sripati System").font(Ink.times(13.5)).foregroundColor(Ink.maroon).centred(from: 50, to: 548, y: 491)
+            Text("Bhava Spashta - Sripati System").font(Ink.times(13.5)).foregroundColor(Ink.gold).centred(from: 50, to: 548, y: 491)
             tableBand(y: 513, height: 30)
             HStack(alignment: .top, spacing: 0) {
                 Text("Bhava Number").frame(width: 100, alignment: .leading)
@@ -534,7 +539,7 @@ struct Report {
                 }
             }
             .font(Ink.times(10.8)).at(76, 549)
-            Rectangle().fill(Ink.rule).frame(width: 468, height: 0.7).at(65, 720)
+            Rectangle().fill(Ink.champagne).frame(width: 468, height: 0.7).at(65, 720)
         }
     }
 

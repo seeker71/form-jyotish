@@ -13,7 +13,7 @@ struct ShadbalaTable: View {
         let code = seven[index], chosen = store.pick?.graha == code, near = store.hover?.graha == code
         return Text(text).fontWeight(bold ? .semibold : .regular)
             .frame(width: 62, alignment: .trailing).padding(.vertical, 1.5)
-            .background(Color.accentColor.opacity(chosen ? 0.22 : near ? 0.09 : 0))
+            .background(Ink.accent.opacity(chosen ? 0.22 : near ? 0.09 : 0))
             .contentShape(Rectangle())
             .onTapGesture { store.pick = .graha(code) }
             .onHover { inside in store.hover = inside ? .graha(code) : (store.hover == .graha(code) ? nil : store.hover) }
@@ -65,7 +65,7 @@ struct AshtakavargaTable: View {
             .fontWeight(value >= strong ? .semibold : .regular)
             .foregroundStyle(value >= strong ? AnyShapeStyle(.green) : value <= weak ? AnyShapeStyle(.red) : AnyShapeStyle(.primary))
             .frame(width: 36, alignment: .center).padding(.vertical, 2)
-            .background(Color.accentColor.opacity(chosen ? 0.22 : near ? 0.09 : 0))
+            .background(Ink.accent.opacity(chosen ? 0.22 : near ? 0.09 : 0))
             .contentShape(Rectangle())
             .onTapGesture { store.pick = .sign(sign) }
             .onHover { inside in store.hover = inside ? .sign(sign) : (store.hover == .sign(sign) ? nil : store.hover) }
@@ -77,7 +77,7 @@ struct AshtakavargaTable: View {
                 HStack(spacing: 0) {
                     Text("").frame(width: 110, alignment: .leading)
                     ForEach(0..<12, id: \.self) { sign in
-                        Text("\(Names.signsSanskritShort[sign])\n\(Names.signsShort[sign])").multilineTextAlignment(.center).font(.caption).foregroundStyle(sign == chart.asc.sign ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.secondary)).frame(width: 36)
+                        Text("\(Names.signsSanskritShort[sign])\n\(Names.signsShort[sign])").multilineTextAlignment(.center).font(.caption).foregroundStyle(sign == chart.asc.sign ? AnyShapeStyle(Ink.accent) : AnyShapeStyle(.secondary)).frame(width: 36)
                     }
                     Text("Sum").font(.caption).foregroundStyle(.secondary).frame(width: 50, alignment: .trailing)
                 }
@@ -157,7 +157,7 @@ extension Report {
             band(x: 65, y: 104, width: 468, height: 30)
             HStack(spacing: 0) {
                 Text("Sign").frame(width: first - left, alignment: .leading)
-                ForEach(0..<12, id: \.self) { Text("\(Names.signsSanskritShort[$0])\n\(Names.signsShort[$0])").multilineTextAlignment(.center).foregroundColor($0 == chart.asc.sign ? Ink.maroon : .black).frame(width: column, alignment: .center) }
+                ForEach(0..<12, id: \.self) { Text("\(Names.signsSanskritShort[$0])\n\(Names.signsShort[$0])").multilineTextAlignment(.center).foregroundColor($0 == chart.asc.sign ? Ink.gold : .black).frame(width: column, alignment: .center) }
                 Text("Sum").frame(width: 34, alignment: .trailing)
             }
             .font(Ink.times(10.5)).bold().at(left, 107)
@@ -187,7 +187,7 @@ extension Report {
                     let k = chart.keyFactors(g)
                     row([lordText(g.id), show(k.primaryStrength), show(k.primaryWeakness), show(k.secondaryStrength), show(k.secondaryWeakness)], false)
                 }
-                Rectangle().fill(Ink.rule).frame(width: 458, height: 0.7)
+                Rectangle().fill(Ink.champagne).frame(width: 458, height: 0.7)
                 ForEach(KeyFactorsCard.legend, id: \.0) { item in Text("\(item.0): \(item.1).").italic().fixedSize(horizontal: false, vertical: true).frame(width: 452, alignment: .leading) }
                 Text("The rules follow Light on Life, chapters 4 and 9. Friendship is the natural relationship with the lord of the sign. Combustion states the distance from the Sun: the closer, the stronger. The Moon is read by its light: new within 30° of the Sun, dark within 72° of it, full within 30° of the full point. Strength is a graha's power to act; what it acts for is read from its nature and the houses it rules. The pages that weigh each graha give every factor in full.")
                     .italic().fixedSize(horizontal: false, vertical: true).frame(width: 452, alignment: .leading)

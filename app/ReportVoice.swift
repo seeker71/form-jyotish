@@ -22,7 +22,7 @@ extension Report {
     func prose(_ words: String, size: CGFloat = 10.8) -> some View {
         Text(words).font(Ink.times(size)).fixedSize(horizontal: false, vertical: true)
     }
-    private func subhead(_ words: String) -> some View { Text(words).font(Ink.times(12)).bold().foregroundColor(Ink.maroon) }
+    private func subhead(_ words: String) -> some View { Text(words).font(Ink.times(12)).bold().foregroundColor(Ink.gold) }
     private var closing: some View { Text(Lore.balance).font(Ink.times(10)).italic().fixedSize(horizontal: false, vertical: true) }
 
     /// The chart's main facts in plain sentences, on as many pages as they need.

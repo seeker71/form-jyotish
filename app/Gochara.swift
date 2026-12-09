@@ -193,7 +193,7 @@ extension Report {
                 if let line = self.chart.periodLordPassing(period.lord, role: roles[index], sky: sky) { lords.append(line) }
                 else { lords.append("\(Names.lords[period.lord] ?? period.lord), lord of the \(roles[index]), rules no sign; its passage is read through the lord of the sign it passes.") }
             }
-            let head = { (words: String) in Text(words).font(Ink.times(12)).bold().foregroundColor(Ink.maroon) }
+            let head = { (words: String) in Text(words).font(Ink.times(12)).bold().foregroundColor(Ink.gold) }
             let prose = { (words: String) in Text(words).font(Ink.times(10.6)).fixedSize(horizontal: false, vertical: true) }
             return self.page(number, title: "Transits Read") {
                 self.title("The Transits Read against the Birth Chart", y: 76)

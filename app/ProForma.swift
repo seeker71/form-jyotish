@@ -44,7 +44,7 @@ struct ProFormaCard: View {
         Text(title).font(.title3).fontWeight(.bold).underline().padding(.top, 14)
     }
     private func step(_ number: Int, _ title: String) -> some View {
-        Text("\(number). \(title)").font(.title3).fontWeight(.semibold).foregroundStyle(Color.orange).padding(.top, 10)
+        Text("\(number). \(title)").font(.title3).fontWeight(.semibold).foregroundStyle(Ink.gold).padding(.top, 10)
     }
     private func group(_ title: String) -> some View {
         Text(title).font(.headline).padding(.top, 4)
@@ -411,7 +411,7 @@ struct RahuKetuProFormaCard: View {
             let house: Int = chart.house(ofSign: g.sign)
             let acts = actsLike(g)
             let list: [Listed] = listed(acts)
-            Text(name(code)).font(.title3).fontWeight(.semibold).foregroundStyle(Color.orange).padding(.top, 12)
+            Text(name(code)).font(.title3).fontWeight(.semibold).foregroundStyle(Ink.gold).padding(.top, 12)
             answer("Stands in", stands(g, code))
             step("1.  As a NM")
             answer(malefic(code, house: house))

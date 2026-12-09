@@ -117,7 +117,7 @@ extension Lore {
 }
 
 extension Report {
-    private func periodHead(_ words: String) -> some View { Text(words).font(Ink.times(12)).bold().foregroundColor(Ink.maroon) }
+    private func periodHead(_ words: String) -> some View { Text(words).font(Ink.times(12)).bold().foregroundColor(Ink.gold) }
     private func periodProse(_ words: String, size: CGFloat = 10.3) -> some View { Text(words).font(Ink.times(size)).fixedSize(horizontal: false, vertical: true) }
 
     /// The period running on the day of the report, read by the ten things a dasha activates, and the two lords together.

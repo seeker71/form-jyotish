@@ -238,7 +238,7 @@ extension Report {
             VStack(alignment: .leading, spacing: 8) {
                 ForEach(limbs) { limb in
                     VStack(alignment: .leading, spacing: 1) {
-                        (Text(limb.id + ".  ").bold().foregroundColor(Ink.maroon) + Text(limb.value).bold()).font(Ink.times(11))
+                        (Text(limb.id + ".  ").bold().foregroundColor(Ink.gold) + Text(limb.value).bold()).font(Ink.times(11))
                         Text(limb.words).font(Ink.times(10.4)).fixedSize(horizontal: false, vertical: true)
                     }
                 }

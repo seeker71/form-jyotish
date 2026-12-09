@@ -116,7 +116,7 @@ struct GlossaryCard: View {
                 if let workspace = entry.workspace { GoLink(title: workspace, workspace: workspace, pick: entry.pick) }
             }
             Text(entry.words).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-            if !entry.here.isEmpty { Text(entry.here).font(.callout).foregroundStyle(Color.accentColor).fixedSize(horizontal: false, vertical: true) }
+            if !entry.here.isEmpty { Text(entry.here).font(.callout).foregroundStyle(Ink.accent).fixedSize(horizontal: false, vertical: true) }
         }
         .padding(.vertical, 4).padding(.horizontal, 6)
         .frame(maxWidth: .infinity, alignment: .leading)

@@ -77,7 +77,7 @@ enum Catalog {
     /// cards whose method Light on Life does not teach: each is marked, and stands after the book's cards
     static let additions: Set<String> = ["shadbala", "ashtakavarga", "other-dashas", "karakas", "arudhas", "chara-dasha", "kp-grahas", "kp-cusps", "kp-houses", "kp-planets", "annual", "match"]
     /// the colour that marks whatever stands outside the textbook
-    static let additionTint = Color.purple
+    static let additionTint = Ink.navy
     static let long: Set<String> = ["yogas", "dashas", "other-dashas", "events", "transit-dates"]
 
     static func info(_ id: String) -> CardInfo { all.first { $0.id == id } ?? CardInfo(id: id, title: id, keywords: "", wide: true) }
@@ -223,7 +223,7 @@ struct Card: View {
         }
         .padding(12)
         .background(RoundedRectangle(cornerRadius: 10).fill(Color(nsColor: .controlBackgroundColor)))
-        .overlay(RoundedRectangle(cornerRadius: 10).stroke(targeted ? Color.accentColor : Color.primary.opacity(hovering ? 0.25 : 0.08), lineWidth: targeted ? 2 : 1))
+        .overlay(RoundedRectangle(cornerRadius: 10).stroke(targeted ? Ink.accent : Color.primary.opacity(hovering ? 0.25 : 0.08), lineWidth: targeted ? 2 : 1))
         .background(RoundedRectangle(cornerRadius: 10).fill(Catalog.additionTint.opacity(Catalog.additions.contains(id) ? 0.07 : 0)))
         .overlay(RoundedRectangle(cornerRadius: 10).stroke(Catalog.additionTint.opacity(Catalog.additions.contains(id) ? 0.85 : 0), style: StrokeStyle(lineWidth: 1.5, dash: [7, 4])))
         .onHover { hovering = $0 }
@@ -436,7 +436,7 @@ struct PickRow: View {
             }
         }
         .padding(.vertical, 2).padding(.horizontal, 6)
-        .background(RoundedRectangle(cornerRadius: 5).fill(Color.accentColor.opacity(chosen ? 0.25 : near ? 0.1 : 0)))
+        .background(RoundedRectangle(cornerRadius: 5).fill(Ink.accent.opacity(chosen ? 0.25 : near ? 0.1 : 0)))
         .contentShape(Rectangle())
         .onTapGesture { if let pick { store.pick = pick } }
         .onHover { inside in if let pick { store.hover = inside ? pick : (store.hover == pick ? nil : store.hover) } }
@@ -459,7 +459,7 @@ struct GrahaTable: View {
             VStack(alignment: .leading, spacing: 0) {
                 PickRow(pick: nil, cells: row(["Graha", "Rasi", "Long.", "Nakshatra · pada", "Lords", "Dignity", "°/day"]), header: true)
                 PickRow(pick: .sign(chart.asc.sign), cells: row(["Lagna", Names.rashi(chart.asc.sign), place(chart.asc.deg), "\(chart.asc.nak_name) \(chart.asc.pada)",
-                                                                  "\(chart.asc.rasi_lord)·\(chart.asc.nak_lord)·\(chart.asc.sub_lord)", "", ""]), tint: .accentColor)
+                                                                  "\(chart.asc.rasi_lord)·\(chart.asc.nak_lord)·\(chart.asc.sub_lord)", "", ""]), tint: Ink.accent)
                 ForEach(chart.grahas) { g in
                     PickRow(pick: .graha(g.id), cells: row(["\(g.name) (\(g.id))", Names.rashi(g.sign), place(g.deg), "\(g.nak_name) \(g.pada)",
                                                              "\(g.rasi_lord)·\(g.nak_lord)·\(g.sub_lord)", (g.status ?? "") + (g.combust == true ? " C" : ""),

@@ -64,7 +64,7 @@ struct GuideCard: View {
             }
             ForEach(steps) { step in
                 HStack(alignment: .top, spacing: 10) {
-                    Text("\(step.id)").font(.title3).fontWeight(.semibold).foregroundStyle(Color.accentColor).frame(width: 22, alignment: .trailing)
+                    Text("\(step.id)").font(.title3).fontWeight(.semibold).foregroundStyle(Ink.accent).frame(width: 22, alignment: .trailing)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(step.title).fontWeight(.semibold)
                         Text(step.words).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
@@ -144,7 +144,7 @@ struct HousesCard: View {
                     if chosen { HouseJudgement(chart: chart, house: house).frame(width: 596, alignment: .leading).padding(.top, 4) }
                 }
                 .padding(.vertical, 3).padding(.horizontal, 6)
-                .background(RoundedRectangle(cornerRadius: 5).fill(Color.accentColor.opacity(chosen ? 0.22 : near ? 0.09 : 0)))
+                .background(RoundedRectangle(cornerRadius: 5).fill(Ink.accent.opacity(chosen ? 0.22 : near ? 0.09 : 0)))
                 .contentShape(Rectangle())
                 .onTapGesture { store.pick = .sign(sign) }
                 .onHover { inside in store.hover = inside ? .sign(sign) : (store.hover == .sign(sign) ? nil : store.hover) }

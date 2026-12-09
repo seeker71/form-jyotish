@@ -45,7 +45,7 @@ struct YogaList: View {
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.vertical, 2).padding(.horizontal, 6)
-                        .background(RoundedRectangle(cornerRadius: 5).fill(Color.accentColor.opacity(chosen ? 0.2 : over == yoga.id ? 0.1 : 0)))
+                        .background(RoundedRectangle(cornerRadius: 5).fill(Ink.accent.opacity(chosen ? 0.2 : over == yoga.id ? 0.1 : 0)))
                         .contentShape(Rectangle())
                         .onTapGesture { if Lore.yogaMeaning(yoga.name) != nil { store.lookedUp = yoga.name } else if let first = yoga.grahas.first { store.pick = .graha(first) } }
                         .onHover { inside in

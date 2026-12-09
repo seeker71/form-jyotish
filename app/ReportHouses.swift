@@ -22,7 +22,7 @@ extension Report {
     private func houseBlock(_ house: Int) -> some View {
         let sign = chart.sign(ofHouse: house), matters = Lore.houses[house - 1]
         return VStack(alignment: .leading, spacing: 2) {
-            (Text("\(Chart.ordinal(house)) house · \(Lore.houseNames[house - 1])").bold().foregroundColor(Ink.maroon)
+            (Text("\(Chart.ordinal(house)) house · \(Lore.houseNames[house - 1])").bold().foregroundColor(Ink.gold)
                 + Text("   \(Names.rashi(sign)). \(matters.prefix(1).uppercased() + matters.dropFirst())."))
                 .font(Ink.times(10.6)).fixedSize(horizontal: false, vertical: true)
             ForEach(chart.limbs(ofHouse: house)) { limb in
@@ -45,7 +45,7 @@ extension Report {
 extension Report {
     func statesPage(_ number: Int) -> AnyView {
         let seven = Array(chart.grahas.prefix(7)), widths: [CGFloat] = [70, 126, 126, 130]
-        let head = { (words: String) in Text(words).font(Ink.times(12)).bold().foregroundColor(Ink.maroon) }
+        let head = { (words: String) in Text(words).font(Ink.times(12)).bold().foregroundColor(Ink.gold) }
         let listed = { (houses: [Int]) -> String in
             let names = houses.map(Chart.ordinal)
             return names.count < 2 ? names.joined() : names.dropLast().joined(separator: ", ") + " and " + (names.last ?? "")

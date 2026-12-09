@@ -60,7 +60,7 @@ struct VarshaReport {
                 ForEach(blocks.indices, id: \.self) { index in
                     let block = blocks[index]
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(block.head).font(Ink.times(12)).bold().foregroundColor(Ink.maroon).fixedSize(horizontal: false, vertical: true)
+                        Text(block.head).font(Ink.times(12)).bold().foregroundColor(Ink.gold).fixedSize(horizontal: false, vertical: true)
                         ForEach(0..<min(block.linesFirst, block.lines.count), id: \.self) { line in
                             Text(block.lines[line]).font(Ink.times(10.8)).fixedSize(horizontal: false, vertical: true)
                         }
@@ -68,7 +68,7 @@ struct VarshaReport {
                             VStack(alignment: .leading, spacing: 0) {
                                 ForEach(block.rows.indices, id: \.self) { row in
                                     tableRow(block.rows[row], widths: VarshaReport.rowWidths, bold: row == 0)
-                                        .padding(.vertical, 1).background(row == 0 ? Ink.rule.opacity(0.25) : Color.clear)
+                                        .padding(.vertical, 1).background(row == 0 ? Ink.champagne.opacity(0.25) : Color.clear)
                                 }
                             }
                             .padding(.vertical, 3)
@@ -97,8 +97,8 @@ struct VarshaReport {
             ZStack(alignment: .topLeading) {
                 Color.white
                 OmSeal().frame(width: 54, height: 54).at(279, 150)
-                Text(natal.name).font(Ink.times(24)).foregroundColor(Ink.maroon).centred(from: 0, to: 612, y: 230)
-                Text("Varshaphala").font(Ink.times(30)).foregroundColor(Ink.maroon).centred(from: 0, to: 612, y: 268)
+                Text(natal.name).font(Ink.times(24)).foregroundColor(Ink.gold).centred(from: 0, to: 612, y: 230)
+                Text("Varshaphala").font(Ink.times(30)).foregroundColor(Ink.gold).centred(from: 0, to: 612, y: 268)
                 Text("The year ahead, \(span)").font(Ink.times(16)).centred(from: 0, to: 612, y: 312)
                 Text("Completed year \(varsha.age) • Running year \(varsha.age + 1)").font(Ink.times(13)).centred(from: 0, to: 612, y: 340)
                 Text("The Sun returns on \(natal.text(returnMoment, "EEEE, d MMMM yyyy")) at \(natal.text(returnMoment, "HH:mm:ss")) hrs, \(birth.place)")
@@ -135,7 +135,7 @@ struct VarshaReport {
             natal.title("Varshaphala for \(span) • Completed year \(varsha.age) • Running year \(varsha.age + 1)", y: 76)
             natal.heading("Birth Details", from: 66, to: 284, y: 104)
             natal.facts(born, x: 72, y: 132, labelWidth: 96, valueWidth: 108)
-            Rectangle().fill(Ink.rule).frame(width: 0.7, height: 330).at(299, 122)
+            Rectangle().fill(Ink.champagne).frame(width: 0.7, height: 330).at(299, 122)
             natal.heading("Varshaphala Details", from: 310, to: 532, y: 104)
             natal.facts(year, x: 316, y: 132, labelWidth: 96, valueWidth: 108)
             Text("Balance of dasha at birth: \(natal.dashaAtBirth.balance)").font(Ink.times(11)).at(72, 452)
@@ -175,7 +175,7 @@ struct VarshaReport {
             tableRow(heads, widths: widths, bold: true, tints: tints).at(72, 100)
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(0..<4, id: \.self) { row in tableRow([harshaNames[row]] + harsha.map { "\($0[row])" }, widths: widths) }
-                Rectangle().fill(Ink.rule).frame(width: 456, height: 0.5).padding(.vertical, 2)
+                Rectangle().fill(Ink.champagne).frame(width: 456, height: 0.5).padding(.vertical, 2)
                 tableRow(["Total"] + harsha.map { "\($0.reduce(0, +))" }, widths: widths, bold: true)
             }
             .at(72, 120)
@@ -185,7 +185,7 @@ struct VarshaReport {
             tableRow(heads, widths: widths, bold: true, tints: tints).at(72, 240)
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(0..<5, id: \.self) { row in tableRow([panchaNames[row]] + pancha.map { String(format: "%.2f", $0[row]) }, widths: widths) }
-                Rectangle().fill(Ink.rule).frame(width: 456, height: 0.5).padding(.vertical, 2)
+                Rectangle().fill(Ink.champagne).frame(width: 456, height: 0.5).padding(.vertical, 2)
                 tableRow(["Total (of 20)"] + seven.map { String(format: "%.2f", varsha.strength($0)) }, widths: widths, bold: true)
             }
             .at(72, 260)

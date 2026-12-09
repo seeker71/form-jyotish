@@ -66,13 +66,13 @@ struct MainView: View {
     }
     private func banner(_ words: String, action: (String, () -> Void)?) -> some View {
         HStack {
-            Image(systemName: "arrow.down.circle").foregroundStyle(Color.accentColor)
+            Image(systemName: "arrow.down.circle").foregroundStyle(Ink.accent)
             Text(words)
             Spacer()
             if let action { Button(action.0, action: action.1) }
         }
         .padding(.horizontal, 14).padding(.vertical, 6)
-        .background(Color.accentColor.opacity(0.12))
+        .background(Ink.accent.opacity(0.12))
     }
 
     private func exportReport() {
@@ -271,7 +271,7 @@ struct Palette: View {
                             HStack { Text(command.title); Spacer(); if index == 0 { Text("return").font(.caption).foregroundStyle(.secondary) } }
                                 .padding(.horizontal, 12).padding(.vertical, 6)
                                 .frame(maxWidth: .infinity, alignment: .leading)
-                                .background(index == 0 ? Color.accentColor.opacity(0.15) : Color.clear)
+                                .background(index == 0 ? Ink.accent.opacity(0.15) : Color.clear)
                                 .contentShape(Rectangle())
                                 .onTapGesture { run(command) }
                                 .accessibilityAddTraits(.isButton)
