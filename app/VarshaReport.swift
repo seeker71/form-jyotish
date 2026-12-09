@@ -322,20 +322,19 @@ struct VarshaReport {
         }
     }
 
-    /// Saturn's major passages that touch this year, and the next one due on each side
+    /// Saturn's major passages that touch this year, and only those
     private var shaniBlocks: [Block] {
         let begin = varsha.year.jd, close = begin + Varsha.length
-        let all = Shani.passages(natal: varsha.natal, from: begin, to: begin + 40 * 365.25)
+        let all = Shani.passages(natal: varsha.natal, from: begin, to: close)
         let side = { (challenging: Bool) -> [String] in
             let mine = all.filter { $0.challenging == challenging }
-            let within = mine.filter { $0.start < close }, next = mine.first { $0.start >= close }
+            let within = mine.filter { $0.start < close }
             var lines = within.map { passage -> String in
                 let phases = passage.phases.count > 1 || passage.key == "sade"
                     ? " " + passage.phases.map { "\($0.name.isEmpty ? "In" : $0.name + ", in") \(Names.rashi($0.sign)): \(Shani.span($0.start, $0.end))." }.joined(separator: " ") : ""
                 return "\(passage.title), \(Shani.span(passage.start, passage.end)) (\(passage.start <= begin && passage.end >= close ? "the whole of this year" : passage.start <= begin ? "this year until \(self.day(passage.end))" : "this year from \(self.day(passage.start))")).\(phases) \(passage.words)\(Shani.note(passage).map { " " + $0 } ?? "")"
             }
             if within.isEmpty { lines.append(challenging ? "None of Saturn's testing passages over your birth Moon falls in this year." : "Saturn is not in one of its three supportive places from your birth Moon this year.") }
-            if let next { lines.append("Next: \(next.title), \(Shani.span(next.start, next.end)).") }
             return lines
         }
         return [Block(head: "Challenging Placements and Timing", lines: side(true), bullets: true),
@@ -359,7 +358,7 @@ struct VarshaReport {
         makers += textPages(header: "Transits", title: "Slow Transits from the Birth Moon",
                             intro: "Jupiter, Saturn, Rahu and Ketu move slowly enough to colour months at a time. Each is read by the house it passes through, counted from the Moon's sign at birth, and by its dignity in the sign it is passing.", blocks: transitBlocks + closingBlocks)
         let transitPageCount = makers.count - beforeTransits
-        makers.insert(contentsOf: textPages(header: "Saturn", title: "Saturn's Major Passages", intro: "Saturn's long passages set the background of several years at a time. These are the ones that touch this year, counted from the Moon's sign at birth, with the next one due on each side.", blocks: shaniBlocks), at: makers.count - transitPageCount)
+        makers.insert(contentsOf: textPages(header: "Saturn", title: "Saturn's Major Passages", intro: "Saturn's long passages set the background of several years at a time. These are the ones that fall within this year, counted from the Moon's sign at birth.", blocks: shaniBlocks), at: makers.count - transitPageCount)
         return makers.enumerated().map { $1($0 + 1) }
     }
 
