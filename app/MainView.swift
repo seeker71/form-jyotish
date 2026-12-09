@@ -24,8 +24,9 @@ struct MainView: View {
         } detail: {
             // the tabs stand above the zoomed area, not in it: see WorkspaceTabs
             VStack(spacing: 0) {
-                WorkspaceTabs()
-                Divider()
+                // the tabs wear the page's own ground: parchment on the Guide, plain elsewhere
+                WorkspaceTabs().background(store.workspace == "Guide" ? Ink.parchment : Color.clear)
+                Rectangle().fill(Ink.champagne.opacity(0.6)).frame(height: 1)
                 Zoomed(scale: store.textScale) { room in
                     VStack(spacing: 0) {
                         HStack(spacing: 0) {
@@ -36,12 +37,22 @@ struct MainView: View {
                                 Inspector().frame(width: max(60, min(store.inspectorWidth, max(Store.inspectorNarrowest, room.width - 600))))
                             }
                         }
-                        Divider()
-                        TimeBar()
+                        Rectangle().fill(Ink.champagne.opacity(0.6)).frame(height: 1)
+                        TimeBar().background(Ink.parchment)
                     }
                 }
             }
         }
+        // the window's top bar in the brand: Deep Celestial Navy, with the name in spaced champagne gold
+        .navigationTitle("")
+        .toolbar {
+            ToolbarItem(placement: .navigation) {
+                Text("SOL VEDIC").font(Ink.serif(22, .medium)).tracking(7).foregroundStyle(Ink.champagne).padding(.leading, 6).fixedSize()
+            }
+        }
+        .toolbarBackground(Ink.navy, for: .windowToolbar)
+        .toolbarBackground(.visible, for: .windowToolbar)
+        .toolbarColorScheme(.dark, for: .windowToolbar)
         .overlay { if store.paletteShown { Palette(shown: $store.paletteShown, report: exportReport) } }
         .onChange(of: store.reportAsked) { _ in exportReport() }
         .overlay { if let about = store.explanation { Explained(about: about) } }
@@ -140,44 +151,64 @@ struct TimeBar: View {
     var body: some View {
         let steps = store.rectifying ? Self.fineSteps : Self.steps
         VStack(spacing: 4) {
-        if store.showHelp { Text(Help.timeBar).font(.footnote).foregroundStyle(.secondary).lineLimit(2).frame(maxWidth: .infinity, alignment: .leading) }
-        // the moment has a line of its own, so no control can crowd it out
-        Text(label).monospacedDigit().fontWeight(.medium).lineLimit(1).frame(maxWidth: .infinity, alignment: .center)
+        if store.showHelp { Text(Help.timeBar).font(Ink.serif(12).italic()).foregroundStyle(Ink.navy.opacity(0.85)).lineLimit(2).frame(maxWidth: .infinity, alignment: .leading) }
+        // the moment has a line of its own, so no control can crowd it out; gold stars and rules stand either side
+        HStack(spacing: 12) {
+            Rectangle().fill(Ink.champagne).frame(width: 46, height: 1)
+            Image(systemName: "sparkle").font(.system(size: 15)).foregroundStyle(Ink.champagne)
+            Text(label).font(Ink.serif(16, .semibold)).foregroundStyle(Ink.navy).monospacedDigit().lineLimit(1)
+            Image(systemName: "sparkle").font(.system(size: 15)).foregroundStyle(Ink.champagne)
+            Rectangle().fill(Ink.champagne).frame(width: 46, height: 1)
+        }
+        .frame(maxWidth: .infinity, alignment: .center)
             .help("The moment every card is showing, on the birthplace's clock")
         HStack(spacing: 8) {
-            Button("Birth") { playing = false; store.goBirth() }.disabled(store.atBirth && !store.rectifying)
-                .help("Return to the birth chart alone")
-            Button("Now") { playing = false; store.goNow() }
-                .help("Lay the present sky over the birth chart")
-            Divider().frame(height: 18)
-            Button { store.step(seconds: -step) } label: { Image(systemName: "chevron.left") }.accessibilityLabel("Step back").help("Step back by the chosen amount (⌘←)")
+            // Birth and Now as one pill: the side in force is navy
+            HStack(spacing: 0) {
+                Button("Birth") { playing = false; store.goBirth() }.disabled(store.atBirth && !store.rectifying)
+                    .buttonStyle(Segment(chosen: store.atBirth))
+                    .help("Return to the birth chart alone")
+                Button("Now") { playing = false; store.goNow() }
+                    .buttonStyle(Segment(chosen: !store.atBirth))
+                    .help("Lay the present sky over the birth chart")
+            }
+            .padding(2)
+            .background(Capsule().fill(Ink.ivory)).overlay(Capsule().stroke(Ink.champagne.opacity(0.9), lineWidth: 1))
+            Spacer().frame(width: 6)
+            Button { store.step(seconds: -step) } label: { Image(systemName: "chevron.left") }.buttonStyle(BrandButton(square: true)).accessibilityLabel("Step back").help("Step back by the chosen amount (⌘←)")
                 .keyboardShortcut(.leftArrow, modifiers: .command)
-            Picker("Step", selection: $step) { ForEach(steps, id: \.seconds) { Text($0.name).tag($0.seconds) } }.labelsHidden().frame(width: 120)
+            Picker("Step", selection: $step) { ForEach(steps, id: \.seconds) { Text($0.name).tag($0.seconds) } }.labelsHidden().frame(width: 120).tint(Ink.navy)
                 .help("How far each step moves")
-            Button { store.step(seconds: step) } label: { Image(systemName: "chevron.right") }.accessibilityLabel("Step forward").help("Step forward by the chosen amount (⌘→)")
+            Button { store.step(seconds: step) } label: { Image(systemName: "chevron.right") }.buttonStyle(BrandButton(square: true)).accessibilityLabel("Step forward").help("Step forward by the chosen amount (⌘→)")
                 .keyboardShortcut(.rightArrow, modifiers: .command)
-            Button { playing.toggle() } label: { Image(systemName: playing ? "pause.fill" : "play.fill") }.accessibilityLabel(playing ? "Pause" : "Play")
+            Button { playing.toggle() } label: { Image(systemName: playing ? "pause.fill" : "play.fill").foregroundStyle(Ink.gold) }.buttonStyle(BrandButton(square: true)).accessibilityLabel(playing ? "Pause" : "Play")
                 .help(playing ? "Stop" : "Move forward steadily and watch the charts change: \(TimeBar.paceWords(TimeBar.pace(step: step, fine: store.rectifying) * speed))")
             Picker("Play speed", selection: $speed) {
                 Text("¼×").tag(0.25); Text("½×").tag(0.5); Text("1×").tag(1.0); Text("2×").tag(2.0); Text("4×").tag(4.0); Text("10×").tag(10.0)
             }
-            .labelsHidden().frame(width: 62)
+            .labelsHidden().frame(width: 62).tint(Ink.navy)
             .help("How fast Play runs. At 1× the pace suits the step: \(TimeBar.paceWords(TimeBar.pace(step: step, fine: store.rectifying))). Now: \(TimeBar.paceWords(TimeBar.pace(step: step, fine: store.rectifying) * speed)).")
             Spacer(minLength: 4)
             if store.rectifying {
-                Button("Apply") { playing = false; store.applyRectify(); store.rectifying = false }.disabled(store.rectify == 0)
+                Button("Apply") { playing = false; store.applyRectify(); store.rectifying = false }.disabled(store.rectify == 0).buttonStyle(BrandButton(filled: true))
                     .help("Write this time into the birth data")
-                Button("Discard") { playing = false; store.rectify = 0; store.rectifying = false }
+                Button("Discard") { playing = false; store.rectify = 0; store.rectifying = false }.buttonStyle(BrandButton())
             } else {
-                Button("Rectify") { playing = false; store.goBirth(); store.rectifying = true }
+                Button("Rectify") { playing = false; store.goBirth(); store.rectifying = true }.buttonStyle(BrandButton())
                     .help("Step the birth time itself in seconds and minutes and watch every card change")
             }
-            Divider().frame(height: 18)
             // kept here, not in the window's toolbar, where the workspace tabs can crowd them out of sight
-            Button { store.paletteShown = true } label: { Label("Search", systemImage: "magnifyingglass") }
+            Button { store.paletteShown = true } label: { Label("Search", systemImage: "magnifyingglass") }.buttonStyle(BrandButton())
                 .keyboardShortcut("k", modifiers: .command)
                 .help("Type to add a card, switch workspace, change a setting, or ask what a word means (⌘K)")
-            Button { store.showHelp.toggle() } label: { Image(systemName: store.showHelp ? "questionmark.circle.fill" : "questionmark.circle") }
+            Button { store.showHelp.toggle() } label: {
+                Text("?").font(Ink.serif(16, .semibold)).foregroundStyle(store.showHelp ? Ink.ivory : Ink.navy)
+                    .frame(width: 30, height: 30)
+                    .background(Circle().fill(store.showHelp ? Ink.navy : Ink.ivory))
+                    .overlay(Circle().stroke(Ink.navy, lineWidth: store.showHelp ? 0 : 1.2))
+                    .contentShape(Circle())
+            }
+            .buttonStyle(.plain)
                 .accessibilityLabel(store.showHelp ? "Hide explanations" : "Show explanations")
                 .help(store.showHelp ? "Hide the explanations on each card and in the inspector" : "Show an explanation on each card and in the inspector")
         }
@@ -185,6 +216,19 @@ struct TimeBar: View {
         .padding(.horizontal, 14).padding(.vertical, 8)
         .onReceive(tick) { _ in if playing { store.step(seconds: TimeBar.pace(step: step, fine: store.rectifying) * speed * TimeBar.beat) } }
         .onChanged(of: store.rectifying) { step = store.rectifying ? 60 : 86400 }
+    }
+}
+
+/// One half of the Birth and Now pill: navy when it is the one in force.
+struct Segment: ButtonStyle {
+    var chosen: Bool
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(Ink.serif(14, chosen ? .semibold : .regular))
+            .foregroundStyle(chosen ? Ink.ivory : Ink.navy)
+            .padding(.horizontal, 16).padding(.vertical, 5)
+            .background(Capsule().fill(chosen ? Ink.navy : configuration.isPressed ? Ink.softParchment : Color.clear))
+            .contentShape(Capsule())
     }
 }
 

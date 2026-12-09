@@ -21,8 +21,9 @@ struct WorkspaceTabs: View {
         HStack(alignment: .top, spacing: 8) {
             Flow(spacing: 4 * scale) {
                 ForEach(Store.workspaces.filter { !Store.additions.contains($0) }, id: \.self) { tab($0, scale: scale) }
-                Toggle(isOn: $store.showAdditions) { Text("Additions · not in Light on Life").font(.system(size: 11 * scale, weight: .semibold)) }
-                    .toggleStyle(.checkbox).tint(Catalog.additionTint).foregroundStyle(Catalog.additionTint)
+                Rectangle().fill(Ink.champagne).frame(width: 1, height: 20 * scale).padding(.horizontal, 6 * scale)
+                Toggle(isOn: $store.showAdditions) { Text("Additions · not in Light on Life").font(Ink.serif(12 * scale)) }
+                    .toggleStyle(.checkbox).tint(Ink.gold).foregroundStyle(Ink.gold)
                     .padding(.horizontal, 8 * scale)
                     .help("Desks and cards whose methods Light on Life does not teach: Jaimini, KP, the annual chart, matching, shadbala, ashtakavarga and the other dasha systems. Untick to hide them all and keep to the textbook.")
                 if store.showAdditions {
@@ -44,10 +45,10 @@ struct WorkspaceTabs: View {
         let chosen = store.workspace == name, addition = Store.additions.contains(name)
         return Button { store.workspace = name } label: {
             Text(name)
-                .font(.system(size: 13 * scale, weight: chosen ? .semibold : .regular))
-                .foregroundStyle(addition ? Catalog.additionTint : chosen ? Color.primary : Color.secondary)
-                .padding(.horizontal, 12 * scale).padding(.vertical, 5 * scale)
-                .background(Capsule().fill(Ink.accent.opacity(chosen ? 0.22 : 0)))
+                .font(Ink.serif(14 * scale, chosen ? .semibold : .regular))
+                .foregroundStyle(chosen ? Ink.ivory : Ink.navy.opacity(addition ? 0.8 : 1))
+                .padding(.horizontal, 11 * scale).padding(.vertical, 5 * scale)
+                .background(Capsule().fill(Ink.navy.opacity(chosen ? 1 : 0)))
                 .contentShape(Capsule())
         }
         .buttonStyle(.plain)

@@ -34,6 +34,24 @@ enum Ink {
     }
 }
 
+/// A button in the brand's dress: an ivory capsule edged in champagne gold, navy words; `filled` makes it navy.
+struct BrandButton: ButtonStyle {
+    var filled = false
+    var square = false
+    @Environment(\.isEnabled) private var enabled
+    func makeBody(configuration: Configuration) -> some View {
+        let shape = RoundedRectangle(cornerRadius: square ? 8 : 20, style: .continuous)
+        return configuration.label
+            .font(Ink.serif(14, filled ? .semibold : .regular))
+            .foregroundStyle(filled ? Ink.ivory : Ink.navy)
+            .padding(.horizontal, square ? 9 : 16).padding(.vertical, 6)
+            .background(shape.fill(filled ? Ink.navy : configuration.isPressed ? Ink.softParchment : Ink.ivory))
+            .overlay(shape.stroke(Ink.champagne.opacity(filled ? 0 : 0.9), lineWidth: 1))
+            .opacity(enabled ? 1 : 0.45)
+            .contentShape(shape)
+    }
+}
+
 /// One label in a chart: a graha's code in its colour, and optionally its degrees.
 struct Mark {
     var code: String
