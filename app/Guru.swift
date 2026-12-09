@@ -12,7 +12,7 @@ enum Guru {
 
     /// what each place from the Moon brings, by house
     static let words: [Int: String] = [
-        1: "Jupiter crosses the sign of your birth Moon. It lifts the spirits, but by tradition it unsettles your position: changes of place or role, more expense, and a habit of taking on too much. Keep plans modest and look after your health.",
+        1: "Jupiter crosses the sign of your birth Moon. It brings warmth, confidence and visibility, and people look to you. The classical texts add a caution: it can unsettle your position and raise expenses through taking on too much. Step forward, and keep commitments within what you can sustain.",
         2: "One of Jupiter's five good places. Money comes more easily, family life warms and your words carry weight. A good time to save, to add to the household and to speak up.",
         3: "Efforts meet obstacles and bring less than expected, and there can be friction with siblings or colleagues or a change of position. Persist without forcing.",
         4: "Home and peace of mind need attention: relatives, property or a move can bring worry. Keep the home simple and stay out of family quarrels.",
@@ -27,15 +27,26 @@ enum Guru {
     ]
     static let returning = "Jupiter comes back to the sign it held when you were born, about every twelve years. A new cycle of growth begins: a good year to set your aims for the next twelve."
 
-    /// what Jupiter's own dignity in the sign adds
+    /// how Jupiter stands in a sign: 1 exalted, in its own sign or a friend's; -1 debilitated or in an enemy's; 0 neutral
+    static func footing(sign: Int) -> Int {
+        [3, 8, 11].contains(sign) ? 1 : sign == 9 ? -1 : Lore.natural["Ju"]?[Chart.signLords[sign]] ?? 0
+    }
+    /// Jupiter over the Moon is mixed, and its footing in the sign decides the side it is listed on
+    static func helps(house: Int, sign: Int) -> Bool { house == 1 ? footing(sign: sign) >= 0 : supportive.contains(house) }
+
+    /// what Jupiter's footing in the sign adds
     static func note(sign: Int, supportive: Bool) -> String? {
         switch sign {
         case 3: return "Jupiter is exalted in Karka (Cancer), " + (supportive ? "so the support is full." : "which softens the strain.")
         case 9: return "Jupiter is debilitated in Makara (Capricorn), " + (supportive ? "so the support comes after more effort." : "so the strain is felt more.")
         case 8, 11: return "Jupiter is in its own sign, \(Names.rashi(sign)), " + (supportive ? "so the support is dependable." : "which softens the strain.")
-        default: return nil
+        default:
+            let host = footing(sign: sign)
+            if host > 0 { return "Jupiter is in a friend's sign, \(Names.rashi(sign)), " + (supportive ? "so the support comes readily." : "which takes some of the edge off.") }
+            if host < 0 { return "Jupiter is in an enemy's sign, \(Names.rashi(sign)), " + (supportive ? "so the support comes with some friction." : "so it sits less comfortably.") }
+            return nil
         }
     }
 
-    static let method = "Counted from the sign of the Moon at birth. Jupiter takes about a year to cross a sign and twelve to circle the zodiac, so one or two of its places fall in every year. It gives its good in the 2nd, 5th, 7th, 9th and 11th from the Moon; in the other places that good is harder to reach, and the 8th is the hardest. Jupiter's testing places are milder than Saturn's: help is thinner, but no weight is added. Every passage acts within what the running dasha allows."
+    static let method = "Counted from the sign of the Moon at birth. Jupiter takes about a year to cross a sign and twelve to circle the zodiac, so one or two of its places fall in every year. It gives its good in the 2nd, 5th, 7th, 9th and 11th from the Moon; in the other places that good is harder to reach, and the 8th is the hardest. Over the Moon itself it is mixed, warm but inclined to overreach, and it is listed as supportive unless Jupiter is weak in that sign. Each place is also counted from the lagna: the Moon shows how a passage is felt, the lagna what it does in outer life. Jupiter's testing places are milder than Saturn's: help is thinner, but no weight is added. Every passage acts within what the running dasha allows."
 }

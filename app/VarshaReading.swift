@@ -309,28 +309,67 @@ extension Varsha {
 
     /// One stay of a slow graha, read by its house from the birth Moon and by its dignity in the sign it is
     /// passing through. `first` is false when the same graha was already read in an earlier sign this year.
-    static func transit(_ code: String, fromMoon house: Int, sign: Int, first: Bool, again: Bool = false) -> [String] {
+    static func transit(_ code: String, fromMoon house: Int, fromLagna: Int? = nil, sign: Int, first: Bool, again: Bool = false) -> [String] {
         if again {
             return ["\(capital(name(code))) returns to \(Names.rashi(sign)), the \(ordinal(house)) house from your birth Moon, after stepping out of it earlier in the year. The reading given above for that stay holds again: this is the second pass over the same ground, and the chance to finish what the first began."]
         }
         let who = name(code), helps = transitHelps(code, fromMoon: house)
         let fallen = debilitated(code, sign: sign), high = Lore.exalted[code] == sign || (seven.contains(code) && Chart.signLords[sign] == code)
+        let host = fallen || high ? 0 : Lore.natural[code]?[Chart.signLords[sign]] ?? 0
         let state = Lore.exalted[code] == sign ? "exalted in \(Names.rashi(sign))" : "in its own sign, \(Names.rashi(sign))"
+        let guest = "in \(host > 0 ? "a friend's" : "an enemy's") sign, \(Names.rashi(sign)),"
         var lines = ["\(capital(who)) moves through the \(ordinal(house)) house from your birth Moon, turning attention to \(topics[house - 1])."]
         if heavy(code, fromMoon: house) != nil { lines.append(heavyWords(code, house)) }
-        if helps {
+        let mixed = code == "Ju" && house == 1
+        if mixed {
+            // Jupiter over the Moon: the texts caution, practice finds warmth; its footing in the sign decides which leads
+            lines.append("Jupiter joining your birth Moon brings warmth, confidence and visibility, and people look to you. The classical texts add a caution: it can unsettle your position and raise expenses through taking on too much.")
+            lines.append(fallen ? "It is debilitated in \(Names.rashi(sign)) for this stay, so the caution weighs more than the gift."
+                : high ? "It is \(state) for this stay, so the generous side leads."
+                : host > 0 ? "It is \(guest) for this stay, so the generous side leads."
+                : host < 0 ? "It is \(guest) for this stay, so the caution deserves real attention."
+                : "Its sign neither helps nor hinders it for this stay, so expect both sides in equal measure.")
+            lines.append("A good time to step forward and lead, while keeping commitments and spending within what you can sustain.")
+        } else if helps {
             lines.append(fallen ? "This is one of the supportive positions for \(who), but it is debilitated in \(Names.rashi(sign)) for this stay, so the support is partial: gains come after friction and extra effort, not by themselves."
                 : high ? "This is one of the supportive positions for \(who), and it is \(state) for this stay, so the support is full: it offers \(gift[code] ?? "")."
+                : host > 0 ? "This is one of the supportive positions for \(who), and it is \(guest) for this stay, so the support comes readily: it offers \(gift[code] ?? "")."
+                : host < 0 ? "This is one of the supportive positions for \(who), though it is \(guest) for this stay, so the support comes with some friction: it offers \(gift[code] ?? "")."
                 : "This is one of the supportive positions for \(who), which offers \(gift[code] ?? "").")
             lines.append(fallen ? "It is still a time to \(goodUse[house - 1]), with patience." : "A good time to \(goodUse[house - 1]).")
         } else {
             lines.append(fallen ? "This is a testing position for \(who), and it is debilitated in \(Names.rashi(sign)) for this stay, so the pressure is felt more sharply. The thing to watch is \(shadow[code] ?? "")."
                 : high ? "This is a testing position for \(who), but it is \(state) for this stay, so the pressure is fair and productive: what it asks of you, it repays. The thing to watch is \(shadow[code] ?? "")."
+                : host > 0 ? "This is a testing position for \(who), but it is \(guest) for this stay, which takes some of the edge off. The thing to watch is \(shadow[code] ?? "")."
+                : host < 0 ? "This is a testing position for \(who), and it is \(guest) for this stay, so it sits less comfortably. The thing to watch is \(shadow[code] ?? "")."
                 : "This is one of the testing positions for \(who): it works more by pressure than by ease, and the thing to watch is \(shadow[code] ?? "").")
             lines.append("\(capital(care[house - 1])).")
             if first { lines.append(mend[code] ?? "") }
         }
+        if let fromLagna { lines.append(lagnaWords(code, house: fromLagna, fromMoon: mixed ? 0 : helps ? 1 : -1)) }
         return lines
+    }
+
+    /// how a slow graha's house from the lagna reads: Jupiter does well in the angles, the trines, the 2nd and
+    /// the 11th; Saturn and the nodes in the 3rd, 6th, 10th and 11th. 1 good, 0 neutral, -1 hard.
+    static func lagnaTone(_ code: String, house: Int) -> Int {
+        if code == "Ju" { return [6, 8, 12].contains(house) ? -1 : house == 3 ? 0 : 1 }
+        return [3, 6, 10, 11].contains(house) ? 1 : [1, 4, 8, 12].contains(house) ? -1 : 0
+    }
+    /// The same stay counted from the lagna, set against the count from the Moon. The Moon shows how a transit
+    /// is felt; the lagna shows what it does in the outer life. Where they disagree the reading is mixed.
+    static func lagnaWords(_ code: String, house: Int, fromMoon: Int) -> String {
+        let tone = lagnaTone(code, house: house)
+        let place = "the \(ordinal(house)) house (\(topics[house - 1].replacingOccurrences(of: "you yourself: ", with: "")))"
+        switch (fromMoon, tone) {
+        case (1, 1): return "Counted from your lagna it is in \(place), also a good place for it, so the two counts agree and the support holds."
+        case (-1, -1): return "Counted from your lagna it is in \(place), also a hard place for it, so the two counts agree: keep expectations modest in these matters."
+        case (1, -1): return "Counted from your lagna, though, it is in \(place), a hard place for it. The two counts disagree, so the support is felt inwardly more than it shows in events."
+        case (-1, 1): return "Counted from your lagna, though, it is in \(place), a good place for it. The two counts disagree, so read this stay as mixed: events in those matters can go well even while the mind feels the strain."
+        case (0, 1): return "Counted from your lagna it is in \(place), a good place for it, which adds to the favourable side."
+        case (0, -1): return "Counted from your lagna it is in \(place), a hard place for it, which adds to the cautious side."
+        default: return "Counted from your lagna it is in \(place), a neutral place for it, so the count from the Moon stands as given."
+        }
     }
 
     // MARK: the year as a whole
