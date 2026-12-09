@@ -15,6 +15,9 @@ enum Ink {
     /// the app's accent, for selections, highlights and controls
     static let accent = gold
 
+    /// the brand's serif, for the pages dressed in the brand (the Guide)
+    static func serif(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font { .system(size: size, weight: weight, design: .serif) }
+
     static func times(_ size: CGFloat) -> Font { .custom("Times New Roman", size: size) }
 
     static func graha(_ code: String) -> Color {

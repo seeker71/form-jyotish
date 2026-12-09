@@ -55,25 +55,69 @@ struct GuideCard: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 10) {
-                Button { store.tour(to: 0) } label: { Label(store.tourAt == nil ? "Start the walk-through" : "Restart the walk-through", systemImage: "figure.walk") }
-                    .buttonStyle(.borderedProminent)
-                    .help("Eleven steps. The desk opens each workspace and picks what the step speaks of, in this chart; the words stand at the head of the panel on the right.")
-                Text("The desk shows each step in this chart while the panel on the right explains it. Or follow the steps below at your own pace.").font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 14) {
+                Button { store.tour(to: 0) } label: {
+                    Label(store.tourAt == nil ? "Start the walk-through" : "Restart the walk-through", systemImage: "figure.walk")
+                        .font(Ink.serif(15, .medium)).foregroundStyle(Ink.ivory)
+                        .padding(.horizontal, 16).padding(.vertical, 8)
+                        .background(Capsule().fill(Ink.navy))
+                }
+                .buttonStyle(.plain)
+                .help("Eleven steps. The desk opens each workspace and picks what the step speaks of, in this chart; the words stand at the head of the panel on the right.")
+                Text("—").foregroundStyle(Ink.champagne)
+                Text("The desk shows each step in this chart while the panel on the right explains it. Or follow the steps below at your own pace.").font(Ink.serif(13).italic()).foregroundStyle(Ink.navy.opacity(0.85)).fixedSize(horizontal: false, vertical: true)
             }
-            ForEach(steps) { step in
-                HStack(alignment: .top, spacing: 10) {
-                    Text("\(step.id)").font(.title3).fontWeight(.semibold).foregroundStyle(Ink.accent).frame(width: 22, alignment: .trailing)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(step.title).fontWeight(.semibold)
-                        Text(step.words).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-                        step.link
+            VStack(spacing: 0) {
+                ForEach(steps) { step in
+                    Rectangle().fill(Ink.champagne.opacity(0.55)).frame(height: 1)
+                    HStack(alignment: .center, spacing: 16) {
+                        Text("\(step.id)").font(Ink.serif(17, .semibold)).foregroundStyle(Ink.gold)
+                            .frame(width: 38, height: 38)
+                            .background(Circle().fill(Ink.softParchment))
+                            .overlay(Circle().stroke(Ink.champagne.opacity(0.6), lineWidth: 1))
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(step.title).font(Ink.serif(17, .semibold)).foregroundStyle(Ink.gold)
+                            Text(step.words).font(Ink.serif(13)).foregroundStyle(Ink.navy.opacity(0.9)).fixedSize(horizontal: false, vertical: true)
+                        }
+                        Spacer(minLength: 12)
+                        BrandLink(link: step.link)
                     }
+                    .padding(.vertical, 10)
                 }
             }
-            Text(Lore.balance).font(.footnote).foregroundStyle(.secondary).padding(.top, 2)
+            Text(Lore.balance).font(Ink.serif(12).italic()).foregroundStyle(Ink.navy.opacity(0.75)).padding(.top, 2)
         }
+    }
+}
+
+/// A GoLink dressed for the Guide: an ivory capsule edged in champagne gold, a navy arrow and words.
+struct BrandLink: View {
+    @EnvironmentObject var store: Store
+    let link: GoLink
+    @State private var hovering = false
+
+    var body: some View {
+        Button {
+            if let workspace = link.workspace { store.workspace = workspace }
+            if let pick = link.pick { store.pick = pick }
+            if link.now { store.goNow() }
+        } label: {
+            HStack(spacing: 10) {
+                Image(systemName: "arrow.right").font(.system(size: 13, weight: .semibold))
+                Text(link.title).font(Ink.serif(14))
+                Spacer(minLength: 0)
+            }
+            .foregroundStyle(Ink.navy)
+            .padding(.horizontal, 16).padding(.vertical, 7)
+            .frame(width: 280)
+            .background(Capsule().fill(hovering ? Ink.softParchment : Ink.parchment.opacity(0.6)))
+            .overlay(Capsule().stroke(Ink.champagne, lineWidth: 1.2))
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .onHover { hovering = $0 }
+        .help(link.workspace.map { "Opens the \($0) workspace" } ?? "Shows this in the inspector")
     }
 }
 
