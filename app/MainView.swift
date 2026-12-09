@@ -33,14 +33,15 @@ struct MainView: View {
                 ChartSettings().padding(.top, 8)
             }
             .fontDesign(.serif).foregroundStyle(Ink.navy).tint(Ink.navy)
-            .background(Ink.ivory)
+            // the ivory and the parchment stop at the top bar, so the navy band shows through it
+            .background(Ink.ivory, ignoresSafeAreaEdges: [])
             .navigationSplitViewColumnWidth(min: 170, ideal: 190)
             .toolbar { Button { store.add() } label: { Label("New chart", systemImage: "plus") } }
         } detail: {
             // the tabs stand above the zoomed area, not in it: see WorkspaceTabs
             VStack(spacing: 0) {
                 // the tabs wear the page's own ground: parchment
-                WorkspaceTabs().background(Ink.parchment)
+                WorkspaceTabs().background(Ink.parchment, ignoresSafeAreaEdges: [])
                 Rectangle().fill(Ink.champagne.opacity(0.6)).frame(height: 1)
                 Zoomed(scale: store.textScale) { room in
                     VStack(spacing: 0) {
@@ -66,8 +67,10 @@ struct MainView: View {
                 Text("SOL VEDIC").font(Ink.serif(22, .medium)).tracking(7).foregroundStyle(Ink.champagne).padding(.leading, 6).fixedSize()
             }
         }
-        .toolbarBackground(Ink.navy, for: .windowToolbar)
-        .toolbarBackground(.visible, for: .windowToolbar)
+        // the navy is the window's own ground, seen through a clear top bar: a colour given to the bar itself
+        // was lost when the window was enlarged or made full screen, where macOS draws the bar apart
+        .toolbarBackground(.hidden, for: .windowToolbar)
+        .background(NavyWindow())
         .toolbarColorScheme(.dark, for: .windowToolbar)
         .overlay { if store.paletteShown { Palette(shown: $store.paletteShown, report: exportReport) } }
         .onChange(of: store.reportAsked) { _ in exportReport() }
@@ -233,6 +236,21 @@ struct TimeBar: View {
         .onReceive(tick) { _ in if playing { store.step(seconds: TimeBar.pace(step: step, fine: store.rectifying) * speed * TimeBar.beat) } }
         .onChanged(of: store.rectifying) { step = store.rectifying ? 60 : 86400 }
     }
+}
+
+/// Makes the window's own ground Deep Celestial Navy and its title bar clear, so the top bar is navy at
+/// every size of window, full screen included.
+struct NavyWindow: NSViewRepresentable {
+    final class Probe: NSView {
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            guard let window else { return }
+            window.titlebarAppearsTransparent = true
+            window.backgroundColor = NSColor(srgbRed: 0x1E / 255.0, green: 0x29 / 255.0, blue: 0x40 / 255.0, alpha: 1)
+        }
+    }
+    func makeNSView(context: Context) -> NSView { Probe() }
+    func updateNSView(_ view: NSView, context: Context) {}
 }
 
 /// One half of the Birth and Now pill: navy when it is the one in force.
