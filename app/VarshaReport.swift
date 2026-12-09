@@ -109,7 +109,7 @@ struct VarshaReport {
         )
     }
 
-    private func column(_ report: Report) -> [(String, String, Bool)] {
+    private func column(_ report: Report, first: Bool = false) -> [(String, String, Bool)] {
         let chart = report.chart, moon = chart.graha("Mo")
         let lord = { (sign: Int) in self.name(Chart.signLords[sign]) }
         var rows: [(String, String, Bool)] = [
@@ -121,7 +121,7 @@ struct VarshaReport {
             ("Lagna", Names.rashi(chart.asc.sign), true), ("Lagna lord", lord(chart.asc.sign), false),
         ]
         if let moon {
-            rows += [("Rashi (Moon's sign)", Names.rashi(moon.sign), true), ("Rashi lord", lord(moon.sign), false),
+            rows += [(first ? "Rashi (constellation)" : "Rashi (Moon's sign)", Names.rashi(moon.sign), true), ("Rashi lord", lord(moon.sign), false),
                      ("Nakshatra", moon.nak_name, true), ("Nakshatra lord", name(moon.nak_lord), false), ("Pada", "\(moon.pada)", false)]
         }
         rows += [("Yoga", Names.yogas[chart.day.yoga], false), ("Tithi", Names.tithi(chart.day.tithi), false),
@@ -130,7 +130,7 @@ struct VarshaReport {
     }
 
     private func particulars(_ number: Int) -> AnyView {
-        let born = column(natal), year = column(yearReport)
+        let born = column(natal, first: true), year = column(yearReport)
         return natal.page(number, title: "Varshaphala") {
             natal.title("Varshaphala for \(span) • Completed year \(varsha.age) • Running year \(varsha.age + 1)", y: 76)
             natal.heading("Birth Details", from: 66, to: 284, y: 104)
@@ -157,10 +157,10 @@ struct VarshaReport {
     }
 
     private func strengthPage(_ number: Int) -> AnyView {
-        let seven = Varsha.seven, widths: [CGFloat] = [120] + [CGFloat](repeating: 48, count: 7)
+        let seven = Varsha.seven, widths: [CGFloat] = [134] + [CGFloat](repeating: 46, count: 7)
         let heads = [""] + seven.map(name), tints: [Color?] = [nil] + seven.map { Ink.graha($0) }
         let harsha = seven.map { varsha.harsha($0) }, pancha = seven.map { varsha.pancha($0) }
-        let harshaNames = ["Place of joy", "Own or exalted sign", "By gender of house", "By day or night"]
+        let harshaNames = ["Place of joy", "Own or exalted sign", "By gender of bhava (house)", "By day or night"]
         let panchaNames = ["Sign (of 30)", "Exaltation (of 20)", "Hadda (of 15)", "Drekkana (of 10)", "Navamsha (of 5)"]
         let officers = varsha.officers, lord = varsha.yearLord
         let facts: [(String, String, Bool)] = [
@@ -192,7 +192,7 @@ struct VarshaReport {
 
             natal.title("Panchadhikari: the five office-bearers", y: 372)
             natal.band(x: 140, y: 394, width: 320, height: 18)
-            tableRow(["Office", "Graha", "Strength"], widths: [150, 80, 80], bold: true).at(146, 396)
+            tableRow(["Office", "Graha (planet)", "Strength"], widths: [150, 80, 80], bold: true).at(146, 396)
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(officers.indices, id: \.self) { index in
                     tableRow([officers[index].office, name(officers[index].code), String(format: "%.2f", varsha.strength(officers[index].code))],
@@ -280,7 +280,7 @@ struct VarshaReport {
             ["\(label($0.fast)) – \(label($0.slow))", $0.aspect == "None" ? "Not facing" : $0.aspect, $0.aspect == "None" ? "–" : String(format: "%.1f°", $0.gap),
              $0.yoga == nil ? "No link" : $0.yoga == "Easarapha" ? "Moving apart: no" : "Coming together: yes"]
         }
-        return Block(head: "Will the year's promises come through?", lines: lines, rows: rows, linesFirst: 2)
+        return Block(head: "How the energies of the 3 grahas unfold this year", lines: lines, rows: rows, linesFirst: 2)
     }
 
     private var yearBlocks: [Block] {
@@ -342,6 +342,27 @@ struct VarshaReport {
                 Block(head: "How these are counted", lines: [Shani.method])]
     }
 
+    /// Jupiter's places from the birth Moon over this year, each sign it holds read once with all its dates
+    private var guruBlocks: [Block] {
+        guard let moon = varsha.natal.graha("Mo") else { return [] }
+        let mine = stays.filter { $0.code == "Ju" }
+        var signs: [Int] = []
+        for stay in mine where !signs.contains(stay.sign) { signs.append(stay.sign) }
+        let when = { (sign: Int) in mine.filter { $0.sign == sign }.map { self.dates($0.start, $0.end) }.joined(separator: " and ") }
+        var good: [String] = [], hard: [String] = []
+        for sign in signs {
+            let house = (sign - moon.sign + 12) % 12 + 1, helps = Guru.supportive.contains(house)
+            let line = "\(Guru.title(house: house)), in \(Names.rashi(sign)): \(when(sign)). \(Guru.words[house] ?? "")\(Guru.note(sign: sign, supportive: helps).map { " " + $0 } ?? "")"
+            if helps { good.append(line) } else { hard.append(line) }
+            if sign == varsha.natal.graha("Ju")?.sign, varsha.age >= 10 { good.append("Jupiter return, in \(Names.rashi(sign)): \(when(sign)). \(Guru.returning)") }
+        }
+        if good.isEmpty { good = ["Jupiter is not in one of its five supportive places from your birth Moon this year."] }
+        if hard.isEmpty { hard = ["Jupiter holds none of its testing places from your birth Moon this year."] }
+        return [Block(head: "Supportive Placements and Timing", lines: good, bullets: true),
+                Block(head: "Challenging Placements and Timing", lines: hard, bullets: true),
+                Block(head: "How these are counted", lines: [Guru.method])]
+    }
+
     private var closingBlocks: [Block] {
         [Block(head: "How to use this report", lines: [
             "An annual chart never replaces the birth chart. It shows which parts of the birth chart are switched on this year. Read it together with the birth chart and the dasha that is running.",
@@ -358,7 +379,8 @@ struct VarshaReport {
         makers += textPages(header: "Transits", title: "Slow Transits from the Birth Moon",
                             intro: "Jupiter, Saturn, Rahu and Ketu move slowly enough to colour months at a time. Each is read by the house it passes through, counted from the Moon's sign at birth, and by its dignity in the sign it is passing.", blocks: transitBlocks + closingBlocks)
         let transitPageCount = makers.count - beforeTransits
-        makers.insert(contentsOf: textPages(header: "Saturn", title: "Saturn's Major Passages", intro: "Saturn's long passages set the background of several years at a time. These are the ones that fall within this year, counted from the Moon's sign at birth.", blocks: shaniBlocks), at: makers.count - transitPageCount)
+        makers.insert(contentsOf: textPages(header: "Saturn", title: "Saturn's Major Passages", intro: "Saturn's long passages set the background of several years at a time. These are the ones that fall within this year, counted from the Moon's sign at birth.", blocks: shaniBlocks)
+            + textPages(header: "Jupiter", title: "Jupiter's Major Passages", intro: "Jupiter is the graha of growth, good counsel and good fortune, and it changes sign about once a year. These are its places within this year, counted from the Moon's sign at birth.", blocks: guruBlocks), at: makers.count - transitPageCount)
         return makers.enumerated().map { $1($0 + 1) }
     }
 
