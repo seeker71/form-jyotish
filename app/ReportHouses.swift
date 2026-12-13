@@ -44,7 +44,7 @@ extension Report {
 /// The report's page on the states of the grahas and on their aspects.
 extension Report {
     func statesPage(_ number: Int) -> AnyView {
-        let seven = Array(chart.grahas.prefix(7)), widths: [CGFloat] = [70, 126, 126, 130]
+        let seven = Array(chart.grahas.prefix(7)), widths: [CGFloat] = [70, 200]
         let head = { (words: String) in Text(words).font(Ink.times(12)).bold().foregroundColor(Ink.gold) }
         let listed = { (houses: [Int]) -> String in
             let names = houses.map(Chart.ordinal)
@@ -55,16 +55,14 @@ extension Report {
             rule(x: 65, y: 95, width: 468)
             VStack(alignment: .leading, spacing: 6) {
                 head("Avasthas")
-                Text("The state each graha is in: its age by the degree it holds, its wakefulness by the sign it is in, its mood by its dignity. The avasthas temper a reading; they do not reverse it.")
+                Text("The state each graha is in by its age, from the degree it holds (the Baladi avasthas, as Light on Life gives them). The avasthas temper a reading; they do not reverse it.")
                     .font(Ink.times(10.2)).fixedSize(horizontal: false, vertical: true)
                 VStack(alignment: .leading, spacing: 2) {
-                    HStack(spacing: 0) { ForEach(Array(["Graha", "By age", "By wakefulness", "By mood"].enumerated()), id: \.offset) { Text($0.element).italic().bold().frame(width: widths[$0.offset], alignment: .leading) } }
+                    HStack(spacing: 0) { ForEach(Array(["Graha", "By age"].enumerated()), id: \.offset) { Text($0.element).italic().bold().frame(width: widths[$0.offset], alignment: .leading) } }
                     ForEach(seven) { g in
                         HStack(alignment: .top, spacing: 0) {
                             Text(Names.lords[g.id] ?? g.name).foregroundColor(Ink.graha(g.id)).frame(width: widths[0], alignment: .leading)
                             Text(g.baladi.map(Help.avastha) ?? "").frame(width: widths[1], alignment: .leading)
-                            Text(g.jagradadi.map(Help.avastha) ?? "").frame(width: widths[2], alignment: .leading)
-                            Text(g.deeptadi.map(Help.avastha) ?? "").frame(width: widths[3], alignment: .leading)
                         }
                     }
                 }

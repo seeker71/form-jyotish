@@ -181,9 +181,11 @@ struct SheetCell: View {
     var helps = true
     var header = false
     var tint: Color? = nil
+    /// a soft red, at the green's strength, for what works against the chart (an inauspicious yoga)
+    var harms = false
 
     var body: some View {
-        let colour: Color = helps ? Ink.jade : Ink.ochre
+        let colour: Color = harms ? Ink.vermilion : helps ? Ink.jade : Ink.ochre
         Text(text)
             .font(header ? .caption : .callout)
             .fontWeight(met || tint != nil ? .semibold : .regular)

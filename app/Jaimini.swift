@@ -13,6 +13,49 @@ extension Lore {
     ]
 }
 
+extension Lore {
+    /// what each chara karaka is for, in order from the atmakaraka
+    static let karakaPurpose = [
+        "The soul itself: what you are most deeply here to learn and become. Every other karaka serves this one.",
+        "The soul's minister: your work, career and the advisers who help you carry your purpose out into the world.",
+        "Siblings, friends and companions on the way; in some teachings also the guide or guru who helps you grow.",
+        "The mother and all that nurtures: your home, your roots, your emotional security and how you care for others.",
+        "Children, students and creations: what you bring into being, teach, or leave behind.",
+        "Kin, rivals and obstacles: the challenges, competition and difficulties that make you skilful and strong.",
+        "The partner: marriage, close alliances and what you learn through committed relationship.",
+    ]
+    /// what each graha brings to whichever role it holds
+    static let karakaGifts = [
+        "Su": "dignity, confidence, leadership and a strong sense of self",
+        "Mo": "sensitivity, care, imagination and emotional depth",
+        "Ma": "courage, energy, decisiveness and protective strength",
+        "Me": "intelligence, communication, adaptability and humour",
+        "Ju": "wisdom, faith, generosity and good judgement",
+        "Ve": "love, beauty, harmony and enjoyment of life",
+        "Sa": "patience, discipline, endurance and a sense of duty",
+    ]
+    /// the role lived at its best: how to support yourself in its highest expression
+    static let karakaBest = [
+        "Live by your own values rather than others' approval, and give daily time to whatever helps you know yourself: reflection, prayer or meditation.",
+        "Choose work that serves your deeper purpose, not only income; seek out good mentors and be a trustworthy adviser yourself.",
+        "Be a loyal friend and a supportive sibling; welcome the teachers who come, and learn from them with humility.",
+        "Honour your mother and those who cared for you, make your home a place of peace, and look after your own emotional wellbeing.",
+        "Give your creations, students or children the freedom to grow; teach generously and create from love rather than for recognition.",
+        "Treat rivals and obstacles as trainers: compete fairly, forgive old family wounds, and let difficulty build skill rather than bitterness.",
+        "Treat your partner as an equal and a teacher; keep commitments, communicate honestly, and see the relationship as part of your growth.",
+    ]
+    /// the graha's own lesson, at its best
+    static let karakaBestBy = [
+        "Su": "With the Sun here: lead by example and keep your ego in service of something larger.",
+        "Mo": "With the Moon here: tend your feelings gently and let care flow both ways.",
+        "Ma": "With Mars here: channel energy into discipline and protection, never into anger.",
+        "Me": "With Mercury here: keep your word and use your mind to clarify, not to manipulate.",
+        "Ju": "With Jupiter here: keep learning, and share your wisdom without preaching.",
+        "Ve": "With Venus here: love freely, enjoy simply, and keep desire in balance.",
+        "Sa": "With Saturn here: be patient, serve willingly, and accept slow growth as real growth.",
+    ]
+}
+
 /// The seven chara karakas: the grahas ranked by how far each has come through its sign.
 struct KarakaCard: View {
     @EnvironmentObject var store: Store
@@ -31,7 +74,12 @@ struct KarakaCard: View {
                     Text(g.map { Names.dms($0.deg) } ?? "").monospacedDigit().foregroundStyle(.secondary).frame(width: 78, alignment: .leading)
                   }
                   // the role's meaning takes the card's full width under its row, so it reads in a line or two
-                  Text(role.words.prefix(1).uppercased() + role.words.dropFirst() + ".").font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true).padding(.leading, 44)
+                  VStack(alignment: .leading, spacing: 2) {
+                    (Text("Purpose  ").fontWeight(.semibold) + Text(Lore.karakaPurpose[index]))
+                    (Text("Qualities  ").fontWeight(.semibold) + Text("\(Names.lords[code] ?? code) brings \(Lore.karakaGifts[code] ?? "its own nature") to this role."))
+                    (Text("Highest expression  ").fontWeight(.semibold) + Text(Lore.karakaBest[index] + " " + (Lore.karakaBestBy[code] ?? "")))
+                  }
+                  .font(.callout).fixedSize(horizontal: false, vertical: true).padding(.leading, 44)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.vertical, 2).padding(.horizontal, 6)

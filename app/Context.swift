@@ -90,8 +90,8 @@ struct DashaContext: View {
     /// where a slow graha is passing at the moment, against the birth chart
     private func passing(_ code: String, _ sky: Chart) -> String? {
         guard let g = sky.graha(code), let moon = chart.graha("Mo") else { return nil }
-        let fromMoon = (g.sign - moon.sign + 12) % 12 + 1, bindus = chart.sarva[g.sign]
-        var text = "\(name(code)) is passing through \(Names.rashi(g.sign))\(g.retro && code != "Ra" ? ", retrograde" : ""), a sign holding \(bindus) bindus (\(bindus >= 30 ? "well supported" : bindus <= 24 ? "lightly supported" : "about average"))."
+        let fromMoon = (g.sign - moon.sign + 12) % 12 + 1
+        var text = "\(name(code)) is passing through \(Names.rashi(g.sign))\(g.retro && code != "Ra" ? ", retrograde" : "")."
         if code == "Ju" || code == "Sa" {
             let reached = (code == "Ju" ? [5, 7, 9] : [3, 7, 10]).map { Chart.ordinal(chart.house(ofSign: (g.sign + $0 - 1) % 12)) }
             let reach = "\(reached[0]), \(reached[1]) and \(reached[2])"

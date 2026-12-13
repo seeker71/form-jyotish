@@ -92,9 +92,6 @@ enum Glossary {
                         "Kala bala", "Cheshta bala", "Naisargika bala", "Drik bala", "Rupas", "Sarva", "Baladi", "Jagradadi", "Deeptadi"]
         list += strength.compactMap { term in Help.term(term).map { GlossaryEntry(term: term, group: "Strength", words: $0, workspace: "Strength") } }
         list += ["Mahadasha", "Antardasha", "Pratyantardasha", "Sookshma dasha", "Prana dasha"].compactMap { term in Help.term(term).map { GlossaryEntry(term: term, group: "Dashas and time", words: $0, workspace: "Dasha") } }
-        list += ["Cusp", "Star lord", "Sub lord", "Sub-sub", "Occupants", "In stars of occupants", "In stars of cusp lord", "Cusp lord"].compactMap { term in
-            Help.term(term).map { GlossaryEntry(term: term, group: "Krishnamurti Paddhati", words: $0, workspace: "KP") }
-        }
         return list
     }
 

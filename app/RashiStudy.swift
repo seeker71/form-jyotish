@@ -25,6 +25,12 @@ extension Lore {
     static func yogaBeyondBook(_ name: String) -> Bool {
         ["Angaraka", "Gauri", "Kahala", "Shankha", "Shrapit", "Chatussagara", "Vasumati", "Visha", "Guru-Chandala", "Guru-Mangala", "Grahana", "Lagnadhi", "Maha-Lakshmi", "Su-shubha"].contains { name.hasPrefix($0) }
     }
+    /// the yogas read as inauspicious: the points of attention, and the bhava yogas of a lord in a dusthana
+    /// (Harsha, Sarala and Vimala are left out: there the lord of a dusthana is itself in one, which protects)
+    static func yogaInauspicious(_ yoga: Yoga) -> Bool {
+        yoga.group == "Points of attention" ||
+        ["Ava", "Nissva", "Mriti", "Kuhu", "Pamara", "Dushkriti", "Nirbhagya", "Dur", "Daridra"].contains { yoga.name == $0 + " yoga" }
+    }
     static func length(_ sign: Int) -> String { [0, 1, 10, 11].contains(sign) ? "short" : [4, 5, 6, 7].contains(sign) ? "long" : "medium" }
 }
 

@@ -20,8 +20,6 @@ enum Catalog {
            CardInfo(id: "annual", title: "Annual chart (Varshaphal)", keywords: "varshaphal tajika solar return year muntha varsha birthday", wide: true),
            CardInfo(id: "sources", title: "Sources and voice", keywords: "references texts parashara raman rao method trust how", wide: true),
            CardInfo(id: "karakas", title: "Chara karakas", keywords: "jaimini atmakaraka amatyakaraka darakaraka karakamsa significators", wide: true),
-           CardInfo(id: "arudhas", title: "Arudha padas", keywords: "jaimini pada arudha lagna upapada image", wide: true),
-           CardInfo(id: "chara-dasha", title: "Chara dasha", keywords: "jaimini rasi sign dasha rao", wide: true),
            CardInfo(id: "glossary", title: "Glossary", keywords: "dictionary terms words meaning search look up what is", wide: true),
            CardInfo(id: "guide", title: "First steps: how a chart is read", keywords: "learn tutorial lesson teach help", wide: true),
            CardInfo(id: "reading", title: "This chart at a glance", keywords: "summary overview plain words", wide: true),
@@ -53,6 +51,8 @@ enum Catalog {
            CardInfo(id: "bala-keys", title: "Primary and secondary strength", keywords: "strength weakness primary secondary benefic malefic flanked friend enemy full new moon eclipse", wide: true),
            CardInfo(id: "proforma-a", title: "Chart Prep Pro Forma A", keywords: "reading pro forma chart prep yoga lagna bhava dasha bhukti gochara vichara static dynamic potential timing vedic traditions", wide: true),
            CardInfo(id: "proforma-rahu-ketu", title: "Pro Forma Rahu/Ketu", keywords: "reading pro forma rahu ketu nodes dasha bhukti dispositor nakshatra acts like natural malefic karakatva duplication", wide: true),
+           CardInfo(id: "atma-amatya", title: "Atmakaraka and Amatyakaraka", keywords: "atmakaraka amatyakaraka soul purpose career karaka chara reading", wide: true),
+           CardInfo(id: "ishta-reading", title: "Ishta Devata", keywords: "ishta devata deity devotion mantra worship god goddess atmakaraka karakamsa reading", wide: true),
            CardInfo(id: "bala-navamsa", title: "From Rasi to Navamsa: the tree and its fruit", keywords: "navamsa d9 d1 vargottama fruit tree develops stronger weaker ripens over time growth later life", wide: true),
            CardInfo(id: "bala-relations", title: "Graha relations", keywords: "friends neutrals enemies mitra sama shatru natural friendship camps", wide: true),
            CardInfo(id: "bala-charts", title: "Visualizing strength", keywords: "rulership own sign exaltation dig bala directional charts", wide: true),
@@ -60,14 +60,10 @@ enum Catalog {
            CardInfo(id: "ashtakavarga", title: "Ashtakavarga", keywords: "strength bindus bhinna sarva points", wide: true),
            CardInfo(id: "yogas", title: "Yogas", keywords: "combinations raja dhana dosha cancellation", wide: true),
            CardInfo(id: "aspects", title: "Aspects", keywords: "drishti glance", wide: true),
-           CardInfo(id: "avasthas", title: "Avasthas", keywords: "states baladi jagradadi deeptadi mood", wide: true),
+           CardInfo(id: "avasthas", title: "Avasthas", keywords: "states baladi age", wide: true),
            CardInfo(id: "transits", title: "Transits", keywords: "gochara sky now table", wide: true),
            CardInfo(id: "shani", title: "Saturn's major passages: challenging and supportive", keywords: "saturn shani sade sati ashtama kantaka ardhashtama return half lagna moon sun challenging supportive placements timing", wide: true),
-           CardInfo(id: "transit-chart", title: "Transit chart", keywords: "gochara transit sky now current today chart", wide: false),
-           CardInfo(id: "kp-grahas", title: "KP grahas", keywords: "krishnamurti star sub lord", wide: true),
-           CardInfo(id: "kp-cusps", title: "KP cusps (Placidus)", keywords: "krishnamurti houses bhava", wide: true),
-           CardInfo(id: "kp-houses", title: "KP house significators", keywords: "krishnamurti occupants", wide: true),
-           CardInfo(id: "kp-planets", title: "KP houses signified by grahas", keywords: "krishnamurti significators strong weak", wide: true)]
+           CardInfo(id: "transit-chart", title: "Transit chart", keywords: "gochara transit sky now current today chart", wide: false)]
 
     /// The least width at which a card still reads well beside others. A card not named here takes a row to itself.
     static let shared: [String: CGFloat] = [
@@ -76,7 +72,7 @@ enum Catalog {
         "transit-dates": 440, "gochara": 560, "dina": 520, "panchanga": 520, "ashtakavarga": 520, "avasthas": 620, "aspects": 600, "events": 460]
     /// long cards: beside another card they scroll within the height on screen, so their neighbour stays in view
     /// cards whose method Light on Life does not teach: each is marked, and stands after the book's cards
-    static let additions: Set<String> = ["shadbala", "ashtakavarga", "other-dashas", "karakas", "arudhas", "chara-dasha", "kp-grahas", "kp-cusps", "kp-houses", "kp-planets", "annual", "match"]
+    static let additions: Set<String> = ["shadbala", "ashtakavarga", "other-dashas", "annual", "match"]
     /// the colour that marks whatever stands outside the textbook
     static let additionTint = Ink.navy
     static let long: Set<String> = ["yogas", "dashas", "other-dashas", "events", "transit-dates"]
@@ -288,6 +284,8 @@ struct Card: View {
                 case "bala-keys": KeyFactorsCard(chart: chart)
                 case "proforma-a": ProFormaCard(chart: chart)
                 case "proforma-rahu-ketu": RahuKetuProFormaCard(chart: chart)
+                case "atma-amatya": AtmaAmatyaCard(chart: chart)
+                case "ishta-reading": IshtaDevataCard(chart: chart)
                 case "bala-navamsa": NavamsaGrowthCard(chart: chart)
                 case "bala-relations": RelationsCard(chart: chart)
                 case "bala-charts": StrengthCharts(chart: chart)
@@ -469,10 +467,10 @@ struct GrahaTable: View {
             VStack(alignment: .leading, spacing: 0) {
                 PickRow(pick: nil, cells: row(["Graha", "Rasi", "Long.", "Nakshatra · pada", "Lords", "Dignity", "°/day"]), header: true)
                 PickRow(pick: .sign(chart.asc.sign), cells: row(["Lagna", Names.rashi(chart.asc.sign), place(chart.asc.deg), "\(chart.asc.nak_name) \(chart.asc.pada)",
-                                                                  "\(chart.asc.rasi_lord)·\(chart.asc.nak_lord)·\(chart.asc.sub_lord)", "", ""]), tint: Ink.accent)
+                                                                  "\(chart.asc.rasi_lord)·\(chart.asc.nak_lord)", "", ""]), tint: Ink.accent)
                 ForEach(chart.grahas) { g in
                     PickRow(pick: .graha(g.id), cells: row(["\(g.name) (\(g.id))", Names.rashi(g.sign), place(g.deg), "\(g.nak_name) \(g.pada)",
-                                                             "\(g.rasi_lord)·\(g.nak_lord)·\(g.sub_lord)", (g.status ?? "") + (g.combust == true ? " C" : ""),
+                                                             "\(g.rasi_lord)·\(g.nak_lord)", (g.status ?? "") + (g.combust == true ? " C" : ""),
                                                              String(format: "%+.2f", g.speed)]), tint: Tint.graha(g.id), retro: g.retro && g.id != "Ra" && g.id != "Ke")
                 }
             }

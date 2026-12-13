@@ -139,11 +139,6 @@ extension Chart {
         if let line = dispositorLine(g) { if line.helps { supports.append(line.words) } else { strains.append(line.words) } }
         let company = companyLines(g)
         supports += company.supports; strains += company.strains
-        if let index {
-            let ratio = strengthRatio(index), bindus = ashtakavarga[index][g.sign]
-            if ratio >= 1 { supports.append(String(format: "Shadbala %.2f times what is required (an addition to the textbook)", ratio)) } else { strains.append(String(format: "Shadbala %.2f of what is required (an addition to the textbook)", ratio)) }
-            if bindus >= 5 { supports.append("\(bindus) of 8 bindus in its own ashtakavarga here (an addition to the textbook)") } else if bindus <= 2 { strains.append("Only \(bindus) of 8 bindus in its own ashtakavarga here (an addition to the textbook)") }
-        }
         return (supports, strains)
     }
 }
@@ -196,12 +191,6 @@ extension Chart {
         var marked: [String] = []
         for g in high + low + back + burnt where !marked.contains(g.id) { marked.append(g.id) }
         lines.append(GlanceLine(heading: "Condition of the grahas", words: condition, grahas: marked))
-        let ranked = seven.indices.sorted { strengthRatio($0) > strengthRatio($1) }
-        if let first = ranked.first, let last = ranked.last {
-            lines.append(GlanceLine(heading: "Strength", words: String(format: "By shadbala %@ is strongest at %.2f times what is required, and %@ has the most to build at %.2f.",
-                                                                       name(seven[first].id), strengthRatio(first), name(seven[last].id), strengthRatio(last)),
-                                    grahas: [seven[first].id, seven[last].id], workspace: "Strength"))
-        }
         lines.append(GlanceLine(heading: "Yogas", words: yogas.isEmpty ? "None of the yogas the app knows is formed." : "\(yogas.count) \(yogas.count == 1 ? "yoga is" : "yogas are") formed in this chart.", workspace: "Yogas"))
         let running = Vimshottari.running(at: day, in: dasha, depth: 2)
         if running.count == 2 {

@@ -492,8 +492,8 @@ struct Report {
             rows.append(Row(name: Names.lords[g.id] ?? g.name, code: g.id, flags: (g.retro && !node ? "R" : "") + (g.combust == true ? "C" : ""),
                             p: p, speed: Names.colons(g.speed), status: g.status ?? ""))
         }
-        let widths: [CGFloat] = [52, 20, 52, 46, 46, 84, 24, 20, 20, 20, 22, 40, 28]
-        let titles = ["Planet", "R/C", "Sign", "Degree", "Speed", "Nakshatra", "Pada", "RL", "NL", "SL", "SS", "Status", "SB"]
+        let widths: [CGFloat] = [56, 24, 56, 50, 50, 104, 28, 24, 24, 56]
+        let titles = ["Planet", "R/C", "Sign", "Degree", "Speed", "Nakshatra", "Pada", "RL", "NL", "Status"]
         let lord = { (code: String) in Text(code).foregroundColor(Ink.graha(code)) }
         return page(number, title: chartTitle) {
             Text(headline).font(Ink.times(11.5)).bold().foregroundColor(Ink.gold).centred(from: 50, to: 548, y: 76)
@@ -520,10 +520,7 @@ struct Report {
                         Text("\(row.p.pada)").frame(width: widths[6], alignment: .leading)
                         lord(row.p.rasi_lord).frame(width: widths[7], alignment: .leading)
                         lord(row.p.nak_lord).frame(width: widths[8], alignment: .leading)
-                        lord(row.p.sub_lord).frame(width: widths[9], alignment: .leading)
-                        lord(row.p.sub_sub).frame(width: widths[10], alignment: .leading)
-                        Text(row.status).frame(width: widths[11], alignment: .leading)
-                        Text((1...7).contains(index) ? String(format: "%.2f", chart.strengthRatio(index - 1)) : "").frame(width: widths[12], alignment: .leading)
+                        Text(row.status).frame(width: widths[9], alignment: .leading)
                     }
                     .frame(height: 13.9)
                 }
@@ -572,18 +569,15 @@ struct Report {
     }
 
     var pages: [AnyView] {
-        var makers: [(Int) -> AnyView] = [{ _ in cover }, particulars] + glancePages + [birthChart, bhavaPage]
+        var makers: [(Int) -> AnyView] = [{ _ in cover }, particulars] + glancePages + [birthChart]
         makers += vargaPages
         makers.append(panchangaPage)
         makers += strengthPages
         makers.append(statesPage)
         makers += wordPages
         makers += housePages
-        makers.append(jaiminiPage)
-        makers.append(ishtaPage)
         makers.append(mahasReadPage)
         makers += dashaPages
-        makers += kpPages
         makers += transitPages
         makers.append(voicePage)
         return makers.enumerated().map { $1($0 + 1) }

@@ -32,11 +32,49 @@ extension Chart {
         return ruled.contains(house) || (ruled.contains(where: [5, 9].contains) && !ruled.contains(where: [6, 8, 12].contains)) || benefic(code)
     }
 
-    /// the stronger of two grahas by shadbala; nil when a node is one of them
-    func stronger(_ a: String, _ b: String) -> String? {
-        let seven = grahas.prefix(7).map(\.id)
-        guard let i = seven.firstIndex(of: a), let j = seven.firstIndex(of: b) else { return nil }
-        return strengthRatio(i) >= strengthRatio(j) ? a : b
+    /// a graha's condition in a few words, by dignity, combustion and retrogression; and a rank for ordering (higher is better placed)
+    func condition(_ code: String) -> (words: String, rank: Int) {
+        guard let g = graha(code) else { return ("", 0) }
+        var words: [String] = [], rank = 0
+        switch g.status { case "Exalt.": words.append("exalted"); rank += 3
+                          case "Own": words.append("in its own sign"); rank += 2
+                          case "Debil.": words.append("debilitated"); rank -= 3
+                          default: words.append("in \(Names.rashi(g.sign))") }
+        if g.combust == true { words.append("combust"); rank -= 2 }
+        if g.retro, code != "Ra", code != "Ke" { words.append("retrograde") }
+        rank += benefic(code) ? 1 : 0
+        return (words.joined(separator: ", "), rank)
+    }
+
+    /// Rahu or Ketu in a period, read in the order the user's Light on Life slides set out: a natural malefic; its own
+    /// significations (Rahu acts like Saturn, Ketu like Mars); then it acts like its rasi dispositor and its nakshatra
+    /// dispositor, then the grahas with it and those aspecting it. The list is sorted by duplication of influence (a graha
+    /// that reaches the node in more than one way) and then by the condition of each graha.
+    func nodeReading(_ code: String) -> [String] {
+        guard let g = graha(code) else { return [] }
+        let rahu = code == "Ra"
+        var lines = ["\(called(code)) is a natural malefic and a shadow graha: it owns no sign or nakshatra, and always works as an axis with \(called(rahu ? "Ke" : "Ra")). By its own nature it acts like \(rahu ? "Saturn (Rahu vat Shani)" : "Mars (Ketu vat Mangal)")."]
+        let host = Chart.signLords[g.sign], star = Lore.nakshatraLords[g.nak % 9]
+        let with = grahas.filter { $0.sign == g.sign && $0.id != code && $0.id != "Ra" && $0.id != "Ke" }.map(\.id)
+        let seenBy = aspecting(sign: g.sign).filter { $0 != code && $0 != "Ra" && $0 != "Ke" && !with.contains($0) }
+        var roles: [String: [String]] = [:], order: [String] = []
+        func add(_ who: String, _ role: String) { if roles[who] == nil { order.append(who) }; roles[who, default: []].append(role) }
+        add(host, "its rasi dispositor"); add(star, "its nakshatra dispositor")
+        for w in with { add(w, "with it") }
+        for w in seenBy { add(w, "aspecting it") }
+        lines.append("It acts like its rasi dispositor \(called(host)) and its nakshatra dispositor \(called(star)) (\(Lore.nakshatraNames[g.nak])), then like the grahas with it\(with.isEmpty ? " (none here)" : " (\(Varsha.list(with.map(called))))") and those aspecting it\(seenBy.isEmpty ? " (none here)" : " (\(Varsha.list(seenBy.map(called))))").")
+        let ranked = order.filter { $0 != "Ra" && $0 != "Ke" }.sorted { a, b in
+            let da = roles[a]!.count, db = roles[b]!.count
+            return da != db ? da > db : condition(a).rank > condition(b).rank
+        }
+        let list = ranked.map { "\(called($0)), \(Varsha.list(roles[$0]!)) (\(condition($0).words))" }
+        if !list.isEmpty { lines.append("Sorted by duplication of influence, then condition: " + list.joined(separator: "; ") + ".") }
+        if let first = ranked.first, roles[first]!.count > 1 {
+            lines.append("\(called(first)) reaches \(called(code)) in more than one way, so its influence is duplicated and shows most in this period.")
+        }
+        let house = self.house(ofSign: g.sign)
+        lines.append("The \(Chart.ordinal(house)) house (\(Lore.houseNames[house - 1].lowercased())), where \(called(code)) stands, is where the itch is: a place of great importance, of high expectations and ambition, and of a shadow side, where gains come with some unforeseen difficulty.")
+        return lines
     }
 
     /// what a graha's period activates beyond the houses it rules and stands in
@@ -46,14 +84,15 @@ extension Chart {
         let node = code == "Ra" || code == "Ke"
         let with = grahas.filter { $0.sign == g.sign && $0.id != code }.map(\.id), seenBy = aspecting(sign: g.sign).filter { $0 != code && !with.contains($0) }
         if node {
-            let host = Chart.signLords[g.sign], around = Array(Set(with + seenBy + [host])).filter { $0 != "Ra" && $0 != "Ke" }
-            let strongest = around.dropFirst().reduce(around.first) { best, next in best.flatMap { stronger($0, next) } ?? next }
-            lines.append("\(called(code)) rules no sign: it gives the results of the house it stands in, of the grahas it stands with\(with.isEmpty ? " (none here)" : " (\(with.map(called).joined(separator: ", ")))") or is aspected by\(seenBy.isEmpty ? " (none here)" : " (\(seenBy.map(called).joined(separator: ", ")))"), and of its sign lord \(called(host)).\(strongest.map { " The strongest of these, \(called($0)), colours its period most." } ?? "")")
+            lines += nodeReading(code)
         } else {
             let roles = roles(of: code)
             lines.append("By nature \(called(code)) is a \(benefic(code) ? "benefic" : "malefic")\(code == "Mo" ? (moonWaxing ? ", the Moon being waxing" : ", the Moon being waning") : code == "Me" ? (benefic(code) ? "" : ", standing with malefics") : "")\(roles.isEmpty ? "" : "; by the houses it rules it acts as \(roles.joined(separator: ", "))").")
         }
-        let formed = yogas.filter { $0.grahas.contains(code) }.map(\.name)
+        // a kartari yoga is named with what it hems and by whom, so the graha is not read as the one held
+        let formed = yogas.filter { $0.grahas.contains(code) }.map { y in
+            y.name.contains("kartari") ? "\(y.name), with \(Varsha.list(y.grahas.map(called))) on either side of the lagna" : y.name
+        }
         var seen: [String] = []
         for name in formed where !seen.contains(name) { seen.append(name) }
         lines.append(seen.isEmpty ? "It takes part in none of the chart's yogas." : "It takes part in \(seen.count == 1 ? "one yoga" : "\(seen.count) yogas"), which give in its periods: \(seen.prefix(4).joined(separator: ", "))\(seen.count > 4 ? " and others" : "").")
@@ -85,7 +124,7 @@ extension Chart {
         }
         if !agree.isEmpty { lines.append("Confluence: both lords ease the \(agree.joined(separator: ", ")).") }
         if !ask.isEmpty { lines.append("Confluence: both lords ask more of the \(ask.joined(separator: ", ")).") }
-        if !differ.isEmpty { lines.append("Conflict: the \(differ.joined(separator: "; the ")). \(stronger(a, b).map { "The stronger of the two by shadbala, \(called($0)), prevails." } ?? "The stronger of the two prevails.")") }
+        if !differ.isEmpty { lines.append("Conflict: the \(differ.joined(separator: "; the ")). Both show; weigh each lord's condition to see which leads.") }
         let count = (gb.sign - ga.sign + 12) % 12 + 1
         var turn = "Counted from \(called(a)), \(called(b)) stands in the \(Chart.ordinal(count)): the matters of the \(Chart.ordinal(count)) house (\(Lore.houseNames[count - 1].lowercased())) come forward in this sub-period."
         if [6, 8, 12].contains(count) {

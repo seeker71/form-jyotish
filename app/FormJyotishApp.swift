@@ -46,7 +46,7 @@ struct FormJyotishApp: App {
             hold("the Sun in the 10th has directional strength", chart.graha("Su").map { chart.finer($0).supports.contains { $0.hasPrefix("Directional strength") } } == true)
             hold("Jupiter in the 9th is without the directional strength it has in the 1st, and is not marked weak for it", chart.graha("Ju").map { !chart.finer($0).strains.contains { $0.hasPrefix("Without directional") } } == true)
             hold("Mercury's period names its yogas and its dispositor", chart.activation(of: "Me").contains { $0.hasPrefix("It takes part in") } && chart.activation(of: "Me").contains { $0.hasPrefix("Its dispositor Jupiter") })
-            hold("Rahu's period is read through its sign lord Saturn", chart.activation(of: "Ra").first?.contains("sign lord Saturn") == true)
+            hold("Rahu's period is read through its rasi dispositor Saturn, then its nakshatra dispositor", chart.activation(of: "Ra").contains { $0.contains("rasi dispositor Saturn") && $0.contains("nakshatra dispositor") }); print(chart.activation(of: "Ra").joined(separator: "\n"))
             hold("Mercury and Mars read together end with the count from the dasha lord", chart.joint("Me", "Ma").last?.hasPrefix("Counted from Mercury, Mars stands in the 11th") == true)
             hold("a graha read with itself gives nothing", chart.joint("Me", "Me").isEmpty)
             hold("each of the seven carries its latitude and whether it nears the Sun", chart.grahas.prefix(7).allSatisfy { $0.lat != nil && $0.nearing != nil } && abs(chart.graha("Mo")?.lat ?? 9) < 5.4)
@@ -77,7 +77,7 @@ struct FormJyotishApp: App {
                 hold("the 6th is a trik-sthana and an upachaya of artha, the 5th a trikona of dharma", Lore.houseClasses(6).map(\.name) == ["Trik", "Upachaya", "Apoklima"] && Lore.aim(of: 6) == "Artha" && Lore.aim(of: 5) == "Dharma" && Lore.houseClasses(5).first?.name == "Trikona")
                 hold("the nine grahas are counted across the four aims", (0..<4).map { book.grahas(inAim: $0).count }.reduce(0, +) == 9)
                 print("seen in the four aims: " + (0..<4).map { "\(Lore.aimsOfLife[$0].name) \(book.grahas(inAim: $0).map(\.id).joined(separator: " "))" }.joined(separator: "; "))
-                hold("the desks the book teaches come first and the additions last", Array(Store.workspaces.suffix(4)).allSatisfy(Store.additions.contains) && Store.workspaces.prefix(7).allSatisfy { !Store.additions.contains($0) })
+                hold("the desks the book teaches come first and the additions last", Array(Store.workspaces.suffix(Store.additions.count)).allSatisfy(Store.additions.contains) && Store.workspaces.dropLast(Store.additions.count).allSatisfy { !Store.additions.contains($0) })
                 hold("on every desk the book's cards stand before the additions", Store.standardLayout.values.allSatisfy { cards in let first = cards.firstIndex(where: Catalog.additions.contains) ?? cards.count; return cards[first...].allSatisfy { Catalog.additions.contains($0) || $0.hasPrefix("chart:") || ["moon", "dasha-context"].contains($0) } })
                 hold("the ayanamsa at Einstein's birth is near 22 degrees", abs(book.ayanamsa - 22.1) < 0.3)
                 if let war = try? engine.chart(julianDay: 2411113.2347, latitude: 48.25, longitude: 13.03, node: "mean", ayanamsa: "lahiri", zoneHours: 0.87), let v = war.graha("Ve"), let m = war.graha("Ma"), let mv = war.magnitude(v), let mm = war.magnitude(m) {

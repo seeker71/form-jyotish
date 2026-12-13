@@ -106,11 +106,7 @@ struct Inspector: View {
             if !chart.roles(of: g.id).isEmpty || g.id == "Ra" || g.id == "Ke" { fact("Roles", chart.roles(of: g.id).isEmpty ? "through its host" : chart.roles(of: g.id).joined(separator: ", "), about: chart.explainRoles(g.id)) }
             if Lore.signifies[g.id] != nil { fact("Signifies", (Lore.signifies[g.id] ?? "").components(separatedBy: ", ").prefix(3).joined(separator: ", "), about: chart.explainSignifies(g.id)) }
             fact("Motion", String(format: "%+.4f° a day", g.speed) + (g.retro && g.id != "Ra" && g.id != "Ke" ? " · retrograde" : ""))
-            if let index = chart.grahas.prefix(7).firstIndex(where: { $0.id == code }) {
-                fact("Shadbala", String(format: "%.2f rupas · %.2f × required", chart.rupas(index), chart.strengthRatio(index)))
-                fact("Bindus", "\(chart.ashtakavarga[index][g.sign]) of 8 in its own ashtakavarga here")
-            }
-            if let age = g.baladi, let wake = g.jagradadi, let mood = g.deeptadi { fact("Avasthas", "\(Help.avastha(age)) · \(Help.avastha(wake)) · \(Help.avastha(mood))") }
+            if let age = g.baladi { fact("Avastha", Help.avastha(age)) }
             let weighed = chart.factors(for: g)
             if !weighed.supports.isEmpty {
                 section("What supports it")
@@ -126,7 +122,6 @@ struct Inspector: View {
             note(Lore.nakshatra(g.nak))
             section("Its lords")
             HStack { Text("Rasi").foregroundStyle(.secondary); chip(g.rasi_lord); Text("Star").foregroundStyle(.secondary); chip(g.nak_lord) }
-            HStack { Text("Sub").foregroundStyle(.secondary); chip(g.sub_lord); Text("Sub-sub").foregroundStyle(.secondary); chip(g.sub_sub) }
             if let sky = store.sky, let t = (sky.grahas + sky.outer).first(where: { $0.id == code }) {
                 section("In the sky of the moment")
                 fact("Rasi", "\(Names.rashi(t.sign)) \(Names.dms(t.deg))" + (t.retro && t.id != "Ra" && t.id != "Ke" ? " ℞" : ""))
@@ -159,13 +154,6 @@ struct Inspector: View {
                 section("Its mahadasha")
                 periodButton([maha.lord], maha, chart)
             }
-            if let kpGraha = chart.kp.grahas.first(where: { $0.id == code }) {
-                let s = KPReading(kp: chart.kp).signified(by: kpGraha), list = { (h: [Int]) in h.isEmpty ? "none" : h.map(String.init).joined(separator: ", ") }
-                section("Houses it signifies (KP)")
-                fact("Strong", list(s.veryStrong + s.strong))
-                fact("Normal", list(s.normal))
-                fact("Weak", list(s.weak))
-            }
         }
     }
 
@@ -180,10 +168,6 @@ struct Inspector: View {
         fact("House", "\(house(sign, from: chart.asc.sign)) from the lagna, \(house(sign, from: moon)) from the Moon", about: Lore.explain(house: house(sign, from: chart.asc.sign), fromMoon: house(sign, from: moon)))
         if sign == chart.asc.sign { fact("Lagna", "\(Names.dms(chart.asc.deg)) · \(chart.asc.nak_name), pada \(chart.asc.pada)", about: Lore.explain(nakshatra: chart.asc.nak, pada: chart.asc.pada, of: "The lagna")) }
         HStack { Text("Lord").foregroundStyle(.secondary).frame(width: 84, alignment: .leading); chip(lord) }
-        fact("Bindus", "\(chart.sarva[sign]) in the sarvashtakavarga (337 over twelve signs)")
-        fact("Sign aspects", chart.jaimini.glances[sign].map { Names.rashi($0) }.joined(separator: ", "))
-        let padas = (1...12).filter { chart.jaimini.arudhas[$0 - 1] == sign }
-        if !padas.isEmpty { fact("Arudhas here", padas.map { $0 == 1 ? "AL" : $0 == 12 ? "UL" : "A\($0)" }.joined(separator: ", ")) }
         if !chart.aspecting(sign: sign).isEmpty { HStack { Text("Aspected by").foregroundStyle(.secondary).frame(width: 84, alignment: .leading); ForEach(chart.aspecting(sign: sign), id: \.self) { chip($0) } } }
         note("The \(Chart.ordinal(chart.house(ofSign: sign))) house covers \(Lore.houses[chart.house(ofSign: sign) - 1]). It is \(Lore.houseKind(chart.house(ofSign: sign))).")
         section("Judging the \(Chart.ordinal(chart.house(ofSign: sign))) house")
@@ -195,8 +179,6 @@ struct Inspector: View {
             section(passing.isEmpty ? "No graha passes here at the moment" : "Passing here at the moment")
             ForEach(passing) { g in HStack { chip(g.id); Text(Names.dms(g.deg)).foregroundStyle(.secondary) } }
         }
-        let cusps = chart.kp.cusps.indices.filter { chart.kp.cusps[$0].sign == sign }
-        if !cusps.isEmpty { fact("KP cusps", cusps.map { "\($0 + 1)" }.joined(separator: ", ")) }
     }
 
     // MARK: a period

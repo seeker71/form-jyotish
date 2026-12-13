@@ -52,15 +52,14 @@ final class Pointer: ObservableObject {
 /// The saved births, the chart on the desk, the moment under view, and what is picked.
 @MainActor
 final class Store: ObservableObject {
-    nonisolated static let workspaces = ["Guide", "Strength", "Overview", "Yogas", "Dasha", "Transits", "Vargas", "Reading", "Jaimini", "KP", "Annual", "Match"]
+    nonisolated static let workspaces = ["Guide", "Strength", "Overview", "Yogas", "Dasha", "Transits", "Vargas", "Reading", "Annual", "Match"]
     /// the desks whose methods Light on Life does not teach: they stand last, as additions
-    nonisolated static let additions: Set<String> = ["Jaimini", "KP", "Annual", "Match"]
+    nonisolated static let additions: Set<String> = ["Annual", "Match"]
     /// Cards that belong together stand next to each other: the workspace lays neighbours side by side
     /// where the window has room, so a chart sits beside the table that reads it.
     static let standardLayout: [String: [String]] = [
         "Guide": ["guide", "chart:0", "zodiac", "graha-meanings", "bhava-classes", "bhava-karakas", "bhava-meanings", "rashi-elements", "rashi-meanings", "nakshatras", "anatomy", "lagna-vichara", "bhava-vichara", "houses", "reading", "glossary", "sources"],
-        "Reading": ["proforma-a", "proforma-rahu-ketu"],
-        "Jaimini": ["chart:0", "karakas", "arudhas", "chara-dasha"],
+        "Reading": ["proforma-a", "proforma-rahu-ketu", "atma-amatya", "ishta-reading", "karakas"],
         "Match": ["match", "chart:0", "moon"],
         "Annual": ["annual", "chart:0", "dasha-context"],
         "Overview": ["chart:0", "transit-chart", "chart:5", "moon", "grahas", "panchanga", "edges", "birth", "timeline"],
@@ -68,7 +67,6 @@ final class Store: ObservableObject {
         "Dasha": ["chart:0", "transit-chart", "dasha-context", "dasha-sequence", "timeline", "dashas", "events", "other-dashas"],
         "Strength": ["bala-sky", "bala-table", "bala-keys", "bala-navamsa", "bala-relations", "bala-charts", "chart:0", "avasthas", "shadbala", "ashtakavarga"],
         "Yogas": ["chart:0", "yogas", "aspects"],
-        "KP": ["kp-grahas", "kp-cusps", "kp-houses", "kp-planets"],
         "Transits": ["chart:0", "transit-chart", "gochara", "shani", "dina", "transits", "transit-dates", "timeline"],
     ]
     /// the desk's arrangement was redrawn at this number; an earlier saved arrangement gives way to it once
@@ -100,7 +98,7 @@ final class Store: ObservableObject {
     @Published var tourAt: Int? = nil
     /// guidance for a reader who knows the tradition: each card states its method in place of the plain words
     /// whether the desks and cards that stand outside the textbook are shown
-    @Published var showAdditions: Bool = UserDefaults.standard.object(forKey: "showAdditions") as? Bool ?? true {
+    @Published var showAdditions: Bool = UserDefaults.standard.object(forKey: "showAdditions") as? Bool ?? false {
         didSet { if !Store.trial { defaults.set(showAdditions, forKey: "showAdditions") }; if !showAdditions, Store.additions.contains(workspace) { workspace = "Guide" } }
     }
     @Published var familiar: Bool = UserDefaults.standard.bool(forKey: "familiar") { didSet { if !Store.trial { defaults.set(familiar, forKey: "familiar") } } }
@@ -207,7 +205,7 @@ final class Store: ObservableObject {
         }
         // cards that joined after an older copy of the app could still write its layout over the new one: each is
         // placed once more, by a flag of its own
-        for (name, card, after) in [("Dasha", "dasha-sequence", "dasha-context")] where !defaults.bool(forKey: "placed-" + card) {
+        for (name, card, after) in [("Dasha", "dasha-sequence", "dasha-context"), ("Reading", "atma-amatya", "proforma-rahu-ketu"), ("Reading", "ishta-reading", "atma-amatya"), ("Reading", "karakas", "ishta-reading")] where !defaults.bool(forKey: "placed-" + card) {
             var list = saved[name] ?? Store.standardLayout[name] ?? []
             if !list.contains(card) { list.insert(card, at: list.firstIndex(of: after).map { $0 + 1 } ?? list.count); saved[name] = list }
             if !Store.trial { defaults.set(true, forKey: "placed-" + card) }

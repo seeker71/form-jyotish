@@ -196,5 +196,5 @@ extension Report {
         }
     }
 
-    var strengthPages: [(Int) -> AnyView] { [keyFactorsPage, shadbalaPage, ashtakavargaPage] }
+    var strengthPages: [(Int) -> AnyView] { [keyFactorsPage] }
 }

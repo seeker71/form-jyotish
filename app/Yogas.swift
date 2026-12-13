@@ -79,21 +79,21 @@ struct AspectTable: View {
     }
 }
 
-/// The state each graha is in: by age, by wakefulness, by mood.
+/// The state each graha is in by age (Baladi), the avastha Light on Life teaches.
 struct AvasthaTable: View {
     let chart: Chart
-    private let widths: [CGFloat] = [112, 150, 170, 170]
+    private let widths: [CGFloat] = [112, 200]
 
     var body: some View {
         ScrollView(.horizontal) {
             VStack(alignment: .leading, spacing: 1) {
-                PickRow(pick: nil, cells: zip(["Graha", "Baladi", "Jagradadi", "Deeptadi"], widths).map { ($0, $1) }, header: true)
+                PickRow(pick: nil, cells: zip(["Graha", "Baladi · by age"], widths).map { ($0, $1) }, header: true)
                 ForEach(chart.grahas.prefix(7)) { g in
-                    PickRow(pick: .graha(g.id), cells: zip([g.name, Help.avastha(g.baladi ?? ""), Help.avastha(g.jagradadi ?? ""), Help.avastha(g.deeptadi ?? "")], widths).map { ($0, $1) },
+                    PickRow(pick: .graha(g.id), cells: zip([g.name, Help.avastha(g.baladi ?? "")], widths).map { ($0, $1) },
                             tint: Tint.graha(g.id), retro: g.retro)
                 }
-                Text("Baladi, the state by age, is the avastha Light on Life teaches. Jagradadi and Deeptadi are additions from Parashara.")
-                    .font(.caption).foregroundStyle(Catalog.additionTint).padding(.top, 4)
+                Text("Baladi, the state by age, is the avastha Light on Life teaches.")
+                    .font(.caption).foregroundStyle(.secondary).padding(.top, 4)
             }
         }
     }

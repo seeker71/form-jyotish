@@ -98,7 +98,10 @@ struct Engine {
     }
 
     func chart(julianDay: Double, latitude: Double, longitude: Double, node: String, ayanamsa: String, zoneHours: Double) throws -> Chart {
-        try JSONDecoder().decode(Chart.self, from: run(door: "chart-run", line: String(format: "%.9f %.6f %.6f %@ %@ %.4f", julianDay, latitude, longitude, node, ayanamsa, zoneHours)))
+        var made = try JSONDecoder().decode(Chart.self, from: run(door: "chart-run", line: String(format: "%.9f %.6f %.6f %@ %@ %.4f", julianDay, latitude, longitude, node, ayanamsa, zoneHours)))
+        // only the yogas Light on Life names are read anywhere in the app
+        made.yogas = made.yogas.filter { !Lore.yogaBeyondBook($0.name) }
+        return made
     }
 
     /// The dated events of the sky from a moment on: sign ingresses, stations, and crossings of the birth points.

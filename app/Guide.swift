@@ -159,7 +159,7 @@ struct HousesCard: View {
         ScrollView(.horizontal) {
         VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 0) {
-                ForEach([("House", 126.0), ("Sign", 80.0), ("Its lord, and where it stands", 176.0), ("Grahas in it", 86.0), ("Aspected by", 84.0), ("Bindus", 44.0)], id: \.0) { title, width in
+                ForEach([("House", 126.0), ("Sign", 80.0), ("Its lord, and where it stands", 176.0), ("Grahas in it", 86.0), ("Aspected by", 84.0)], id: \.0) { title, width in
                     Text(title).font(.caption).foregroundStyle(.secondary).frame(width: width, alignment: .leading).help(Help.term(title) ?? "")
                 }
             }
@@ -178,8 +178,6 @@ struct HousesCard: View {
                         .frame(width: 176, alignment: .leading)
                         Text(chart.occupants(ofHouse: house).map(\.id).joined(separator: " ")).frame(width: 86, alignment: .leading)
                         Text(chart.aspecting(sign: sign).joined(separator: " ")).frame(width: 84, alignment: .leading)
-                        Text("\(chart.sarva[sign])").foregroundStyle(chart.sarva[sign] >= 30 ? AnyShapeStyle(Ink.jade) : chart.sarva[sign] <= 24 ? AnyShapeStyle(Ink.vermilion) : AnyShapeStyle(.primary))
-                            .frame(width: 44, alignment: .leading)
                     }
                     if store.showHelp || chosen {
                         Text("\(Lore.houses[house - 1].prefix(1).uppercased() + Lore.houses[house - 1].dropFirst()). It is \(Lore.houseKind(house))." + (chosen ? " " + Lore.matterLine(house) : ""))
