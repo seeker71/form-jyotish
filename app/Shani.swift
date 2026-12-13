@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Saturn's major passages over a life, dated: Sade Sati, Ashtama Shani, Ardhashtama and Kantaka Shani and the
-/// Saturn return on the testing side; Saturn in the 3rd, 6th and 11th from the Moon on the supportive side.
+/// Saturn's major passages over a life, dated: Sade Sati, Ashtama Shani, Kantaka Shani (the 4th, 7th and 10th from
+/// the Moon), the Saturn return and half return, and Saturn over the birth lagna and the birth Sun on the testing side; Saturn in the 3rd, 6th and 11th from the Moon on the supportive side.
 /// Saturn's sign changes do not depend on the chart, only on the ayanamsa, so they are read once from the
 /// engine (ShaniTable) and each chart only counts houses from its own Moon.
 enum Shani {
@@ -30,7 +30,7 @@ enum Shani {
         switch house {
         case 12, 1, 2: return ("sade", "Sade Sati", true)
         case 8: return ("ashtama", "Ashtama Shani", true)
-        case 4: return ("ardha", "Ardhashtama Shani", true)
+        case 4: return ("ardha", "Kantaka Shani in the 4th (Ardhashtama)", true)
         case 7: return ("kantaka7", "Kantaka Shani in the 7th", true)
         case 10: return ("kantaka10", "Kantaka Shani in the 10th", true)
         case 3: return ("third", "Saturn in the 3rd from the Moon", false)
@@ -50,6 +50,9 @@ enum Shani {
         "ardha": "Saturn in the 4th sign from your Moon, called \"half of the eighth\" because it is a milder cousin of Ashtama Shani. Pressure falls on home, property, family and peace of mind. Moves, repairs and worry about a parent are common. Protect your rest.",
         "kantaka7": "Saturn in the 7th sign from your Moon, directly opposite it. Kantaka means thorn: progress is possible but pricks along the way. Partnerships, marriage and dealings with others are tested, and travel and tiredness increase. Patience with other people is the remedy.",
         "kantaka10": "Saturn in the 10th sign from your Moon. Kantaka means thorn: work is heavy and your standing is tested. Changes of role, demanding superiors and a sense of effort without reward are typical. Do the job well and stay out of power struggles; the record you build here counts later.",
+        "half": "Saturn stands opposite the sign it held when you were born, halfway round its 29 and a half year circle, at about 14 to 15 and again at about 44. Saturn looks straight at its own birth place: what was begun at the last return, or in childhood, is weighed and pressed to mature. Choices about direction, duty and commitment come to a head, and a steady effort now sets up the next return.",
+        "lagna": "Saturn crosses the sign of your lagna, the rising sign, for about two and a half years. It falls on the body and the self: energy is lower, health and appearance ask for care, and you are seen as more serious. Many people take on a heavier role or start again on a firmer footing. Some read this, with the signs either side, as a Sade Sati counted from the lagna.",
+        "sun": "Saturn crosses the sign of your birth Sun, for about two and a half years. Saturn and the Sun are old adversaries: authority, recognition and the father are tested, and confidence can run low. Bosses and officials are slow to give, so earn standing through patient, honest work. Care for the heart, the bones and the eyes.",
         "return": "Saturn comes back to the sign it held when you were born, about every 29 and a half years. It is a time of reckoning: what does not truly fit is dropped, and commitments made now tend to hold for decades. It feels heavy while it happens, and it is one of the great turning points of adult life.",
         "third": "Saturn in the 3rd sign from your Moon, one of its three good places. Courage and persistence pay: obstacles give way, efforts succeed and you get your message across. It usually arrives as the relief after Sade Sati.",
         "sixth": "Saturn in the 6th sign from your Moon, one of its three good places. You outlast rivals, clear debts and recover from illness. Disciplined daily work is rewarded.",
@@ -90,6 +93,10 @@ enum Shani {
             if let kind = kind(house: house) { add(kind.key, kind.title, kind.challenging, phaseName(key: kind.key, house: house), stay) }
             // the stay Saturn was born into is the birth placement itself, not a return
             if let saturn = natal.graha("Sa"), stay.sign == saturn.sign, stay.start > natal.jd + 3650 { add("return", "Saturn return", true, "", stay) }
+            if let saturn = natal.graha("Sa"), stay.sign == (saturn.sign + 6) % 12 { add("half", "Saturn half return, opposite its birth place", true, "", stay) }
+            // a stay Saturn was already in at birth is a birth placement, not a crossing
+            if stay.start > natal.jd, stay.sign == natal.asc.sign { add("lagna", "Saturn over the lagna", true, "", stay) }
+            if stay.start > natal.jd, let sun = natal.graha("Su"), stay.sign == sun.sign { add("sun", "Saturn over the birth Sun", true, "", stay) }
         }
         return found.filter { $0.end > open && $0.start < close }.sorted { $0.start < $1.start }
     }
@@ -108,7 +115,7 @@ enum Shani {
         if passage.holds(jd) { return "Running now, \(years(passage.end - jd)) to go" }
         return passage.start > jd ? "Begins in \(years(passage.start - jd))" : "Ended \(years(jd - passage.end)) ago"
     }
-    static let method = "Counted from the sign of the Moon at birth, the way Saturn's passages are traditionally judged. Saturn takes about two and a half years to cross a sign and 29 and a half to circle the zodiac. It gives its good in the 3rd, 6th and 11th from the Moon and tests in the 12th, 1st and 2nd (Sade Sati), the 8th (Ashtama Shani) and the 4th, 7th and 10th (Ardhashtama and Kantaka Shani); the 5th and 9th are neutral and are not listed. Every passage acts within what the running dasha allows, and a strong Moon and Saturn at birth carry the testing ones more easily."
+    static let method = "Counted from the sign of the Moon at birth, the way Saturn's passages are traditionally judged. Saturn takes about two and a half years to cross a sign and 29 and a half to circle the zodiac. It gives its good in the 3rd, 6th and 11th from the Moon and tests in the 12th, 1st and 2nd (Sade Sati), the 8th (Ashtama Shani) and the 4th, 7th and 10th (Kantaka Shani, the 4th also called Ardhashtama); the 5th and 9th are neutral and are not listed. Apart from the Moon, it also tests when it returns to its birth sign or stands opposite it (the half return), and when it crosses the sign of the lagna or of the birth Sun. Every passage acts within what the running dasha allows, and a strong Moon and Saturn at birth carry the testing ones more easily."
 }
 
 /// Saturn's major passages against this chart, under two headlines, with the one running now marked.

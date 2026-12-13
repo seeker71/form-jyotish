@@ -61,7 +61,7 @@ enum Catalog {
            CardInfo(id: "aspects", title: "Aspects", keywords: "drishti glance", wide: true),
            CardInfo(id: "avasthas", title: "Avasthas", keywords: "states baladi jagradadi deeptadi mood", wide: true),
            CardInfo(id: "transits", title: "Transits", keywords: "gochara sky now table", wide: true),
-           CardInfo(id: "shani", title: "Saturn's major passages: challenging and supportive", keywords: "saturn shani sade sati ashtama kantaka ardhashtama return challenging supportive placements timing", wide: true),
+           CardInfo(id: "shani", title: "Saturn's major passages: challenging and supportive", keywords: "saturn shani sade sati ashtama kantaka ardhashtama return half lagna sun challenging supportive placements timing", wide: true),
            CardInfo(id: "transit-chart", title: "Transit chart", keywords: "gochara transit sky now current today chart", wide: false),
            CardInfo(id: "kp-grahas", title: "KP grahas", keywords: "krishnamurti star sub lord", wide: true),
            CardInfo(id: "kp-cusps", title: "KP cusps (Placidus)", keywords: "krishnamurti houses bhava", wide: true),
