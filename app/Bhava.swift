@@ -33,8 +33,8 @@ extension Chart {
         return (moon.lon - sun.lon + 360).truncatingRemainder(dividingBy: 360) < 180
     }
 
-    /// natural benefic or malefic: Jupiter and Venus are benefics, the Moon while waxing, and Mercury unless it
-    /// stands with malefics and no benefic; the Sun, Mars, Saturn, Rahu and Ketu are malefics
+    /// natural benefic or malefic: Jupiter and Venus are benefics, the Moon while waxing, and Mercury unless it stands with a malefic;
+    /// the Sun, Mars, Saturn, Rahu and Ketu are malefics
     func benefic(_ code: String) -> Bool {
         switch code {
         case "Ju", "Ve": return true

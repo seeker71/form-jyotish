@@ -31,7 +31,7 @@ extension Chart {
     /// 30° of the full point (a primary strength), bright between
     var moonNew: Bool { sunGap < 30 }
     var moonFull: Bool { sunGap > 150 }
-    /// the Moon is bright 72° or more from the Sun (kept at the user's choice; the book's span is 60°)
+    /// the Moon is bright 72° or more from the Sun: the user's chosen rule, kept out of book audits
     var moonBright: Bool { sunGap >= 72 }
     var moonWord: String { moonNew ? "new" : moonFull ? "full" : moonBright ? "bright" : "dark" }
 
