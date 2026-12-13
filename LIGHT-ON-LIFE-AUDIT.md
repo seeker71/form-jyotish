@@ -129,3 +129,4 @@ These are missing from the OCR: p.152 (bhava karakas for the 8th–12th houses),
 - 6th, 8th and 12th read as service, renewal, release, surrender and loss.
 - Arudha Lagna restored on the Reading page (beside the karakas) and in the Inspector, by the book's plain Jaimini count with no exception rule: the AL may equal the lagna, as for Hitler and Gandhi. Kantaka Shani kept.
 - Applied the book on: the Moon strong 60° or more from the Sun; Mercury malefic with any malefic; natural friendship only; Mercury in Virgo exalted 0–15°, mulatrikona 15–20°, own 20–30°; Saturn combust within 17°; debilitation, gandanta and the panchanga yogas in the book's words (Shubha kept as good fortune in health, at the user's word).
+- Moon strength kept at 72° from the Sun by the user's choice (the book gives 60°); not to be changed in later audits.

@@ -27,12 +27,12 @@ extension Chart {
     }
     /// degrees between the Moon and the Sun, 0 at the new Moon to 180 at the full
     var sunGap: Double { min(elongation, 360 - elongation) }
-    /// the Moon's light at birth: new within 30° of the Sun (a primary weakness), dark within 60° of it (Light on Life: strong from the 5th day after new to the 10th after full), full within
+    /// the Moon's light at birth: new within 30° of the Sun (a primary weakness), dark within 72° of it, full within
     /// 30° of the full point (a primary strength), bright between
     var moonNew: Bool { sunGap < 30 }
     var moonFull: Bool { sunGap > 150 }
-    /// Light on Life (l.3379): the Moon is strong from the fifth day after new to the tenth day after full, 60° or more from the Sun
-    var moonBright: Bool { sunGap >= 60 }
+    /// the Moon is bright 72° or more from the Sun (kept at the user's choice; the book's span is 60°)
+    var moonBright: Bool { sunGap >= 72 }
     var moonWord: String { moonNew ? "new" : moonFull ? "full" : moonBright ? "bright" : "dark" }
 
     /// how far the birth stands from the exact new or full Moon, and how far the lights stand from the nearer node
@@ -150,9 +150,9 @@ extension Chart {
         if g.id == "Mo" {
             let facts = String(format: "\(moonWaxing ? "waxing" : "waning"), \(Names.tithi(day.tithi)), %.0f° from the Sun", sunGap)
             if moonFull { supports.append("Full Moon (\(facts)): within 30° of the full point, a primary strength: stamina, resilience and plenty of light for outer matters") }
-            else if moonBright { supports.append("Bright Moon (\(facts)): 60° or more from the Sun, between the 5th day after new and the 10th after full, with light enough to give steadily") }
+            else if moonBright { supports.append("Bright Moon (\(facts)): more than 72° from the Sun, with light enough to give steadily") }
             else if moonNew { strains.append("New Moon (\(facts)): within 30° of the Sun, a primary weakness: little light for outer matters, a mind turned inward that asks for more care") }
-            else { strains.append("Dark Moon (\(facts)): within 60° of the Sun: more inward and sensitive, with less stamina for outer matters") }
+            else { strains.append("Dark Moon (\(facts)): within 72° of the Sun: more inward and sensitive, with less stamina for outer matters") }
         }
         if let eclipse = eclipsed(g) { strains.append("Born on \(eclipse.kind) by \(eclipse.node): \(who(g.id)) is read as eclipsed, its light turned inward") }
         if let edge = sandhi(g), !Chart.gandanta(sign: g.sign, deg: g.deg) { strains.append("In the \(edge) degree of \(Names.rashi(g.sign)), a joint between two signs (sandhi): ill-defined for outer matters, often apt for inner work") }
