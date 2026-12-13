@@ -334,7 +334,7 @@ struct VarshaReport {
                     ? " " + passage.phases.map { "\($0.name.isEmpty ? "In" : $0.name + ", in") \(Names.rashi($0.sign)): \(Shani.span($0.start, $0.end))." }.joined(separator: " ") : ""
                 return "\(passage.title), \(Shani.span(passage.start, passage.end)) (\(passage.start <= begin && passage.end >= close ? "the whole of this year" : passage.start <= begin ? "this year until \(self.day(passage.end))" : "this year from \(self.day(passage.start))")).\(phases) \(passage.words)\(Shani.note(passage).map { " " + $0 } ?? "")"
             }
-            if within.isEmpty { lines.append(challenging ? "None of Saturn's testing passages over your birth Moon falls in this year." : "Saturn is not in one of its three supportive places from your birth Moon this year.") }
+            if within.isEmpty { lines.append(challenging ? "None of Saturn's testing passages, from the Moon, the lagna or its own cycle, falls in this year." : "Saturn is not in one of its three supportive places from your birth Moon this year.") }
             return lines
         }
         return [Block(head: "Challenging Placements and Timing", lines: side(true), bullets: true),

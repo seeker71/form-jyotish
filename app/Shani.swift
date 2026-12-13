@@ -1,7 +1,9 @@
 import SwiftUI
 
-/// Saturn's major passages over a life, dated: Sade Sati, Ashtama Shani, Kantaka Shani (the 4th, 7th and 10th from
-/// the Moon), the Saturn return and half return, and Saturn over the birth lagna and the birth Sun on the testing side; Saturn in the 3rd, 6th and 11th from the Moon on the supportive side.
+/// Saturn's major passages over a life, dated, under what they are counted from. From the Moon: Sade Sati, Ashtama
+/// Shani and Kantaka Shani (the 4th, 7th and 10th) on the testing side, and the 3rd, 6th and 11th on the supportive
+/// side. From the lagna: Saturn over the lagna and Kantaka Shani in the 4th, 7th and 10th. And Saturn's own cycle:
+/// the return and half return, and Saturn over the birth Sun. Saturn in the 3rd, 6th and 11th from the Moon on the supportive side.
 /// Saturn's sign changes do not depend on the chart, only on the ayanamsa, so they are read once from the
 /// engine (ShaniTable) and each chart only counts houses from its own Moon.
 enum Shani {
@@ -11,6 +13,8 @@ enum Shani {
         var key: String
         var title: String
         var challenging: Bool
+        /// what the passage is counted from: "moon", "lagna", or "cycle" for Saturn's own cycle and the birth Sun
+        var basis: String
         var start: Double
         var end: Double
         var phases: [Phase]
@@ -30,15 +34,31 @@ enum Shani {
         switch house {
         case 12, 1, 2: return ("sade", "Sade Sati", true)
         case 8: return ("ashtama", "Ashtama Shani", true)
-        case 4: return ("ardha", "Kantaka Shani in the 4th (Ardhashtama)", true)
-        case 7: return ("kantaka7", "Kantaka Shani in the 7th", true)
-        case 10: return ("kantaka10", "Kantaka Shani in the 10th", true)
+        case 4: return ("ardha", "Kantaka Shani in the 4th from the Moon (Ardhashtama)", true)
+        case 7: return ("kantaka7", "Kantaka Shani in the 7th from the Moon", true)
+        case 10: return ("kantaka10", "Kantaka Shani in the 10th from the Moon", true)
         case 3: return ("third", "Saturn in the 3rd from the Moon", false)
         case 6: return ("sixth", "Saturn in the 6th from the Moon", false)
         case 11: return ("eleventh", "Saturn in the 11th from the Moon", false)
         default: return nil
         }
     }
+    private static func lagnaKind(house: Int) -> (key: String, title: String)? {
+        switch house {
+        case 1: return ("lagna", "Saturn over the lagna")
+        case 4: return ("lkantaka4", "Kantaka Shani in the 4th from the lagna")
+        case 7: return ("lkantaka7", "Kantaka Shani in the 7th from the lagna")
+        case 10: return ("lkantaka10", "Kantaka Shani in the 10th from the lagna")
+        default: return nil
+        }
+    }
+    /// the three ways the passages are counted, in the order they are read, with what each speaks of
+    static let bases: [(key: String, title: String, about: String)] = [
+        ("moon", "Counted from the Moon", "The traditional count for Saturn's transits. It speaks of the mind and the feelings: how the passage is lived and felt from the inside."),
+        ("lagna", "Counted from the lagna", "The same thorny places counted from the rising sign. It speaks of the body, the circumstances and the events of the houses Saturn crosses: what visibly happens. Where it agrees with the Moon count, the passage weighs more."),
+        ("cycle", "Saturn's own cycle and the birth Sun", "Counted from where Saturn and the Sun stood at birth: the great turning points of Saturn's 29 and a half year round, and Saturn's crossing of the Sun."),
+    ]
+
     private static func phaseName(key: String, house: Int) -> String {
         guard key == "sade" else { return "" }
         return house == 12 ? "Rising phase, 12th from the Moon" : house == 1 ? "Peak phase, over the Moon" : "Setting phase, 2nd from the Moon"
@@ -53,6 +73,9 @@ enum Shani {
         "half": "Saturn stands opposite the sign it held when you were born, halfway round its 29 and a half year circle, at about 14 to 15 and again at about 44. Saturn looks straight at its own birth place: what was begun at the last return, or in childhood, is weighed and pressed to mature. Choices about direction, duty and commitment come to a head, and a steady effort now sets up the next return.",
         "lagna": "Saturn crosses the sign of your lagna, the rising sign, for about two and a half years. It falls on the body and the self: energy is lower, health and appearance ask for care, and you are seen as more serious. Many people take on a heavier role or start again on a firmer footing. Some read this, with the signs either side, as a Sade Sati counted from the lagna.",
         "sun": "Saturn crosses the sign of your birth Sun, for about two and a half years. Saturn and the Sun are old adversaries: authority, recognition and the father are tested, and confidence can run low. Bosses and officials are slow to give, so earn standing through patient, honest work. Care for the heart, the bones and the eyes.",
+        "lkantaka4": "Saturn in the 4th sign from your lagna, a kendra, which is why it counts as a thorn. It works on the home, property, vehicles, the mother and inner peace: moves, repairs and family duties are typical, and home life feels heavier. Build slowly and keep the household simple.",
+        "lkantaka7": "Saturn in the 7th sign from your lagna, looking straight back at it. It works on marriage, partnerships, contracts and dealings with the public: a partner may carry more weight or be away, and agreements take longer. Commitments made with care now are durable.",
+        "lkantaka10": "Saturn in the 10th sign from your lagna, at the top of the chart. It works on career, reputation and authority: the workload rises, responsibility is handed over, and standing is earned the slow way. It can bring a real rise, late and well-founded, after steady work.",
         "return": "Saturn comes back to the sign it held when you were born, about every 29 and a half years. It is a time of reckoning: what does not truly fit is dropped, and commitments made now tend to hold for decades. It feels heavy while it happens, and it is one of the great turning points of adult life.",
         "third": "Saturn in the 3rd sign from your Moon, one of its three good places. Courage and persistence pay: obstacles give way, efforts succeed and you get your message across. It usually arrives as the relief after Sade Sati.",
         "sixth": "Saturn in the 6th sign from your Moon, one of its three good places. You outlast rivals, clear debts and recover from illness. Disciplined daily work is rewarded.",
@@ -77,26 +100,26 @@ enum Shani {
         let open = from ?? natal.jd, close = to ?? natal.jd + 36525
         let stays = stays(ayanamsa: natal.ayanamsa_mode).filter { $0.end > natal.jd }
         var found: [Passage] = []
-        let add = { (key: String, title: String, challenging: Bool, name: String, stay: Stay) in
+        let add = { (key: String, title: String, challenging: Bool, basis: String, name: String, stay: Stay) in
             let start = max(stay.start, natal.jd)
             if let at = found.lastIndex(where: { $0.key == key }), start - found[at].end < 320 {
                 found[at].end = stay.end
                 if let phase = found[at].phases.firstIndex(where: { $0.sign == stay.sign }) { found[at].phases[phase].end = stay.end }
                 else { found[at].phases.append(Phase(name: name, sign: stay.sign, start: start, end: stay.end)) }
             } else {
-                found.append(Passage(key: key, title: title, challenging: challenging, start: start, end: stay.end,
+                found.append(Passage(key: key, title: title, challenging: challenging, basis: basis, start: start, end: stay.end,
                                      phases: [Phase(name: name, sign: stay.sign, start: start, end: stay.end)], words: words[key] ?? ""))
             }
         }
         for stay in stays {
             let house = (stay.sign - moon.sign + 12) % 12 + 1
-            if let kind = kind(house: house) { add(kind.key, kind.title, kind.challenging, phaseName(key: kind.key, house: house), stay) }
-            // the stay Saturn was born into is the birth placement itself, not a return
-            if let saturn = natal.graha("Sa"), stay.sign == saturn.sign, stay.start > natal.jd + 3650 { add("return", "Saturn return", true, "", stay) }
-            if let saturn = natal.graha("Sa"), stay.sign == (saturn.sign + 6) % 12 { add("half", "Saturn half return, opposite its birth place", true, "", stay) }
+            if let kind = kind(house: house) { add(kind.key, kind.title, kind.challenging, "moon", phaseName(key: kind.key, house: house), stay) }
             // a stay Saturn was already in at birth is a birth placement, not a crossing
-            if stay.start > natal.jd, stay.sign == natal.asc.sign { add("lagna", "Saturn over the lagna", true, "", stay) }
-            if stay.start > natal.jd, let sun = natal.graha("Su"), stay.sign == sun.sign { add("sun", "Saturn over the birth Sun", true, "", stay) }
+            if stay.start > natal.jd, let kind = lagnaKind(house: (stay.sign - natal.asc.sign + 12) % 12 + 1) { add(kind.key, kind.title, true, "lagna", "", stay) }
+            // the stay Saturn was born into is the birth placement itself, not a return
+            if let saturn = natal.graha("Sa"), stay.sign == saturn.sign, stay.start > natal.jd + 3650 { add("return", "Saturn return", true, "cycle", "", stay) }
+            if let saturn = natal.graha("Sa"), stay.sign == (saturn.sign + 6) % 12 { add("half", "Saturn half return, opposite its birth place", true, "cycle", "", stay) }
+            if stay.start > natal.jd, let sun = natal.graha("Su"), stay.sign == sun.sign { add("sun", "Saturn over the birth Sun", true, "cycle", "", stay) }
         }
         return found.filter { $0.end > open && $0.start < close }.sorted { $0.start < $1.start }
     }
@@ -115,7 +138,7 @@ enum Shani {
         if passage.holds(jd) { return "Running now, \(years(passage.end - jd)) to go" }
         return passage.start > jd ? "Begins in \(years(passage.start - jd))" : "Ended \(years(jd - passage.end)) ago"
     }
-    static let method = "Counted from the sign of the Moon at birth, the way Saturn's passages are traditionally judged. Saturn takes about two and a half years to cross a sign and 29 and a half to circle the zodiac. It gives its good in the 3rd, 6th and 11th from the Moon and tests in the 12th, 1st and 2nd (Sade Sati), the 8th (Ashtama Shani) and the 4th, 7th and 10th (Kantaka Shani, the 4th also called Ardhashtama); the 5th and 9th are neutral and are not listed. Apart from the Moon, it also tests when it returns to its birth sign or stands opposite it (the half return), and when it crosses the sign of the lagna or of the birth Sun. Every passage acts within what the running dasha allows, and a strong Moon and Saturn at birth carry the testing ones more easily."
+    static let method = "Counted from the sign of the Moon at birth, the way Saturn's passages are traditionally judged. Saturn takes about two and a half years to cross a sign and 29 and a half to circle the zodiac. It gives its good in the 3rd, 6th and 11th from the Moon and tests in the 12th, 1st and 2nd (Sade Sati), the 8th (Ashtama Shani) and the 4th, 7th and 10th (Kantaka Shani, the 4th also called Ardhashtama); the 5th and 9th are neutral and are not listed. The thorny places are also counted from the lagna, the 1st, 4th, 7th and 10th from it, for what happens outwardly. Saturn also tests when it returns to its birth sign or stands opposite it (the half return), and when it crosses the sign of the birth Sun. Every passage acts within what the running dasha allows, and a strong Moon and Saturn at birth carry the testing ones more easily."
 }
 
 /// Saturn's major passages against this chart, under two headlines, with the one running now marked.
@@ -160,10 +183,21 @@ struct ShaniCard: View {
             Picker("Span", selection: $wholeLife) { Text("Now and the next 30 years").tag(false); Text("Whole life").tag(true) }
                 .pickerStyle(.segmented).labelsHidden().frame(width: 360)
                 .help("Passages from a year before the time bar's moment to thirty years after it, or from birth to the age of 100")
-            Text("Challenging Placements and Timing").font(.title3).fontWeight(.semibold).foregroundStyle(.orange)
-            rows(all.filter(\.challenging), now: now)
-            Text("Supportive Placements and Timing").font(.title3).fontWeight(.semibold).foregroundStyle(.green).padding(.top, 4)
-            rows(all.filter { !$0.challenging }, now: now)
+            ForEach(Shani.bases, id: \.key) { basis in
+                let mine = all.filter { $0.basis == basis.key }
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(basis.title).font(Ink.serif(19, .semibold)).foregroundStyle(Ink.gold)
+                    Text(basis.about).font(.callout).italic().fixedSize(horizontal: false, vertical: true)
+                    Text("Challenging Placements and Timing").fontWeight(.semibold).foregroundStyle(.orange).padding(.top, 2)
+                    rows(mine.filter(\.challenging), now: now)
+                    if basis.key == "moon" {
+                        Text("Supportive Placements and Timing").fontWeight(.semibold).foregroundStyle(.green).padding(.top, 4)
+                        rows(mine.filter { !$0.challenging }, now: now)
+                    }
+                }
+                .padding(.top, basis.key == "moon" ? 0 : 8)
+                if basis.key != "cycle" { Rectangle().fill(Ink.champagne).frame(height: 1).padding(.top, 6) }
+            }
             Text(Shani.method).font(.footnote).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: 760, alignment: .leading)
@@ -188,9 +222,17 @@ extension Report {
                 self.prose(passage.words + (Shani.note(passage).map { " " + $0 } ?? ""))
             })
         }
-        var pieces = [Piece(gap: 0, view: AnyView(Text("Saturn's major passages over this chart from \(Shani.month(now - 365.25)) to \(Shani.month(now + 30 * 365.25)), counted from the birth Moon in \(Names.rashi(moonSign)).").font(Ink.times(10.2)).italic().fixedSize(horizontal: false, vertical: true)))]
-        pieces += all.filter(\.challenging).map { Piece(group: "Challenging Placements and Timing", gap: 9, view: block($0)) }
-        pieces += all.filter { !$0.challenging }.map { Piece(group: "Supportive Placements and Timing", gap: 9, view: block($0)) }
+        var pieces = [Piece(gap: 0, view: AnyView(Text("Saturn's major passages over this chart from \(Shani.month(now - 365.25)) to \(Shani.month(now + 30 * 365.25)), counted from the birth Moon in \(Names.rashi(moonSign)), from the lagna in \(Names.rashi(chart.asc.sign)), and from Saturn's and the Sun's own birth places.").font(Ink.times(10.2)).italic().fixedSize(horizontal: false, vertical: true)))]
+        for basis in Shani.bases {
+            let mine = all.filter { $0.basis == basis.key }
+            let challenging = mine.filter(\.challenging), supportive = mine.filter { !$0.challenging }
+            if challenging.isEmpty && supportive.isEmpty { continue }
+            let lead = { (group: String) in Piece(group: group, gap: 9, view: AnyView(Text(basis.about).font(Ink.times(10)).italic().fixedSize(horizontal: false, vertical: true))) }
+            let one = challenging.isEmpty ? "\(basis.title): supportive" : "\(basis.title): challenging"
+            pieces.append(lead(one))
+            pieces += challenging.map { Piece(group: "\(basis.title): challenging", gap: 9, view: block($0)) }
+            pieces += supportive.map { Piece(group: "\(basis.title): supportive", gap: 9, view: block($0)) }
+        }
         pieces.append(Piece(gap: 14, view: AnyView(Text(Shani.method).font(Ink.times(9.8)).italic().fixedSize(horizontal: false, vertical: true))))
         return flow(header: "Saturn", title: "Saturn's Major Passages", pieces: pieces)
     }
