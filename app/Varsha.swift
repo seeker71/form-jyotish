@@ -225,14 +225,14 @@ extension Varsha {
         "step back, reflect, give generously and finish old business",
     ]
     static let care = [
-        "watch your energy and health, and try not to force things or take them personally",
+        "look after your energy and health, and try not to force things or take them personally",
         "watch your spending and sharp words at home, and avoid financial risks",
         "hold back rash messages, avoid quarrels with siblings or neighbours, and travel carefully",
         "tension at home or over property may surface, so protect your rest and your peace of mind",
         "avoid speculation and hasty gambles in love or creative work, and be patient with children",
         "look after your health, stay out of disputes and take on no new debt",
         "relationships may feel strained, so listen more and sign nothing in a hurry",
-        "expect the unexpected: keep things simple and take no risks with money or your body",
+        "keep plans simple and avoid unnecessary risks with money or health",
         "plans, travel or advice may disappoint, so check your facts and stay flexible",
         "pressure may come from work or from people in authority: do the job well and stay out of power struggles",
         "gains may be delayed or friends unreliable, so don't count on promises yet",

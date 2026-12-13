@@ -313,12 +313,25 @@ struct VarshaReport {
         guard let moon = varsha.natal.graha("Mo") else { return [] }
         let begin = varsha.year.jd, close = begin + Varsha.length
         var seen: Set<String> = [], places: Set<String> = []
-        return stays.map { stay in
+        return stays.enumerated().map { turn, stay in
             let house = (stay.sign - moon.sign + 12) % 12 + 1
             let until = stay.end >= close ? "the end of the year" : day(stay.end)
             let first = seen.insert(stay.code).inserted
             return Block(head: "\(name(stay.code)) in \(Names.rashi(stay.sign)), the \(Chart.ordinal(house)) from the Moon: \(stay.start <= begin ? "from the start of the year" : day(stay.start)) to \(until)",
-                         lines: Varsha.transit(stay.code, fromMoon: house, fromLagna: (stay.sign - varsha.natal.asc.sign + 12) % 12 + 1, sign: stay.sign, first: first, again: !places.insert("\(stay.code)\(stay.sign)").inserted), bullets: true)
+                         lines: Varsha.transit(stay.code, fromMoon: house, fromLagna: (stay.sign - varsha.natal.asc.sign + 12) % 12 + 1, sign: stay.sign, first: first, again: !places.insert("\(stay.code)\(stay.sign)").inserted, turn: turn), bullets: true)
+        }
+    }
+
+    /// the same stays counted from the lagna: what each does in outer life
+    private var lagnaBlocks: [Block] {
+        guard let moon = varsha.natal.graha("Mo") else { return [] }
+        let begin = varsha.year.jd, close = begin + Varsha.length
+        var places: Set<String> = []
+        return stays.enumerated().map { turn, stay in
+            let house = (stay.sign - varsha.natal.asc.sign + 12) % 12 + 1
+            let until = stay.end >= close ? "the end of the year" : day(stay.end)
+            return Block(head: "\(name(stay.code)) in \(Names.rashi(stay.sign)), the \(Chart.ordinal(house)) house from the lagna: \(stay.start <= begin ? "from the start of the year" : day(stay.start)) to \(until)",
+                         lines: Varsha.lagnaTransit(stay.code, house: house, fromMoon: (stay.sign - moon.sign + 12) % 12 + 1, sign: stay.sign, again: !places.insert("\(stay.code)\(stay.sign)").inserted, turn: turn), bullets: true)
         }
     }
 
@@ -377,8 +390,10 @@ struct VarshaReport {
         makers += textPages(header: "Mudda Dasha", title: "The Year in Periods: Mudda Dasha",
                             intro: "The Mudda dasha divides the year among the nine grahas, in the order and proportions of the lifelong Vimshottari dasha. Each period is read by the house its graha occupies in the annual chart, and then by that graha's condition there: a favourable house gives freely only when its graha is in a state to deliver.", blocks: dashaBlocks)
         let beforeTransits = makers.count
-        makers += textPages(header: "Transits", title: "Slow Transits from the Birth Moon",
-                            intro: "Jupiter, Saturn, Rahu and Ketu move slowly enough to colour months at a time. Each is read by the house it passes through, counted from the Moon's sign at birth and then from the lagna, and by how it stands in the sign it is passing: exalted, in its own sign, a friend's or an enemy's, or debilitated. The Moon shows how a transit is felt; the lagna shows what it does in outer life.", blocks: transitBlocks + closingBlocks)
+        makers += textPages(header: "Transits", title: "Slow Transits from Chandra (Moon)",
+                            intro: "Jupiter, Saturn, Rahu and Ketu move slowly enough to colour months at a time. Here each is counted from the Moon's sign at birth, the traditional count for transits, which shows how a passage is felt: in the mind, the mood and the inner life. Each is also read by how it stands in the sign it is passing: exalted, in its own sign, a friend's or an enemy's, or debilitated.", blocks: transitBlocks)
+        makers += textPages(header: "Transits", title: "Slow Transits from the Lagna",
+                            intro: "The same passages counted from the lagna, the rising sign at birth. This count shows what a transit does in outer life: the events, circumstances and areas of life it touches. Where it agrees with the count from Chandra, the reading is firm; where the two differ, read the passage as mixed.", blocks: lagnaBlocks + closingBlocks)
         let transitPageCount = makers.count - beforeTransits
         makers.insert(contentsOf: textPages(header: "Saturn", title: "Saturn's Major Passages", intro: "Saturn's long passages set the background of several years at a time. These are the ones that fall within this year, counted from the Moon's sign at birth.", blocks: shaniBlocks)
             + textPages(header: "Jupiter", title: "Jupiter's Major Passages", intro: "Jupiter is the graha of growth, good counsel and good fortune, and it changes sign about once a year. These are its places within this year, counted from the Moon's sign at birth.", blocks: guruBlocks), at: makers.count - transitPageCount)

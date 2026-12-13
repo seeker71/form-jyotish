@@ -307,46 +307,116 @@ extension Varsha {
         }
     }
 
-    /// One stay of a slow graha, read by its house from the birth Moon and by its dignity in the sign it is
-    /// passing through. `first` is false when the same graha was already read in an earlier sign this year.
-    static func transit(_ code: String, fromMoon house: Int, fromLagna: Int? = nil, sign: Int, first: Bool, again: Bool = false) -> [String] {
+    /// one of several ways of saying a thing, turned by the stay's place in the report, so neighbouring stays are
+    /// never worded alike
+    private static func vary(_ options: [String], _ turn: Int, _ salt: Int = 0) -> String { options[(turn + salt) % options.count] }
+
+    /// One stay of a slow graha, read by its house from the birth Moon (Chandra) and by its dignity in the sign it
+    /// is passing through. `first` is false when the same graha was already read in an earlier sign this year.
+    /// The count from the lagna is read apart, in `lagnaTransit`.
+    static func transit(_ code: String, fromMoon house: Int, fromLagna: Int? = nil, sign: Int, first: Bool, again: Bool = false, turn: Int = 0) -> [String] {
+        let who = name(code), Who = capital(name(code)), n = ordinal(house), topic = topics[house - 1], rashi = Names.rashi(sign)
+        let v = { (options: [String], salt: Int) in vary(options, turn, salt) }
         if again {
-            return ["\(capital(name(code))) returns to \(Names.rashi(sign)), the \(ordinal(house)) house from your birth Moon, after stepping out of it earlier in the year. The reading given above for that stay holds again: this is the second pass over the same ground, and the chance to finish what the first began."]
+            return [v(["\(Who) comes back into \(rashi), the \(n) from your Moon, after stepping out of it earlier in the year. What was said of that stay applies again; this second pass is a chance to finish what the first began.",
+                       "\(Who) returns to \(rashi) for a second pass over the \(n) from your Moon. The earlier reading holds, and loose ends from the first visit can be tied up now."], 0)]
         }
-        let who = name(code), helps = transitHelps(code, fromMoon: house)
+        let helps = transitHelps(code, fromMoon: house)
         let fallen = debilitated(code, sign: sign), high = Lore.exalted[code] == sign || (seven.contains(code) && Chart.signLords[sign] == code)
         let host = fallen || high ? 0 : Lore.natural[code]?[Chart.signLords[sign]] ?? 0
-        let state = Lore.exalted[code] == sign ? "exalted in \(Names.rashi(sign))" : "in its own sign, \(Names.rashi(sign))"
-        let guest = "in \(host > 0 ? "a friend's" : "an enemy's") sign, \(Names.rashi(sign)),"
-        var lines = ["\(capital(who)) moves through the \(ordinal(house)) house from your birth Moon, turning attention to \(topics[house - 1])."]
+        let state = Lore.exalted[code] == sign ? "exalted in \(rashi)" : "in its own sign, \(rashi)"
+        var lines = [v(["\(Who) moves through the \(n) house from your Moon, turning attention to \(topic).",
+                        "With \(who) in the \(n) from your Moon, the focus falls on \(topic).",
+                        "\(Who) now passes the \(n) from the birth Moon, the house of \(topic).",
+                        "For this stretch \(who) occupies the \(n) from your Moon, where the themes are \(topic)."], 0)]
         if heavy(code, fromMoon: house) != nil { lines.append(heavyWords(code, house)) }
         let mixed = code == "Ju" && house == 1
         if mixed {
             // Jupiter over the Moon: the texts caution, practice finds warmth; its footing in the sign decides which leads
             lines.append("Jupiter joining your birth Moon brings warmth, confidence and visibility, and people look to you. The classical texts add a caution: it can unsettle your position and raise expenses through taking on too much.")
-            lines.append(fallen ? "It is debilitated in \(Names.rashi(sign)) for this stay, so the caution weighs more than the gift."
+            lines.append(fallen ? "It is debilitated in \(rashi) for this stay, so the caution weighs more than the gift."
                 : high ? "It is \(state) for this stay, so the generous side leads."
-                : host > 0 ? "It is \(guest) for this stay, so the generous side leads."
-                : host < 0 ? "It is \(guest) for this stay, so the caution deserves real attention."
-                : "Its sign neither helps nor hinders it for this stay, so expect both sides in equal measure.")
-            lines.append("A good time to step forward and lead, while keeping commitments and spending within what you can sustain.")
+                : host > 0 ? "It is in a friend's sign, \(rashi), so the generous side leads."
+                : host < 0 ? "It is in an enemy's sign, \(rashi), so the caution deserves real attention."
+                : "Its sign neither helps nor hinders it, so expect both sides in equal measure.")
+            lines.append("A good time to step forward, while keeping commitments and spending within what you can sustain.")
         } else if helps {
-            lines.append(fallen ? "This is one of the supportive positions for \(who), but it is debilitated in \(Names.rashi(sign)) for this stay, so the support is partial: gains come after friction and extra effort, not by themselves."
-                : high ? "This is one of the supportive positions for \(who), and it is \(state) for this stay, so the support is full: it offers \(gift[code] ?? "")."
-                : host > 0 ? "This is one of the supportive positions for \(who), and it is \(guest) for this stay, so the support comes readily: it offers \(gift[code] ?? "")."
-                : host < 0 ? "This is one of the supportive positions for \(who), though it is \(guest) for this stay, so the support comes with some friction: it offers \(gift[code] ?? "")."
-                : "This is one of the supportive positions for \(who), which offers \(gift[code] ?? "").")
-            lines.append(fallen ? "It is still a time to \(goodUse[house - 1]), with patience." : "A good time to \(goodUse[house - 1]).")
+            let gift = Varsha.gift[code] ?? "", use = goodUse[house - 1]
+            lines.append(v(["Counted from Chandra this is one of \(who)'s favourable places, and it can bring \(gift).",
+                            "This is a helpful position for \(who), one that tends to offer \(gift).",
+                            "\(Who) gives well from here: \(gift).",
+                            "From the Moon this is a supportive place for \(who), and \(gift) are within reach."], 1))
+            let footing: String? = fallen ? v(["Being debilitated in \(rashi), it gives in part, and gains come after some extra effort.", "Debilitated in \(rashi), its help is real but slower to arrive."], 2)
+                : high ? v(["Being \(state), it is well placed to deliver in full.", "It is \(state), so the help comes in good measure."], 2)
+                : host > 0 ? v(["In a friend's sign, \(rashi), it gives readily.", "\(rashi) is a friendly sign for it, so the help comes easily."], 2)
+                : host < 0 ? v(["In an enemy's sign, \(rashi), the help comes with a little friction.", "\(rashi) is not an easy sign for it, so expect small obstacles along the way."], 2)
+                : nil
+            if let footing { lines.append(footing) }
+            lines.append(fallen ? "It is still a good time to \(use), at a patient pace."
+                : v(["A good time to \(use).", "It is worth using this window to \(use).", "This suits efforts to \(use).", "Use these months to \(use)."], 3))
         } else {
-            lines.append(fallen ? "This is a testing position for \(who), and it is debilitated in \(Names.rashi(sign)) for this stay, so the pressure is felt more sharply. The thing to watch is \(shadow[code] ?? "")."
-                : high ? "This is a testing position for \(who), but it is \(state) for this stay, so the pressure is fair and productive: what it asks of you, it repays. The thing to watch is \(shadow[code] ?? "")."
-                : host > 0 ? "This is a testing position for \(who), but it is \(guest) for this stay, which takes some of the edge off. The thing to watch is \(shadow[code] ?? "")."
-                : host < 0 ? "This is a testing position for \(who), and it is \(guest) for this stay, so it sits less comfortably. The thing to watch is \(shadow[code] ?? "")."
-                : "This is one of the testing positions for \(who): it works more by pressure than by ease, and the thing to watch is \(shadow[code] ?? "").")
-            lines.append("\(capital(care[house - 1])).")
+            let shadow = Varsha.shadow[code] ?? ""
+            lines.append(v(["This is one of the more demanding places for \(who); it works more through pressure than ease.",
+                            "Counted from Chandra this is a testing position for \(who), and progress may feel slower than usual.",
+                            "\(Who) asks more than it gives straight away from here.",
+                            "From the Moon this is a harder place for \(who), so patience goes further than force."], 1))
+            let footing: String? = fallen ? v(["Debilitated in \(rashi), it is felt more keenly.", "Its debilitation in \(rashi) adds some weight to the stay."], 2)
+                : high ? v(["Being \(state), though, it tests fairly: what it asks for, it tends to repay.", "It is \(state), so what it asks for, it tends to repay."], 2)
+                : host > 0 ? v(["Its friendly sign, \(rashi), softens the edges.", "In a friend's sign, \(rashi), the strain is milder."], 2)
+                : host < 0 ? v(["In an enemy's sign, \(rashi), it sits less comfortably.", "\(rashi) is an uneasy sign for it, which adds some friction."], 2)
+                : nil
+            if let footing { lines.append(footing) }
+            lines.append(v(["Watch for \(shadow).", "Something to notice is \(shadow).", "What needs watching is \(shadow).", "Be mindful of \(shadow)."], 3) + " " + capital(care[house - 1]) + ".")
             if first { lines.append(mend[code] ?? "") }
         }
-        if let fromLagna { lines.append(lagnaWords(code, house: fromLagna, fromMoon: mixed ? 0 : helps ? 1 : -1)) }
+        return lines
+    }
+
+    /// what a slow graha's good and hard places from the lagna tend to show in outer life
+    private static let lagnaGood: [String: String] = ["Ju": "growth, good counsel and help from others", "Sa": "steady progress that is earned and lasts",
+                                                       "Ra": "drive, ambition and gains by unusual routes", "Ke": "a useful detachment and a sharper focus"]
+    private static let lagnaHard: [String: String] = ["Ju": "promises that run ahead of what can be delivered", "Sa": "delays and a heavier load of responsibility",
+                                                       "Ra": "confusion, restlessness and overreach", "Ke": "loss of interest, separations or sudden withdrawal"]
+    private static let saturnFromLagna: [Int: String] = [
+        1: "This is Saturn over the lagna. It falls on the body and the sense of self: energy may dip and responsibilities grow, and a simpler, steadier pace helps.",
+        4: "This is Kantaka Shani from the lagna, Saturn in the 4th. Home, property and family matters ask for patience, and inner peace needs protecting.",
+        7: "This is Kantaka Shani from the lagna, Saturn in the 7th. Partnerships and agreements are tested and move slowly; care and fairness carry them through.",
+        10: "This is Kantaka Shani from the lagna, Saturn in the 10th. Work is heavy and standing is tested, but the 10th is also a house where Saturn grows, so the effort builds over time.",
+    ]
+
+    /// One stay of a slow graha counted from the lagna: what it does in outer life, apart from how it is felt.
+    /// `fromMoon` is its house from the Moon, used only to say whether the two counts agree.
+    static func lagnaTransit(_ code: String, house: Int, fromMoon: Int, sign: Int, again: Bool = false, turn: Int = 0) -> [String] {
+        let who = name(code), Who = capital(name(code)), n = ordinal(house), topic = topics[house - 1].replacingOccurrences(of: "you yourself: ", with: ""), rashi = Names.rashi(sign)
+        let v = { (options: [String], salt: Int) in vary(options, turn, salt + 1) }
+        if again { return [v(["\(Who) returns to \(rashi), the \(n) house from the lagna, and the reading above applies again.", "A second pass by \(who) through the \(n) house from the lagna: the earlier reading holds."], 0)] }
+        var lines = [v(["Counted from the lagna, \(who) passes the \(n) house: \(topic).",
+                        "From the lagna, \(who) stands in the \(n) house, where outer events touch \(topic).",
+                        "In outer life \(who) works through the \(n) house from the lagna, the house of \(topic).",
+                        "\(Who) crosses the \(n) house from the lagna; the matters in play are \(topic)."], 0)]
+        let tone = lagnaTone(code, house: house)
+        if code == "Sa", let named = saturnFromLagna[house] { lines.append(named) }
+        else if tone > 0 {
+            lines.append(v(["This is a constructive place for \(who), and it tends to bring \(lagnaGood[code] ?? "help") in these matters.",
+                            "\(Who) does well here: events in these areas can move forward, with \(lagnaGood[code] ?? "support").",
+                            "A favourable house for \(who) to pass, pointing to \(lagnaGood[code] ?? "help") where these matters are concerned."], 1))
+        } else if tone < 0 {
+            lines.append(v(["This is a harder house for \(who) to pass, so these matters may need extra care; what tends to show is \(lagnaHard[code] ?? "strain").",
+                            "\(Who) is less at ease here. Events in these areas may move slowly, and the thing to allow for is \(lagnaHard[code] ?? "strain").",
+                            "A more demanding house for \(who); give these matters time and attention, and allow for \(lagnaHard[code] ?? "strain")."], 1))
+        } else {
+            lines.append(v(["The house is neither easy nor hard for \(who), so what it brings rests mostly on the running dasha.",
+                            "A neutral house for \(who): it colours these matters without pushing them either way."], 1))
+        }
+        let moonTone = code == "Ju" && fromMoon == 1 ? 0 : transitHelps(code, fromMoon: fromMoon) ? 1 : -1
+        let lagnaSide = code == "Sa" && [1, 4, 7].contains(house) ? -1 : tone
+        if moonTone != 0 && lagnaSide != 0 {
+            lines.append(moonTone == lagnaSide
+                ? (moonTone > 0 ? v(["The Chandra reading points the same way, so the support is both felt and seen.", "This agrees with the count from the Moon: what feels good inwardly also shows outwardly."], 2)
+                                : v(["The Chandra reading points the same way, so modest, steady plans serve best.", "The count from the Moon agrees, so this is a stay to move through gently and without hurry."], 2))
+                : (moonTone > 0 ? v(["The Chandra reading is kinder, so it may feel better inwardly than events suggest.", "From the Moon this stay is supportive, so inner steadiness can carry outer delays."], 2)
+                                : v(["The Chandra reading is harder, so outer matters may go well even while it feels demanding.", "From the Moon this stay is testing, yet events here can move forward; the strain is felt more than it shows."], 2)))
+        }
         return lines
     }
 
