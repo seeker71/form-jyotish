@@ -124,7 +124,7 @@ struct ArudhaCard: View {
                     .contentShape(Rectangle())
                     .onTapGesture { store.pick = .sign(sign) }
                 }
-                Text("Light on Life, after Jaimini: count the signs from the lagna to its lord, then as many again from the lord; that sign is the Arudha Lagna (AL). It is examined as if it were another birth chart, and where it is the lagna itself, the lagna's promise is reinforced. The same count from any house gives its pada, whose condition corroborates that house's matters.")
+                Text("Where the Arudha Lagna is the lagna itself, as Light on Life shows for Hitler and Gandhi, the lagna's promise is reinforced.")
                     .font(.footnote).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true).padding(.top, 4)
             }
         }
