@@ -220,7 +220,7 @@ struct SheetRow: View {
 /// is retrograde, combust or at war; a cell is lit where this chart's graha meets the rule.
 struct StrengthSheet: View {
     let chart: Chart
-    private let widths: [CGFloat] = [66, 124, 78, 84, 86, 84, 112, 112]
+    private let widths: [CGFloat] = [66, 124, 78, 84, 86, 96, 84, 112, 100, 96, 112]
 
     /// a sign by its Sanskrit name with the English one beneath
     private func both(_ signs: [Int]) -> String { signs.map { Names.signs[$0] }.joined(separator: ", ") + "\n" + signs.map { Names.signsWestern[$0] }.joined(separator: ", ") }
@@ -236,11 +236,17 @@ struct StrengthSheet: View {
             list.append(SheetCell(text: house == opposite ? "\(Chart.ordinal(strong)); here \(Chart.ordinal(house)), without it" : "\(Chart.ordinal(strong)) house", width: widths[3], met: house == strong || house == opposite, helps: house == strong))
         } else { list.append(SheetCell(text: "—", width: widths[3])) }
         list.append(SheetCell(text: five ? (g.retro ? "Retrograde" : "direct") : "—", width: widths[4], met: five && g.retro))
-        list.append(SheetCell(text: both([(high + 6) % 12]), width: widths[5], met: g.sign == (high + 6) % 12, helps: false))
+        // the Moon's light: the fifth primary strength, and its lack the fourth primary weakness
+        let gap = chart.elongation > 180 ? 360 - chart.elongation : chart.elongation
+        list.append(SheetCell(text: g.id != "Mo" ? "—" : chart.moonFull ? String(format: "Full Moon, %.0f° from the Sun", gap) : String(format: "no: %.0f° from the Sun", gap), width: widths[5], met: g.id == "Mo" && chart.moonFull))
+        list.append(SheetCell(text: both([(high + 6) % 12]), width: widths[6], met: g.sign == (high + 6) % 12, helps: false))
         let orb = Lore.combustOrb[g.id].map { g.retro ? $0.retro : $0.direct }
-        list.append(SheetCell(text: !five ? "—" : g.combust == true ? String(format: "\(chart.combustGrade(g)) combust, %.1f° from the Sun", chart.sunDistance(g)) : String(format: "clear: %.0f° away, range %.0f°", chart.sunDistance(g), orb ?? 0), width: widths[6], met: five && g.combust == true, helps: false))
+        list.append(SheetCell(text: !five ? "—" : g.combust == true ? String(format: "\(chart.combustGrade(g)) combust, %.1f° from the Sun", chart.sunDistance(g)) : String(format: "clear: %.0f° away, range %.0f°", chart.sunDistance(g), orb ?? 0), width: widths[7], met: five && g.combust == true, helps: false))
+        let eclipse = chart.eclipsed(g)
+        list.append(SheetCell(text: !["Su", "Mo"].contains(g.id) ? "—" : eclipse.map { "Born on \($0.kind)" } ?? "none", width: widths[8], met: eclipse != nil, helps: false))
+        list.append(SheetCell(text: g.id != "Mo" ? "—" : chart.moonNew ? String(format: "New Moon, %.0f° from the Sun", gap) : String(format: "no: %.0f° from the Sun", gap), width: widths[9], met: g.id == "Mo" && chart.moonNew, helps: false))
         let war = chart.war(of: g)
-        list.append(SheetCell(text: !five ? "—" : war.map { ($0.prevails ? "Prevails over " : "Yields to ") + name($0.with.id) } ?? "none", width: widths[7], met: war != nil, helps: war?.prevails ?? true))
+        list.append(SheetCell(text: !five ? "—" : war.map { ($0.prevails ? "Prevails over " : "Yields to ") + name($0.with.id) } ?? "none", width: widths[10], met: war != nil, helps: war?.prevails ?? true))
         return list
     }
 
@@ -248,9 +254,9 @@ struct StrengthSheet: View {
         let moon = chart.graha("Mo"), lights = chart.grahas.prefix(2).compactMap { g in chart.eclipsed(g).map { "\(Names.lords[g.id] ?? g.id) born on \($0.kind) by \($0.node)" } }
         ScrollView(.horizontal) {
             VStack(alignment: .leading, spacing: 1) {
-                SheetRow(graha: nil, cells: zip(["Graha", "Own sign (+)\nsva-rashi", "Exaltation (+)\nuccha", "Dig bala (+)\ndirectional", "Retrograde (+)\nvakra", "Debilitated (−)\nnicha", "Combustion (−)\nasta", "Planetary war (±)\ngraha yuddha"], widths).map { SheetCell(text: $0, width: $1, header: true) })
+                SheetRow(graha: nil, cells: zip(["Graha", "Own sign (+)\nsva-rashi", "Exaltation (+)\nuccha", "Dig bala (+)\ndirectional", "Retrograde (+)\nvakra", "Full Moon (+)\npurnima", "Debilitated (−)\nnicha", "Combustion (−)\nasta", "Eclipse (−)\ngrahana", "New Moon (−)\namavasya", "Planetary war (±)\ngraha yuddha"], widths).map { SheetCell(text: $0, width: $1, header: true) })
                 ForEach(chart.grahas) { g in SheetRow(graha: g.id, cells: cells(g)) }
-                Text("Sun and Moon take no retrogression, combustion or war; their further measure is the Moon's light and eclipses. Here the Moon is \(chart.moonWaxing ? "waxing" : "waning") and \(chart.moonWord) (\(Names.tithi(chart.day.tithi))\(moon == nil ? "" : String(format: ", %.0f° from the Sun", chart.elongation > 180 ? 360 - chart.elongation : chart.elongation)))\(lights.isEmpty ? "; neither light is eclipsed" : "; " + lights.joined(separator: ", ")). A lit cell is a rule this chart meets: green adds strength, orange asks more.")
+                Text("The five primary strengths run from own sign to the full Moon, and the five primary weaknesses from debilitation to defeat in war. Sun and Moon take no retrogression, combustion or war; the Moon alone is measured by its light, and only the lights can be eclipsed. Here the Moon is \(chart.moonWaxing ? "waxing" : "waning") and \(chart.moonWord) (\(Names.tithi(chart.day.tithi))\(moon == nil ? "" : String(format: ", %.0f° from the Sun", chart.elongation > 180 ? 360 - chart.elongation : chart.elongation)))\(lights.isEmpty ? "; neither light is eclipsed" : "; " + lights.joined(separator: ", ")). A lit cell is a rule this chart meets: green adds strength, orange asks more.")
                     .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                     .frame(width: widths.reduce(0, +), alignment: .leading).padding(.top, 6)
             }

@@ -65,7 +65,7 @@ final class Store: ObservableObject {
         "Annual": ["annual", "chart:0", "dasha-context"],
         "Overview": ["chart:0", "transit-chart", "chart:5", "moon", "grahas", "panchanga", "edges", "birth", "timeline"],
         "Vargas": (0..<16).map { "chart:\($0)" },
-        "Dasha": ["chart:0", "transit-chart", "dasha-context", "timeline", "dashas", "events", "other-dashas"],
+        "Dasha": ["chart:0", "transit-chart", "dasha-context", "dasha-sequence", "timeline", "dashas", "events", "other-dashas"],
         "Strength": ["bala-sky", "bala-table", "bala-keys", "bala-navamsa", "bala-relations", "bala-charts", "chart:0", "avasthas", "shadbala", "ashtakavarga"],
         "Yogas": ["chart:0", "yogas", "aspects"],
         "KP": ["kp-grahas", "kp-cusps", "kp-houses", "kp-planets"],
@@ -204,6 +204,13 @@ final class Store: ObservableObject {
                 list.insert(card, at: before.flatMap { list.firstIndex(of: $0) }.map { $0 + 1 } ?? 0)
                 saved[name] = list
             }
+        }
+        // cards that joined after an older copy of the app could still write its layout over the new one: each is
+        // placed once more, by a flag of its own
+        for (name, card, after) in [("Dasha", "dasha-sequence", "dasha-context")] where !defaults.bool(forKey: "placed-" + card) {
+            var list = saved[name] ?? Store.standardLayout[name] ?? []
+            if !list.contains(card) { list.insert(card, at: list.firstIndex(of: after).map { $0 + 1 } ?? list.count); saved[name] = list }
+            if !Store.trial { defaults.set(true, forKey: "placed-" + card) }
         }
         if !Store.trial { defaults.set(standard, forKey: "offeredCards") }
         if !Store.trial, defaults.data(forKey: "layout") != nil { defaults.set(try? JSONEncoder().encode(saved), forKey: "layout") }

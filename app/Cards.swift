@@ -42,6 +42,7 @@ enum Catalog {
            CardInfo(id: "timeline", title: "Vimshottari timeline", keywords: "dasha graph periods zoom", wide: true),
            CardInfo(id: "dasha-context", title: "The running period in context", keywords: "dasha now current mahadasha antardasha lords meaning transit sade sati", wide: true),
            CardInfo(id: "other-dashas", title: "Other dasha systems", keywords: "ashtottari yogini shodashottari dwadashottari panchottari shatabdika chaturashiti dwisaptati shat-trimsha conditional", wide: true),
+           CardInfo(id: "dasha-sequence", title: "Dasha sequence", keywords: "dasha sequence list dates age shri jyoti star mahadasha antardasha pratyantardasha sookshma prana levels", wide: true),
            CardInfo(id: "dashas", title: "Vimshottari periods", keywords: "dasha list mahadasha antardasha pratyantardasha sookshma", wide: true),
            CardInfo(id: "panchanga", title: "Panchanga: the five limbs of the day", keywords: "panchanga vara weekday hora tithi karana yoga nakshatra gandanta day", wide: true),
            CardInfo(id: "gochara", title: "Transits from the Moon and from the lagna", keywords: "gochara vedha moon chandra lagna transit favourable houses counted both", wide: true),
@@ -281,6 +282,7 @@ struct Card: View {
                 case "dasha-context": DashaContext(chart: chart)
                 case "other-dashas": OtherDashas(chart: chart)
                 case "dashas": DashaList(chart: chart)
+                case "dasha-sequence": DashaSequence(chart: chart)
                 case "bala-sky": StrengthSky(chart: chart)
                 case "bala-table": StrengthSheet(chart: chart)
                 case "bala-keys": KeyFactorsCard(chart: chart)
@@ -339,7 +341,10 @@ struct Card: View {
         var bySign: [Int: [ChartMark]] = [chart.asc.vargas[varga]: [ChartMark(code: "As", label: "As", sign: lagnaLabel ? chart.asc.vargas[varga] : nil)]]
         for g in chart.grahas {
             let back = g.retro && g.id != "Ra" && g.id != "Ke", retro = back ? "℞" : ""
-            bySign[g.vargas[varga], default: []].append(ChartMark(code: g.id, label: varga == 0 ? "\(g.id)\(retro) \(ChartMark.degrees(g.deg, minutes: store.chartMinutes))" : g.id + retro, retro: back))
+            // combust (too near the Sun to show its light): a small c beside the graha, in the birth chart only
+            let burnt = varga == 0 && g.combust == true && g.id != "Su" ? " c" : ""
+            bySign[g.vargas[varga], default: []].append(ChartMark(code: g.id, label: varga == 0 ? "\(g.id)\(retro)\(burnt) \(ChartMark.degrees(g.deg, minutes: store.chartMinutes))" : g.id + retro, retro: back,
+                                                                 note: burnt.isEmpty ? nil : "\(Names.lords[g.id] ?? g.id) is combust: close enough to the Sun that its light is hidden."))
         }
         return bySign
     }
