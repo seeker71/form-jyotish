@@ -127,3 +127,4 @@ These are missing from the OCR: p.152 (bhava karakas for the 8th–12th houses),
 - Rahu and Ketu cast a 7th aspect, as in the book's examples.
 - Kept by choice though softer or outside the book: "reflective" for the waning Moon, Shubha as good fortune in health, the Saturn passages, Janma/Ashtama Guru, the from-Moon gochara table.
 - 6th, 8th and 12th read as service, renewal, release, surrender and loss.
+- Arudha Lagna restored on the Reading page (beside the karakas) and in the Inspector, by the book's plain Jaimini count with no exception rule: the AL may equal the lagna, as for Hitler and Gandhi. Kantaka Shani kept.

@@ -30,8 +30,10 @@ section [form.bml] {
 
   // ---- arudha padas ----
   def jm-arudha(house, asc, s) {
-   let sign = (asc + house) % 12; let at = s[st-sign-lords()[sign]]; let pada = (at + jm-from(sign, at)) % 12; let d = jm-from(sign, pada);
-   d == 0 ? (sign + 9) % 12 : d == 6 ? (sign + 3) % 12 : pada;
+   // Light on Life's (Jaimini's) count, with no exception: the arudha may fall in the house itself, as the book
+   // shows for Hitler and Gandhi, whose lagna and Arudha Lagna are one and the same
+   let sign = (asc + house) % 12; let at = s[st-sign-lords()[sign]];
+   (at + jm-from(sign, at)) % 12;
   }
   def jm-arudhas(asc, s) = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] |> map(h => jm-arudha(h, asc, s));
 

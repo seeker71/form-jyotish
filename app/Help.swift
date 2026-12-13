@@ -26,7 +26,7 @@ enum Help {
         switch id {
         case "sources": return "What the app's numbers and rules rest on, and how it chooses its words."
         case "karakas": return "Jaimini assigns the roles of life to grahas by rank: the graha furthest through its sign is the atmakaraka, the self, and so on down to the darakaraka, the partner. The roles change from chart to chart. Click a row to read about that graha."
-        case "arudhas": return "An arudha pada is the image a house casts: count from the house to its lord, then as far again. It shows how a matter appears to the world, beside what it is. Click a row or a mark to pick that sign."
+        case "arudhas": return "The Arudha Lagna, as Light on Life gives it after Jaimini: count the signs from the lagna to its lord, then as many again from the lord. The book reads it as another birth chart, and in Yogananda's chart adds it to the karakamsha reading. The same count from any house gives that house's pada, which corroborates its matters. Click a row or a mark to pick that sign."
         case "match": return "Ashtakoota, also called guna milan: eight measures, 36 points, read from the two Moons' signs and nakshatras. Each row names what the measure looks at, what each person brings, and the points it gives."
         case "events": return "Dated events of the life, each set against the periods running that day. This is how published readings test a chart against what happened, and how a birth time is checked."
         case "edges": return "Which placements stand close to the edge of a sign or nakshatra, what lies across the edge, and how small a change of birth time or ayanamsa would carry them over. Readings that rest on these placements deserve a second look."

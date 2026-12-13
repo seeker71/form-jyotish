@@ -102,29 +102,29 @@ struct ArudhaCard: View {
     @EnvironmentObject var store: Store
     let chart: Chart
 
-    private func label(_ house: Int) -> String { house == 1 ? "AL" : house == 12 ? "UL" : "A\(house)" }
+    private func label(_ house: Int) -> String { house == 1 ? "AL" : "A\(house)" }
 
     var body: some View {
         let padas = chart.jaimini.arudhas
         var marks: [Int: [ChartMark]] = [chart.asc.sign: [ChartMark(code: "As", label: "As", sign: chart.asc.sign)]]
         for house in 1...12 { marks[padas[house - 1], default: []].append(ChartMark(code: label(house), label: label(house), sign: padas[house - 1])) }
-        return HStack(alignment: .top, spacing: 18) {
-            ChartView(style: store.style, title: "Pada", ascSign: chart.asc.sign, marks: marks).frame(width: 220, height: 220)
+        return HStack(alignment: .top, spacing: 12) {
+            ChartView(style: store.style, title: "Pada", ascSign: chart.asc.sign, marks: marks).frame(width: 190, height: 190)
             VStack(alignment: .leading, spacing: 1) {
                 ForEach(1...12, id: \.self) { house in
                     let sign = padas[house - 1]
                     HStack(spacing: 8) {
-                        Text(label(house)).fontWeight(.semibold).frame(width: 30, alignment: .leading)
-                        Text("\(Chart.ordinal(house)) · \(Lore.houseNames[house - 1])").lineLimit(1).frame(width: 112, alignment: .leading)
-                        Text(Names.rashi(sign)).frame(width: 160, alignment: .leading)
-                        Text("the \(Chart.ordinal(chart.house(ofSign: sign))) house").foregroundStyle(.secondary).lineLimit(1).fixedSize()
+                        Text(label(house)).fontWeight(.semibold).frame(width: 32, alignment: .leading)
+                        Text("\(Chart.ordinal(house)) · \(Lore.houseNames[house - 1])").lineLimit(1).frame(width: 104, alignment: .leading)
+                        Text(Names.rashi(sign)).lineLimit(1).frame(width: 138, alignment: .leading)
+                        Text("\(Chart.ordinal(chart.house(ofSign: sign))) house").foregroundStyle(.secondary).lineLimit(1).fixedSize()
                     }
                     .padding(.vertical, 1.5).padding(.horizontal, 6)
                     .background(RoundedRectangle(cornerRadius: 5).fill(Ink.accent.opacity(store.pick == .sign(sign) ? 0.2 : 0)))
                     .contentShape(Rectangle())
                     .onTapGesture { store.pick = .sign(sign) }
                 }
-                Text("AL, the arudha of the lagna, is how the person is seen. UL, the upapada, the arudha of the 12th, is read for marriage.")
+                Text("Light on Life, after Jaimini: count the signs from the lagna to its lord, then as many again from the lord; that sign is the Arudha Lagna (AL). It is examined as if it were another birth chart, and where it is the lagna itself, the lagna's promise is reinforced. The same count from any house gives its pada, whose condition corroborates that house's matters.")
                     .font(.footnote).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true).padding(.top, 4)
             }
         }

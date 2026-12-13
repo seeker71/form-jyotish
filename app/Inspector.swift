@@ -57,7 +57,7 @@ struct Inspector: View {
     /// what this particular reading means (`about`), or the term again where there is no more to say.
     private func fact(_ name: String, _ value: String, about: Explanation? = nil) -> some View {
         HStack(alignment: .firstTextBaseline) {
-            Text(name).foregroundStyle(["Shadbala", "Bindus", "Arudhas here", "KP cusps"].contains(name) ? AnyShapeStyle(Catalog.additionTint) : AnyShapeStyle(.secondary)).underline(true, color: Color.secondary.opacity(0.35)).frame(width: 84, alignment: .leading)
+            Text(name).foregroundStyle(["Bindus", "KP cusps"].contains(name) ? AnyShapeStyle(Catalog.additionTint) : AnyShapeStyle(.secondary)).underline(true, color: Color.secondary.opacity(0.35)).frame(width: 84, alignment: .leading)
                 .contentShape(Rectangle())
                 .onTapGesture { store.explanation = Lore.explain(term: name, chart: store.chart) }
                 .help("Click for what \(name.lowercased()) means")
@@ -171,6 +171,8 @@ struct Inspector: View {
         fact("House", "\(house(sign, from: chart.asc.sign)) from the lagna, \(house(sign, from: moon)) from the Moon", about: Lore.explain(house: house(sign, from: chart.asc.sign), fromMoon: house(sign, from: moon)))
         if sign == chart.asc.sign { fact("Lagna", "\(Names.dms(chart.asc.deg)) · \(chart.asc.nak_name), pada \(chart.asc.pada)", about: Lore.explain(nakshatra: chart.asc.nak, pada: chart.asc.pada, of: "The lagna")) }
         HStack { Text("Lord").foregroundStyle(.secondary).frame(width: 84, alignment: .leading); chip(lord) }
+        let padas = (1...12).filter { chart.jaimini.arudhas[$0 - 1] == sign }
+        if !padas.isEmpty { fact("Arudhas here", padas.map { $0 == 1 ? "AL" : "A\($0)" }.joined(separator: ", ")) }
         if !chart.aspecting(sign: sign).isEmpty { HStack { Text("Aspected by").foregroundStyle(.secondary).frame(width: 84, alignment: .leading); ForEach(chart.aspecting(sign: sign), id: \.self) { chip($0) } } }
         note("The \(Chart.ordinal(chart.house(ofSign: sign))) house covers \(Lore.houses[chart.house(ofSign: sign) - 1]). It is \(Lore.houseKind(chart.house(ofSign: sign))).")
         section("Judging the \(Chart.ordinal(chart.house(ofSign: sign))) house")

@@ -19,6 +19,7 @@ enum Catalog {
            CardInfo(id: "edges", title: "Near an edge", keywords: "boundary cusp sandhi gandanta sensitive birth time ayanamsa sign change junction", wide: true),
            CardInfo(id: "annual", title: "Annual chart (Varshaphal)", keywords: "varshaphal tajika solar return year muntha varsha birthday", wide: true),
            CardInfo(id: "sources", title: "Sources and voice", keywords: "references texts parashara raman rao method trust how", wide: true),
+           CardInfo(id: "arudhas", title: "Arudha Lagna and padas", keywords: "arudha lagna pada image jaimini al reading", wide: true),
            CardInfo(id: "karakas", title: "Chara karakas", keywords: "jaimini atmakaraka amatyakaraka darakaraka karakamsa significators", wide: true),
            CardInfo(id: "glossary", title: "Glossary", keywords: "dictionary terms words meaning search look up what is", wide: true),
            CardInfo(id: "guide", title: "First steps: how a chart is read", keywords: "learn tutorial lesson teach help", wide: true),

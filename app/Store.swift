@@ -59,7 +59,7 @@ final class Store: ObservableObject {
     /// where the window has room, so a chart sits beside the table that reads it.
     static let standardLayout: [String: [String]] = [
         "Guide": ["guide", "chart:0", "zodiac", "graha-meanings", "bhava-classes", "bhava-karakas", "bhava-meanings", "rashi-elements", "rashi-meanings", "nakshatras", "anatomy", "lagna-vichara", "bhava-vichara", "houses", "reading", "glossary", "sources"],
-        "Reading": ["proforma-a", "proforma-rahu-ketu", "atma-amatya", "ishta-reading", "karakas"],
+        "Reading": ["proforma-a", "proforma-rahu-ketu", "atma-amatya", "ishta-reading", "karakas", "arudhas"],
         "Match": ["match", "chart:0", "moon"],
         "Annual": ["annual", "chart:0", "dasha-context"],
         "Overview": ["chart:0", "transit-chart", "chart:5", "moon", "grahas", "panchanga", "edges", "birth", "timeline"],
@@ -205,7 +205,7 @@ final class Store: ObservableObject {
         }
         // cards that joined after an older copy of the app could still write its layout over the new one: each is
         // placed once more, by a flag of its own
-        for (name, card, after) in [("Dasha", "dasha-sequence", "dasha-context"), ("Reading", "atma-amatya", "proforma-rahu-ketu"), ("Reading", "ishta-reading", "atma-amatya"), ("Reading", "karakas", "ishta-reading")] where !defaults.bool(forKey: "placed-" + card) {
+        for (name, card, after) in [("Dasha", "dasha-sequence", "dasha-context"), ("Reading", "atma-amatya", "proforma-rahu-ketu"), ("Reading", "ishta-reading", "atma-amatya"), ("Reading", "karakas", "ishta-reading"), ("Reading", "arudhas", "karakas")] where !defaults.bool(forKey: "placed-" + card) {
             var list = saved[name] ?? Store.standardLayout[name] ?? []
             if !list.contains(card) { list.insert(card, at: list.firstIndex(of: after).map { $0 + 1 } ?? list.count); saved[name] = list }
             if !Store.trial { defaults.set(true, forKey: "placed-" + card) }
