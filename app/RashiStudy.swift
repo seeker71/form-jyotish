@@ -23,7 +23,7 @@ extension Lore {
     static func fruitful(_ sign: Int) -> String { sign % 4 == 3 ? "fruitful" : [0, 2, 4, 5].contains(sign) ? "barren" : "semi-fruitful" }
     /// yogas the app reads that Light on Life does not name
     static func yogaBeyondBook(_ name: String) -> Bool {
-        ["Angaraka", "Gauri", "Kahala", "Shankha", "Shrapit", "Chatussagara", "Vasumati", "Visha", "Guru-Chandala", "Guru-Mangala", "Grahana", "Lagnadhi", "Maha-Lakshmi", "Su-shubha"].contains { name.hasPrefix($0) }
+        ["Angaraka", "Gauri", "Kahala", "Shankha", "Shrapit", "Chatussagara", "Vasumati", "Visha", "Guru-Chandala", "Guru-Mangala", "Grahana", "Lagnadhi", "Maha-Lakshmi", "Su-shubha", "Shubha-mala", "Shubha-vesi", "Papa-vesi", "Shubha-vasi", "Papa-vasi", "Khala-parivartana", "Chamara yoga (lagna"].contains { name.hasPrefix($0) }
     }
     /// the yogas read as inauspicious: the points of attention, and the bhava yogas of a lord in a dusthana
     /// (Harsha, Sarala and Vimala are left out: there the lord of a dusthana is itself in one, which protects)

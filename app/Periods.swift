@@ -48,8 +48,8 @@ extension Chart {
 
     /// Rahu or Ketu in a period, read in the order the user's Light on Life slides set out: a natural malefic; its own
     /// significations (Rahu acts like Saturn, Ketu like Mars); then it acts like its rasi dispositor and its nakshatra
-    /// dispositor, then the grahas with it and those aspecting it. The list is sorted by duplication of influence (a graha
-    /// that reaches the node in more than one way) and then by the condition of each graha.
+    /// dispositor, then the grahas with it and those aspecting it. The list is sorted by the condition of each graha (Light on
+    /// Life: the strongest graha throws the predominant influence), then by duplication of influence.
     func nodeReading(_ code: String) -> [String] {
         guard let g = graha(code) else { return [] }
         let rahu = code == "Ra"
@@ -65,12 +65,16 @@ extension Chart {
         lines.append("It acts like its rasi dispositor \(called(host)) and its nakshatra dispositor \(called(star)) (\(Lore.nakshatraNames[g.nak])), then like the grahas with it\(with.isEmpty ? " (none here)" : " (\(Varsha.list(with.map(called))))") and those aspecting it\(seenBy.isEmpty ? " (none here)" : " (\(Varsha.list(seenBy.map(called))))").")
         let ranked = order.filter { $0 != "Ra" && $0 != "Ke" }.sorted { a, b in
             let da = roles[a]!.count, db = roles[b]!.count
-            return da != db ? da > db : condition(a).rank > condition(b).rank
+            let ca = condition(a).rank, cb = condition(b).rank
+            return ca != cb ? ca > cb : roles[a]!.count > roles[b]!.count
         }
         let list = ranked.map { "\(called($0)), \(Varsha.list(roles[$0]!)) (\(condition($0).words))" }
-        if !list.isEmpty { lines.append("Sorted by duplication of influence, then condition: " + list.joined(separator: "; ") + ".") }
-        if let first = ranked.first, roles[first]!.count > 1 {
-            lines.append("\(called(first)) reaches \(called(code)) in more than one way, so its influence is duplicated and shows most in this period.")
+        if !list.isEmpty { lines.append("Sorted by strength, then duplication of influence (the strongest graha throws the predominant influence): " + list.joined(separator: "; ") + ".") }
+        if let first = ranked.first {
+            lines.append("\(called(first)) is the strongest of these, so it throws the predominant influence in this period" + (roles[first]!.count > 1 ? ", the more so as it reaches \(called(code)) in more than one way." : "."))
+        }
+        for other in ranked.dropFirst() where roles[other]!.count > 1 {
+            lines.append("\(called(other)) reaches \(called(code)) in more than one way, so its influence is duplicated and shows strongly too.")
         }
         let house = self.house(ofSign: g.sign)
         lines.append("The \(Chart.ordinal(house)) house (\(Lore.houseNames[house - 1].lowercased())), where \(called(code)) stands, is where the itch is: a place of great importance, of high expectations and ambition, and of a shadow side, where gains come with some unforeseen difficulty.")
@@ -152,7 +156,7 @@ extension Chart {
 }
 
 extension Lore {
-    static let periodPrinciple = "In a graha's period everything it is in the chart comes forward: its nature, its yogas, the houses it rules, stands in and aspects, the grahas with it, its dispositor, and what it signifies. What speaks for a matter and what speaks against it are cumulative: both show, and neither cancels the other. A lord that is weak gives its good in smaller measure."
+    static let periodPrinciple = "In a graha's period everything it is in the chart comes forward: its nature, its yogas, the houses it rules, stands in and aspects, the grahas with it, its dispositor, and what it signifies. What speaks for a matter and what speaks against it are cumulative: both show, and neither cancels the other. A lord that is weak at birth delivers with difficulty and can seriously damage the matters of the houses it rules."
 }
 
 extension Report {

@@ -61,8 +61,8 @@ enum Shani {
 
     /// the three ways the passages are counted, in the order they are read, with what each speaks of
     static let bases: [(key: String, title: String, about: String)] = [
-        ("moon", "Counted from the Moon", "The traditional count for Saturn's transits. It speaks of the mind and the feelings: how the passage is lived and felt from the inside."),
-        ("lagna", "Counted from the lagna", "The same thorny places counted from the rising sign. It speaks of the body, the circumstances and the events of the houses Saturn crosses: what visibly happens. Where it agrees with the Moon count, the passage weighs more."),
+        ("lagna", "Counted from the lagna", "The count Light on Life prefers, read first. It speaks of the body, the circumstances and the events of the houses Saturn crosses: what visibly happens."),
+        ("moon", "Counted from the Moon", "The traditional gochara count, read second. It speaks of the mind and the feelings: how the passage is lived and felt from the inside. Where it agrees with the lagna count, the passage weighs more."),
         ("cycle", "Saturn's own cycle and the birth Sun", "Counted from where Saturn and the Sun stood at birth: the great turning points of Saturn's 29 and a half year round, and Saturn's crossing of the Sun."),
     ]
 
@@ -128,7 +128,32 @@ enum Shani {
             if let saturn = natal.graha("Sa"), stay.sign == (saturn.sign + 6) % 12 { add("half", "Saturn half return, opposite its birth place", true, "cycle", "", stay) }
             if stay.start > natal.jd, let sun = natal.graha("Su"), stay.sign == sun.sign { add("sun", "Saturn over the birth Sun", true, "cycle", "", stay) }
         }
+        for at in found.indices where found[at].key == "sade" { found[at].words += " " + sadeConditions(natal, found[at]) }
         return found.filter { $0.end > open && $0.start < close }.sorted { $0.start < $1.start }
+    }
+
+    /// What Light on Life adds to Sade Sati for this chart: it needs confluence with the dashas and bhuktis to act,
+    /// the Moon's rashi and condition can intensify it, a Saturn that promises good modifies it, and a Moon in the
+    /// 12th, 1st or 2nd from the lagna makes the two kinds of Sade Sati overlap.
+    static func sadeConditions(_ natal: Chart, _ passage: Passage) -> String {
+        var lines = ["Light on Life: Sade Sati does not act alone. Confluence must activate it, with the dashas, bhuktis and other transits supporting it."]
+        var seen: [String] = [], keyed: [String] = []
+        for day in stride(from: passage.start, to: passage.end, by: 20) {
+            let running = Vimshottari.running(at: day, in: natal.dasha, depth: 2)
+            guard running.count == 2 else { continue }
+            let name = running.map { Names.lords[$0.lord] ?? $0.lord }.joined(separator: "–")
+            if !seen.contains(name) { seen.append(name); if running.contains(where: { ["Sa", "Mo"].contains($0.lord) }) { keyed.append(name) } }
+        }
+        if !keyed.isEmpty { lines.append("Periods of Saturn or the Moon run in these years (\(keyed.joined(separator: ", "))), which gives it the support to act.") }
+        else if !seen.isEmpty { lines.append("No period of Saturn or the Moon runs in these years (\(seen.joined(separator: ", "))), so it acts only as far as those periods support it.") }
+        if let moon = natal.graha("Mo") {
+            let why = moon.sign == 7 ? "the Moon is debilitated in Vrishchika" : moon.sign == 0 ? "the Moon is in Mesha, the sign of Saturn's debilitation"
+                : [3, 4].contains(moon.sign) ? "the Moon is in \(Names.rashi(moon.sign)), a sign owned by Saturn's enemy" : nil
+            if let why { lines.append("Here \(why), which tends to intensify it.") }
+            if [11, 0, 1].contains((moon.sign - natal.asc.sign + 12) % 12) { lines.append("The Moon is in the 12th, 1st or 2nd from the lagna, so the Sade Sati counted from the lagna overlaps it and the difficulties compound.") }
+        }
+        if let saturn = natal.graha("Sa"), [6, 9, 10].contains(saturn.sign) { lines.append("Saturn at birth is in its own or exalted sign; where Saturn promises good results, the hard results are sometimes greatly modified.") }
+        return lines.joined(separator: " ")
     }
 
     static func month(_ jd: Double, zone: TimeZone = .current) -> String {
@@ -145,7 +170,7 @@ enum Shani {
         if passage.holds(jd) { return "Running now, \(years(passage.end - jd)) to go" }
         return passage.start > jd ? "Begins in \(years(passage.start - jd))" : "Ended \(years(jd - passage.end)) ago"
     }
-    static let method = "Counted from the sign of the Moon at birth, the way Saturn's passages are traditionally judged. Saturn takes about two and a half years to cross a sign and 29 and a half to circle the zodiac. It gives its good in the 3rd, 6th and 11th from the Moon and tests in the 12th, 1st and 2nd (Sade Sati), the 8th (Ashtama Shani) and the 4th, 7th and 10th (Kantaka Shani, the 4th also called Ardhashtama); the 5th and 9th are neutral and are not listed. The thorny places are also counted from the lagna, the 1st, 4th, 7th and 10th from it, for what happens outwardly. Saturn also tests when it returns to its birth sign or stands opposite it (the half return), and when it crosses the sign of the birth Sun. Every passage acts within what the running dasha allows, and a strong Moon and Saturn at birth carry the testing ones more easily."
+    static let method = "Counted first from the lagna, as Light on Life prefers, for what happens outwardly, and then from the sign of the Moon at birth, the traditional count, for how it is felt. Saturn takes about two and a half years to cross a sign and 29 and a half to circle the zodiac. It gives its good in the 3rd, 6th and 11th from the Moon and tests in the 12th, 1st and 2nd (Sade Sati), the 8th (Ashtama Shani) and the 4th, 7th and 10th (Kantaka Shani, the 4th also called Ardhashtama); the 5th and 9th are neutral and are not listed. The thorny places are also counted from the lagna, the 1st, 4th, 7th and 10th from it, for what happens outwardly. Saturn also tests when it returns to its birth sign or stands opposite it (the half return), and when it crosses the sign of the birth Sun. Every passage acts within what the running dasha allows, and a strong Moon and Saturn at birth carry the testing ones more easily."
 }
 
 /// Saturn's major passages against this chart, under two headlines, with the one running now marked.

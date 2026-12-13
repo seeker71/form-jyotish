@@ -8,7 +8,7 @@
 //   yg-yogas(s, lons, asc) every yoga found: [name, group, the grahas that form it, the rule it met]
 //
 // s holds the nine grahas' signs, lons their sidereal longitudes, asc the lagna's sign. The rules are the
-// commonly taught forms; where schools differ the simpler form is read, and the rule is stated with the find.
+// forms Light on Life gives (chapter 10 and the example charts); a yoga the book does not teach is not read.
 //////////////////////////////////////////////////////////////////////
 import engine/num.bml;
 import engine/strength.bml;
@@ -37,6 +37,21 @@ section [form.bml] {
   def yg-touch(s, j, sign) = s[j] == sign || yg-sees(s, j, sign);
   def yg-touchers(s, who, i, sign) = who |> filter(j => j != i && yg-touch(s, j, sign));
   def yg-arc(a, b) = jn-norm360(a - b) > 180.0 ? 360.0 - jn-norm360(a - b) : jn-norm360(a - b);
+  // Light on Life (p.86): Jupiter and Venus are benefics; the Moon when waxing; Mercury when not with a natural malefic.
+  // The Sun, Mars, Saturn, Rahu and Ketu are malefics, with the waning Moon and a Mercury joined by a malefic.
+  def yg-waxing(lons) = jn-norm360(lons[1] - lons[0]) < 180.0;
+  def yg-mer-fair(s) = !yg-any([0, 2, 6, 7, 8] |> filter(j => s[j] == s[3]));
+  def yg-fair(s, lons) = append([4, 5], append(yg-waxing(lons) ? [1] : [], yg-mer-fair(s) ? [3] : []));
+  def yg-harsh(s, lons) = append([0, 2, 6, 7, 8], append(yg-waxing(lons) ? [] : [1], yg-mer-fair(s) ? [] : [3]));
+  // combust by the book's orbs from the Sun (Table 9.1)
+  def yg-orb(i) = [0.0, 12.0, 17.0, 14.0, 11.0, 10.0, 15.0][i];
+  def yg-burnt(lons, i) = i > 0 && i < 7 && yg-arc(lons[i], lons[0]) < yg-orb(i);
+  def yg-debil(s, i) = i < 7 && s[i] == (st-exalted()[i] + 6) % 12;
+  def yg-foe(s, i) = i < 7 && st-natural()[i][st-sign-lords()[s[i]]] < 0;
+  def yg-friend(s, i) = i < 7 && st-natural()[i][st-sign-lords()[s[i]]] > 0;
+  // weak: debilitated, combust or in an enemy's sign; strong: own, exalted or a friend's sign, and none of those
+  def yg-weak(s, lons, i) = yg-debil(s, i) || yg-burnt(lons, i) || yg-foe(s, i);
+  def yg-firm(s, lons, i) = (yg-high(s, i) || yg-friend(s, i)) && !yg-weak(s, lons, i);
   def yg-join(xs) = nil?(xs) ? "" : xs[0] + (nil?(xs[1:]) ? "" : "; " + yg-join(xs[1:]));
 
   // ---- aspects ----
@@ -60,12 +75,14 @@ section [form.bml] {
   // ---- yogas of the Moon and the Sun: who flanks them ----
   def yg-lunar(s, asc) {
    let others = [2, 3, 4, 5, 6]; let second = yg-there(s, others, (s[1] + 1) % 12); let twelfth = yg-there(s, others, (s[1] + 11) % 12);
-   let propped = others |> filter(i => yg-kendra(s[1], s[i]) || yg-kendra(asc, s[i]));
-   yg-any(second) && yg-any(twelfth) ? [["Durudhara yoga", "Moon", append(second, twelfth), "True planets (Mars to Saturn) in both the 2nd and the 12th from the Moon"]] :
-   yg-any(second) ? [["Sunapha yoga", "Moon", second, "A true planet in the 2nd from the Moon, and none in the 12th"]] :
-   yg-any(twelfth) ? [["Anapha yoga", "Moon", twelfth, "A true planet in the 12th from the Moon, and none in the 2nd"]] :
-   yg-any(propped) ? [["Kemadruma bhanga", "Cancellation", propped, "No true planet flanks the Moon, but one stands with it or in a kendra from the lagna or the Moon, which cancels Kemadruma"]] :
-   [["Kemadruma yoga", "Points of attention", [1], "No true planet in the 2nd or 12th from the Moon, none with the Moon, and none in a kendra from the lagna or the Moon"]];
+   let with = yg-there(s, others, s[1]); let held = st-seven() |> filter(i => yg-kendra(asc, s[i]));
+   let propped = others |> filter(i => s[i] != s[1] && yg-kendra(s[1], s[i]));
+   yg-any(second) && yg-any(twelfth) ? [["Durudhara yoga", "Moon", append(second, twelfth), "Planets other than the Sun, Rahu or Ketu in both the 2nd and the 12th from the Moon"]] :
+   yg-any(second) ? [["Sunapha yoga", "Moon", second, "A planet other than the Sun, Rahu or Ketu in the 2nd from the Moon, and none in the 12th"]] :
+   yg-any(twelfth) ? [["Anapha yoga", "Moon", twelfth, "A planet other than the Sun, Rahu or Ketu in the 12th from the Moon, and none in the 2nd"]] :
+   yg-any(with) || yg-any(held) ? [] :
+   yg-any(propped) ? [["Kemadruma bhanga", "Cancellation", propped, "No planet with the Moon or beside it, and none (the Moon included) in a kendra from the lagna; but a planet in a kendra from the Moon, which some say cancels Kemadruma"]] :
+   [["Kemadruma yoga", "Points of attention", [1], "No planet (the Sun aside) with the Moon, none in the 2nd or 12th from it, and none (the Moon included) in a kendra from the lagna"]];
   }
   // 1 when all are natural benefics, -1 when all are natural malefics, 0 when mixed
   def yg-tone(xs) = yg-all(xs |> map(i => yg-in([3, 4, 5], i))) ? 1 : yg-all(xs |> map(i => yg-in([2, 6], i))) ? 0 - 1 : 0;
@@ -73,27 +90,28 @@ section [form.bml] {
   def yg-solar(s) {
    let others = [2, 3, 4, 5, 6]; let second = yg-there(s, others, (s[0] + 1) % 12); let twelfth = yg-there(s, others, (s[0] + 11) % 12);
    yg-any(second) && yg-any(twelfth) ? [[yg-toned(append(second, twelfth), "Ubhayachari yoga", "Shubha-ubhayachari yoga", "Papa-ubhayachari yoga"), "Sun", append(second, twelfth), "True planets in both the 2nd and the 12th from the Sun"]] :
-   yg-any(second) ? [[yg-toned(second, "Vesi yoga", "Shubha-vesi yoga", "Papa-vesi yoga"), "Sun", second, "A true planet in the 2nd from the Sun, and none in the 12th"]] :
-   yg-any(twelfth) ? [[yg-toned(twelfth, "Vasi yoga", "Shubha-vasi yoga", "Papa-vasi yoga"), "Sun", twelfth, "A true planet in the 12th from the Sun, and none in the 2nd"]] : [];
+   yg-any(second) ? [["Vesi yoga", "Sun", second, "A true planet in the 2nd from the Sun, and none in the 12th"]] :
+   yg-any(twelfth) ? [["Vasi yoga", "Sun", twelfth, "A true planet in the 12th from the Sun, and none in the 2nd"]] : [];
   }
   // ---- conjunctions and placements ----
   def yg-simple(s, lons, asc) {
-   let fair = [3, 4, 5]; let near = fair |> filter(i => yg-from(s[1], s[i]) >= 5 && yg-from(s[1], s[i]) <= 7);
-   let tenth = fair |> filter(i => yg-from(asc, s[i]) == 9 || yg-from(s[1], s[i]) == 9);
-   let friends = yg-touchers(s, [3, 5], 4, s[4]); let sound = s[4] != 9 && yg-arc(lons[4], lons[0]) > 11.0;
-   let wealthy = fair |> filter(i => yg-from(asc, s[i]) == 1);
+   let fair = [3, 4, 5]; let good = yg-fair(s, lons); let bad = yg-harsh(s, lons);
+   let friends = yg-touchers(s, good, 4, s[4]);
+   let clean = !yg-debil(s, 4) && !yg-burnt(lons, 4) && !yg-foe(s, 4);
+   let dim = yg-arc(lons[1], lons[0]) < 60.0;
+   let adhi = ref => yg-any(fair |> filter(i => yg-from(ref, s[i]) == 5)) && yg-any(fair |> filter(i => yg-from(ref, s[i]) == 7)) && yg-all(fair |> map(i => yg-from(ref, s[i]) >= 5 && yg-from(ref, s[i]) <= 7));
+   let full = ref => yg-any(fair |> filter(i => yg-from(ref, s[i]) == 6));
+   let stainless = good |> filter(i => (yg-from(asc, s[i]) == 9 || yg-from(s[1], s[i]) == 9) && !yg-any(yg-touchers(s, bad, i, s[i])));
+   let hs = fair |> map(i => yg-from(asc, s[i]));
    yg-flat([
-    yg-if(yg-kendra(s[1], s[4]), "Kesari yoga", "Moon", [4, 1], "Jupiter in a kendra from the Moon"),
-    yg-if((yg-kendra(s[1], s[4]) || yg-kendra(asc, s[4])) && yg-any(friends) && sound, "Gaja-Kesari yoga", "Moon", append([4], friends), "Jupiter in a kendra from the lagna or the Moon, joined or aspected by a benefic, and neither debilitated nor combust"),
+    yg-if(yg-kendra(s[1], s[4]), "Kesari yoga", "Moon", [4, 1], "The Moon and Jupiter in kendras from each other (Phaladipika's simpler form)"),
+    yg-if((yg-kendra(s[1], s[4]) || yg-kendra(asc, s[4])) && yg-any(friends) && clean, "Gaja-Kesari yoga", "Moon", append([4], friends), "Jupiter in a kendra from the lagna or the Moon, joined or aspected by a benefic, and not debilitated, combust or in an enemy's sign" + (dim ? "; the Moon is within five days of the new Moon, so it is unlikely to give its good" : "")),
     yg-if(s[0] == s[3], "Budhaditya yoga", "Sun", [0, 3], "The Sun and Mercury in one sign" + (yg-in([0, 4], yg-from(asc, s[0])) || yg-in([0, 4, 6, 10], yg-from(s[0], asc)) ? ", reaching the 1st or the 5th, where it is read at its best" : "")),
     yg-if(s[1] == s[2] || yg-from(s[1], s[2]) == 6, "Chandra-Mangala yoga", "Moon", [1, 2], "The Moon and Mars " + (s[1] == s[2] ? "in one sign" : "facing each other")),
-    yg-if(s[4] == s[7], "Guru-Chandala yoga", "Points of attention", [4, 7], "Jupiter and Rahu in one sign"),
-    yg-if(len(near) == 3, "Adhi yoga", "Moon", near, "Mercury, Jupiter and Venus in the 6th, 7th and 8th from the Moon"),
-    yg-if(yg-any(tenth), "Amala yoga", "Status", tenth, "A natural benefic in the 10th from the lagna or from the Moon"),
-    yg-if(yg-high(s, 1) && yg-good(asc, s[1]) && yg-sees(s, 4, s[1]), "Gauri yoga", "Moon", [1, 4], "The Moon in its own or exalted sign, in a kendra or a trikona, aspected by Jupiter"),
-    yg-if(yg-any(wealthy), "Su-shubha yoga", "Wealth", wealthy, "A natural benefic in the 2nd from the lagna"),
-    yg-if(yg-all(fair |> map(i => yg-in([4, 5, 6], yg-from(asc, s[i])))), "Shubha-mala yoga", "Status", fair, "Mercury, Jupiter and Venus all in the 5th, 6th and 7th from the lagna"),
-    yg-if(yg-all(fair |> map(i => yg-in([5, 7, 11], yg-from(asc, s[i])))), "Ashubha-mala yoga", "Points of attention", fair, "Mercury, Jupiter and Venus all in the 6th, 8th and 12th from the lagna")]);
+    yg-if(adhi(s[1]), "Adhi yoga", "Moon", fair, "Benefics in the 6th and 8th from the Moon" + (full(s[1]) ? " and in the 7th, its full form" : ", flanking the 7th: the lesser form")),
+    yg-if(adhi(asc), "Adhi yoga", "Lagna", fair, "Benefics in the 6th and 8th from the lagna" + (full(asc) ? " and in the 7th, its full form" : ", flanking the 7th: the lesser form")),
+    yg-if(yg-any(stainless), "Amala yoga", "Status", stainless, "An unafflicted benefic in the 10th from the lagna or from the Moon"),
+    yg-if((yg-within(hs, [5, 11]) && yg-in(hs, 5)) || (yg-within(hs, [7, 11]) && yg-in(hs, 7)), "Ashubha-mala yoga", "Points of attention", fair, "Mercury, Jupiter and Venus all in the 6th alone, the 8th alone, or the 6th or 8th with the 12th")]);
   }
   // Mahabhagya: lagna, Sun and Moon alike in odd signs by day, or in even signs by night. Day is the Sun above
   // the line of the horizon through the rising degree.
@@ -102,25 +120,32 @@ section [form.bml] {
    append(yg-if(odd && day, "Mahabhagya yoga", "Status", [0, 1], "The lagna, the Sun and the Moon all in odd signs and a birth by day: the form read for a man's chart"),
     yg-if(even && !day, "Mahabhagya yoga", "Status", [0, 1], "The lagna, the Sun and the Moon all in even signs and a birth by night: the form read for a woman's chart"));
   }
-  // Phaladipika's 24 bhava yogas: each house's lord in a supporting house (any but the 6th, 8th, 12th) and
-  // reached by a benefic, or in the 6th, 8th or 12th and reached by a malefic. "Reached" is the lord or the
-  // house it owns joined or aspected; Rahu and Ketu reach by standing there.
-  def yg-bhava-one(s, asc, h) {
-   let l = yg-lord(asc, h); let at = yg-from(asc, s[l]); let low = yg-in([5, 7, 11], at); let house = (asc + h) % 12;
-   let fair = append(yg-touchers(s, [3, 4, 5], l, s[l]), yg-touchers(s, [3, 4, 5], l, house));
-   let harsh = append(yg-touchers(s, [0, 2, 6, 7, 8], l, s[l]), yg-touchers(s, [0, 2, 6, 7, 8], l, house));
-   let lead = "The lord of the " + yg-ords()[h] + ", " + yg-names()[l] + ", stands in the " + yg-ords()[at];
-   low ? yg-if(yg-any(harsh), ["Ava", "Nissva", "Mriti", "Kuhu", "Pamara", "Harsha", "Dushkriti", "Sarala", "Nirbhagya", "Dur", "Daridra", "Vimala"][h] + " yoga", "Bhava yogas", [l],
-          lead + ", one of the 6th, 8th and 12th, and it or its house is joined or aspected by a malefic" + (yg-any(fair) ? "; a benefic reaches it too, which eases the reading" : "")) :
-         yg-if(yg-any(fair), ["Chamara", "Dhenu", "Shaurya", "Jaladhi", "Chatra", "Astra", "Kama", "Asura", "Bhagya", "Khyati", "Suparijata", "Musala"][h] + " yoga", "Bhava yogas", [l],
-          lead + ", a supporting house, and it or its house is joined or aspected by a benefic" + (yg-any(harsh) ? "; a malefic reaches it too, which tempers the reading" : ""));
+  // the twenty-four bhava yogas as Light on Life gives them (p.299-300). Auspicious: the house occupied or aspected by
+  // benefics, its lord in a kendra or kona, exalted, in its own or a friend's sign, or with or aspected by benefics, and
+  // the house not afflicted by malefics. Inauspicious: the house occupied or aspected by malefics, its lord in the 6th,
+  // 8th or 12th, debilitated, in an enemy's sign, or with or aspected by malefics, and no benefic joined with it.
+  def yg-bhava-one(s, lons, asc, h) {
+   let l = yg-lord(asc, h); let at = yg-from(asc, s[l]); let house = (asc + h) % 12; let good = yg-fair(s, lons); let bad = yg-harsh(s, lons);
+   let fairHouse = yg-touchers(s, good, 99, house); let harshHouse = yg-touchers(s, bad, 99, house);
+   let fairLord = yg-touchers(s, good, l, s[l]); let harshLord = yg-touchers(s, bad, l, s[l]);
+   let placed = yg-good(asc, s[l]) || yg-high(s, l) || yg-friend(s, l) || yg-any(fairLord);
+   let fallen = yg-in([5, 7, 11], at) || yg-debil(s, l) || yg-foe(s, l) || yg-any(harshLord);
+   let joined = yg-any(good |> filter(j => s[j] == house || (j != l && s[j] == s[l])));
+   let lead = "The " + yg-ords()[h] + " house and its lord " + yg-names()[l] + " (in the " + yg-ords()[at] + ")";
+   append(yg-if(yg-any(fairHouse) && placed && !yg-any(harshHouse), ["Chamara", "Dhenu", "Shaurya", "Jaladhi", "Chatra", "Astra", "Kama", "Asura", "Bhagya", "Khyati", "Suparijata", "Musala"][h] + " yoga", "Bhava yogas", [l],
+           lead + ": the house is occupied or aspected by benefics, the lord is well placed, and no malefic afflicts the house"),
+          yg-if(yg-any(harshHouse) && fallen && !joined, ["Ava", "Nissva", "Mriti", "Kuhu", "Pamara", "Harsha", "Dushkriti", "Sarala", "Nirbhagya", "Dur", "Daridra", "Vimala"][h] + " yoga", "Bhava yogas", [l],
+           lead + ": the house is occupied or aspected by malefics, the lord is badly placed, and no benefic is joined with them"));
   }
-  def yg-bhava(s, asc) = yg-flat(yg-run(0, 12) |> map(h => yg-bhava-one(s, asc, h)));
+  def yg-bhava(s, lons, asc) = yg-flat(yg-run(0, 12) |> map(h => yg-bhava-one(s, lons, asc, h)));
   // the lagna hemmed in: benefics, or malefics, on both sides
-  def yg-kartari(s, asc) {
-   let fair = [3, 4, 5]; let harsh = [0, 2, 6, 7, 8]; let before = (asc + 11) % 12; let after = (asc + 1) % 12;
-   append(yg-if(yg-any(yg-there(s, fair, before)) && yg-any(yg-there(s, fair, after)), "Shubha-kartari yoga", "Lagna", append(yg-there(s, fair, before), yg-there(s, fair, after)), "Benefics in both the 12th and the 2nd from the lagna"),
-    yg-if(yg-any(yg-there(s, harsh, before)) && yg-any(yg-there(s, harsh, after)), "Papa-kartari yoga", "Points of attention", append(yg-there(s, harsh, before), yg-there(s, harsh, after)), "Malefics in both the 12th and the 2nd from the lagna"));
+  def yg-kartari(s, lons, asc) {
+   let fair = yg-fair(s, lons); let harsh = yg-harsh(s, lons); let before = (asc + 11) % 12; let after = (asc + 1) % 12;
+   let fb = yg-there(s, fair, before); let fa = yg-there(s, fair, after); let hb = yg-there(s, harsh, before); let ha = yg-there(s, harsh, after);
+   let fairHit = yg-any(yg-touchers(s, harsh, 99, before)) || yg-any(yg-touchers(s, harsh, 99, after));
+   let harshEased = yg-any(yg-touchers(s, fair, 99, before)) || yg-any(yg-touchers(s, fair, 99, after));
+   append(yg-if(yg-any(fb) && yg-any(fa) && !fairHit, "Shubha-kartari yoga", "Lagna", append(fb, fa), "Benefics in both the 12th and the 2nd from the lagna, unafflicted by malefics"),
+    yg-if(yg-any(hb) && yg-any(ha) && !harshEased, "Papa-kartari yoga", "Points of attention", append(hb, ha), "Malefics in both the 12th and the 2nd from the lagna, unaspected by benefics"));
   }
 
   // ---- lords joined: raja and dhana yogas ----
@@ -140,7 +165,9 @@ section [form.bml] {
    let hits = yg-pairs(st-seven()) |> filter(p => ((yg-in(angles, p[0]) && yg-in(trines, p[1])) || (yg-in(trines, p[0]) && yg-in(angles, p[1]))) && yg-joined(s, p[0], p[1]));
    let makers = st-seven() |> filter(i => i != yg-lord(asc, 0) && yg-in([3, 6, 9] |> map(h => yg-lord(asc, h)), i) && yg-in([4, 8] |> map(h => yg-lord(asc, h)), i));
    append(hits |> map(p => ["Raja yoga (kendra and trikona lords)", "Status", p, "The lord of a kendra and the lord of a trikona, " + yg-names()[p[0]] + " and " + yg-names()[p[1]] + ", " + yg-how(s, p[0], p[1]) + yg-raja-seat(s, asc, p[0], p[1])]),
-    makers |> map(i => ["Yogakaraka", "Status", [i], yg-names()[i] + " rules both a kendra and a trikona from the lagna"]));
+    append(makers |> map(i => ["Yogakaraka", "Status", [i], yg-names()[i] + " rules both a kendra and a trikona from the lagna"]),
+     yg-flat([[8, 9], [3, 4]] |> map(p => yg-if(yg-lord(asc, p[0]) != yg-lord(asc, p[1]) && yg-from(asc, s[yg-lord(asc, p[0])]) == p[0] && yg-from(asc, s[yg-lord(asc, p[1])]) == p[1], "Raja yoga (kendra and trikona lords)", "Status", [yg-lord(asc, p[0]), yg-lord(asc, p[1])],
+      "The lord of the " + yg-ords()[p[0]] + " in the " + yg-ords()[p[0]] + " and the lord of the " + yg-ords()[p[1]] + " in the " + yg-ords()[p[1]] + ", a form Light on Life also counts")))));
   }
   def yg-dhana(s, asc) {
    let gain = [1, 10] |> map(h => yg-lord(asc, h)); let self = [0, 4, 8] |> map(h => yg-lord(asc, h));
@@ -152,7 +179,8 @@ section [form.bml] {
   // the lord of one of the 6th, 8th and 12th standing in another of them
   def yg-viparita(s, asc) {
    let hits = [5, 7, 11] |> filter(h => yg-in([5, 7, 11], yg-from(asc, s[yg-lord(asc, h)])) && yg-from(asc, s[yg-lord(asc, h)]) != h);
-   hits |> map(h => ["Viparita raja yoga", "Viparita raja", [yg-lord(asc, h)], "The lord of the " + yg-ords()[h] + ", " + yg-names()[yg-lord(asc, h)] + ", stands in the " + yg-ords()[yg-from(asc, s[yg-lord(asc, h)])] + ": the lord of one house of strain in another"]);
+   yg-if(len(hits) >= 2, "Viparita raja yoga", "Viparita raja", hits |> map(h => yg-lord(asc, h)),
+    "The lords of at least two of the 6th, 8th and 12th each stand in another of them: " + yg-join(hits |> map(h => "the " + yg-ords()[h] + " lord " + yg-names()[yg-lord(asc, h)] + " in the " + yg-ords()[yg-from(asc, s[yg-lord(asc, h)])])));
   }
   // ---- a fall cancelled ----
   def yg-angled(s, asc, j) = yg-kendra(asc, s[j]) || yg-kendra(s[1], s[j]);
@@ -175,20 +203,21 @@ section [form.bml] {
     (yg-neecha-raja(asc, s[i]) ? "; it occupies a kendra or a trikona from the lagna, which makes the cancellation a raja yoga" : "; it occupies neither a kendra nor a trikona from the lagna, so the debility is cancelled without forming a raja yoga")]);
   }
   // ---- signs exchanged ----
-  def yg-exchange-kind(asc, a, b) = yg-in([5, 7, 11], a) || yg-in([5, 7, 11], b) ? "Dainya" : a == 2 || b == 2 ? "Khala" : "Maha";
+  def yg-exchange-kind(asc, a, b) = yg-in([5, 7, 11], a) || yg-in([5, 7, 11], b) ? "Dainya-parivartana yoga" : a == 2 || b == 2 ? "Parivartana yoga" : "Maha-parivartana yoga";
   def yg-parivartana(s, asc) {
    let hits = yg-pairs(st-seven()) |> filter(p => yg-exchange(s, p[0], p[1]));
-   hits |> map(p => [yg-exchange-kind(asc, yg-from(asc, s[p[0]]), yg-from(asc, s[p[1]])) + "-parivartana yoga", "Exchange", p, yg-names()[p[0]] + " and " + yg-names()[p[1]] + " each stand in a sign the other rules"]);
+   hits |> map(p => [yg-exchange-kind(asc, yg-from(asc, s[p[0]]), yg-from(asc, s[p[1]])), "Exchange", p, yg-names()[p[0]] + " and " + yg-names()[p[1]] + " each stand in a sign the other rules"]);
   }
 
   // ---- doshas ----
   def yg-doshas(s, lons, asc) {
    let side = st-seven() |> map(i => jn-norm360(lons[i] - lons[7]) < 180.0); let risky = [0, 1, 3, 6, 7, 11];
+   let moonWith = s[1] == s[2]; let eased = yg-high(s, 2) ? "; Mars is in its own or exalted sign, which greatly modifies it and perhaps cancels it" : "";
    yg-flat([
     yg-if(yg-all(side) || yg-all(side |> map(x => !x)), "Kala-sarpa yoga", "Points of attention", [7, 8], "All seven grahas stand on one side of the line from Rahu to Ketu"),
-    yg-if(yg-in(risky, yg-from(asc, s[2])), "Kuja dosha from the lagna", "Points of attention", [2], "Mars in the 1st, 2nd, 4th, 7th, 8th or 12th from the lagna"),
-    yg-if(yg-in(risky, yg-from(s[1], s[2])), "Kuja dosha from the Moon", "Points of attention", [2], "Mars in the 1st, 2nd, 4th, 7th, 8th or 12th from the Moon"),
-    yg-if(yg-in(risky, yg-from(s[5], s[2])), "Kuja dosha from Venus", "Points of attention", [2], "Mars in the 1st, 2nd, 4th, 7th, 8th or 12th from Venus")]);
+    yg-if(!moonWith && yg-in(risky, yg-from(asc, s[2])), "Kuja dosha from the lagna", "Points of attention", [2], "Mars in the 1st, 2nd, 4th, 7th, 8th or 12th from the lagna" + eased),
+    yg-if(!moonWith && yg-in(risky, yg-from(s[1], s[2])), "Kuja dosha from the Moon", "Points of attention", [2], "Mars in the 1st, 2nd, 4th, 7th, 8th or 12th from the Moon" + eased),
+    yg-if(!moonWith && yg-in(risky, yg-from(s[5], s[2])), "Kuja dosha from Venus", "Points of attention", [2], "Mars in the 1st, 2nd, 4th, 7th, 8th or 12th from Venus" + eased)]);
   }
 
   // ---- nabhasa yogas: the shape the seven grahas make in the sky (Parashara's chapter on nabhasa yogas) ----
@@ -238,44 +267,47 @@ section [form.bml] {
   // ---- further yogas commonly taught ----
   def yg-count-in(sv, sign) = len(sv |> filter(x => x == sign));
   def yg-more(s, lons, asc) {
-   let fair = [3, 4, 5]; let asp = yg-aspects(s); let ll = yg-lord(asc, 0); let d1 = st-sign-lords()[s[ll]]; let d2 = st-sign-lords()[s[d1]]; let md = st-sign-lords()[s[1]];
-   let nav = floor(lons[1] * 0.3) % 12;
-   let l4 = yg-lord(asc, 3); let l5 = yg-lord(asc, 4); let l6 = yg-lord(asc, 5); let l9 = yg-lord(asc, 8); let l10 = yg-lord(asc, 9); let l11 = yg-lord(asc, 10);
-   let h = st-seven() |> map(i => yg-from(asc, s[i])); let sv = st-seven() |> map(i => s[i]);
-   let crowd = st-seven() |> filter(i => yg-count-in(sv, s[i]) >= 4);
-   let lit = [0, 1] |> filter(i => s[i] == s[7] || s[i] == s[8]);
+   let fair = [3, 4, 5]; let good = yg-fair(s, lons); let bad = yg-harsh(s, lons); let asp = yg-aspects(s); let ll = yg-lord(asc, 0); let d1 = st-sign-lords()[s[ll]]; let md = st-sign-lords()[s[1]];
+   let nav = i => floor(lons[i] * 0.3) % 12;
+   let l9 = yg-lord(asc, 8); let l10 = yg-lord(asc, 9);
+   let sv = st-seven() |> map(i => s[i]); let crowd = st-seven() |> filter(i => yg-count-in(sv, s[i]) >= 4);
    let strong = i => yg-high(s, i);
+   let lakshmi = strong(l9) && yg-good(asc, s[l9]) && strong(5) && yg-good(asc, s[5]);
+   let kendraGood = fair |> filter(i => yg-kendra(asc, s[i]));
+   let strongBenefic = good |> filter(i => !yg-weak(s, lons, i) && i < 7 && s[i] != asc && yg-in(asp[i], asc));
+   // strong as the book counts it for Saraswati (Einstein, Ramakrishna): exalted, own or a friend's sign, in a parivartana,
+   // a debility cancelled, or directional strength
+   let dig = i => yg-from(asc, s[i]) == [9, 3, 9, 0, 0, 3, 6][i];
+   let swapped = i => yg-any(st-seven() |> filter(j => j != i && yg-exchange(s, i, j)));
+   let lifted = i => yg-debil(s, i) && yg-any(yg-lifts(s, asc, i));
+   let able = i => yg-high(s, i) || yg-friend(s, i) || swapped(i) || lifted(i) || dig(i);
+   let saraswati = yg-all(fair |> map(i => yg-in([0, 3, 6, 9, 4, 8, 1], yg-from(asc, s[i])))) && yg-all(fair |> map(i => able(i)));
+   let trik = [5, 7, 11] |> map(h => yg-lord(asc, h)); let main = [0, 3, 8, 9] |> map(h => yg-lord(asc, h));
+   let dur = yg-all(trik |> map(i => yg-good(asc, s[i]) && !yg-weak(s, lons, i))) && yg-all(main |> map(i => yg-in([5, 7, 11], yg-from(asc, s[i])) && yg-weak(s, lons, i)));
+   let durReversed = yg-all(trik |> map(i => yg-weak(s, lons, i))) && yg-all(main |> map(i => yg-good(asc, s[i]) && yg-high(s, i)));
+   let srikantha = yg-all([ll, 0, 1] |> map(i => yg-good(asc, s[i]) && (yg-high(s, i) || yg-friend(s, i))));
+   let satSees = yg-in([6, 2, 9] |> map(o => (nav(6) + o) % 12), nav(1));
    yg-flat([
-    yg-if(l9 != l10 && yg-joined(s, l9, l10), "Dharma-karmadhipati yoga (9th and 10th)", "Status", [l9, l10], "The lords of the 9th and the 10th, the foremost pair of a trikona and a kendra, " + yg-names()[l9] + " and " + yg-names()[l10] + ", " + yg-how(s, l9, l10)),
-    yg-if(strong(l9) && yg-in([0, 3, 6, 9, 4, 8], yg-from(asc, s[l9])), "Lakshmi yoga", "Wealth", [l9], "The lord of the 9th, " + yg-names()[l9] + ", in its own or exalted sign, in a kendra or a trikona"),
-    yg-if(yg-all(fair |> map(i => yg-in([2, 5, 9, 10], yg-from(asc, s[i])))) || yg-all(fair |> map(i => yg-in([2, 5, 9, 10], yg-from(s[1], s[i])))), "Vasumati yoga", "Wealth", fair, "Mercury, Jupiter and Venus all in the 3rd, 6th, 10th or 11th from the lagna or from the Moon"),
-    yg-if(l9 != 5 && strong(l9) && yg-good(asc, s[l9]) && strong(5) && yg-good(asc, s[5]), "Maha-Lakshmi yoga", "Wealth", [l9, 5], "The lord of the 9th, " + yg-names()[l9] + ", and Venus each in their own or exalted sign, in a kendra or a trikona"),
-    yg-if(yg-all(fair |> map(i => yg-in([0, 3, 6, 9, 4, 8, 1], yg-from(asc, s[i])))), "Saraswati yoga", "Learning", fair, "Mercury, Jupiter and Venus in kendras, trikonas or the 2nd" + (strong(4) ? ", with Jupiter in its own or exalted sign, its full form" : "; Jupiter in its own or exalted sign would make it full")),
-    yg-if(len(fair |> filter(i => yg-from(asc, s[i]) >= 5 && yg-from(asc, s[i]) <= 7)) == 3, "Lagnadhi yoga", "Lagna", fair, "Mercury, Jupiter and Venus in the 6th, 7th and 8th from the lagna"),
-    yg-if(yg-any(fair |> filter(i => yg-kendra(asc, s[i]))) && !yg-any([0, 2, 6, 7, 8] |> filter(i => yg-in([5, 7], yg-from(asc, s[i])))), "Parvata yoga (benefics in kendras)", "Lagna", fair |> filter(i => yg-kendra(asc, s[i])), "A benefic in a kendra from the lagna, and no malefic in the 6th or the 8th"),
-    yg-if(ll != 4 && st-exalted()[ll] == s[ll] && yg-kendra(asc, s[ll]) && yg-in(asp[4], s[ll]), "Chamara yoga (lagna lord exalted)", "Lagna", [ll, 4], "The lord of the lagna exalted in a kendra, aspected by Jupiter"),
-    yg-if(l4 != l9 && yg-kendra(s[l4], s[l9]), "Kahala yoga (4th and 9th lords)", "Status", [l4, l9], "The lords of the 4th and the 9th, " + yg-names()[l4] + " and " + yg-names()[l9] + ", in kendras from each other"),
-    yg-if(l5 != l6 && yg-kendra(s[l5], s[l6]), "Shankha yoga", "Status", [l5, l6], "The lords of the 5th and the 6th, " + yg-names()[l5] + " and " + yg-names()[l6] + ", in kendras from each other"),
-    yg-if(yg-all([0, 3, 6, 9] |> map(k => yg-in(h, k))), "Chatussagara yoga", "Status", [], "A graha in each of the four kendras from the lagna"),
-    yg-if(s[4] == s[2] || yg-from(s[4], s[2]) == 6, "Guru-Mangala yoga", "Status", [4, 2], "Jupiter and Mars together or facing each other"),
-    yg-if(strong(d1) && yg-good(asc, s[d1]), "Parvata yoga", "Lagna", [d1], "The lord of the sign the lagna lord stands in, " + yg-names()[d1] + ", in its own or exalted sign, in a kendra or a trikona"),
-    yg-if(strong(d2) && yg-good(asc, s[d2]), "Kahala yoga", "Status", [d2], "Two steps of lordship from the lagna lord lead to " + yg-names()[d2] + ", in its own or exalted sign, in a kendra or a trikona"),
-    yg-if(s[md] == s[ll] && (yg-kendra(asc, s[ll]) || st-natural()[ll][st-sign-lords()[s[ll]]] > 0) && yg-any(fair |> filter(j => yg-touch(s, j, asc))), "Pushkala yoga", "Status", [md, ll], "The lord of the Moon's sign with the lagna lord in a kendra or a friend's sign, and a benefic joining or aspecting the lagna"),
-    yg-if(yg-all([5, 7, 11] |> map(k => yg-good(asc, s[yg-lord(asc, k)]))) && yg-all([0, 3, 8, 9] |> map(k => yg-in([5, 7, 11], yg-from(asc, s[yg-lord(asc, k)])))), "Dur yoga (the lords reversed)", "Points of attention", [], "The lords of the 6th, 8th and 12th in kendras or trikonas, and the lords of the 1st, 4th, 9th and 10th in the 6th, 8th or 12th"),
-    yg-if((nav == 0 || nav == 7) && yg-touch(s, 6, s[1]), "Pravrajya yoga (Moon and Saturn)", "Vocation", [1, 6], "The Moon in a navamsa of Mars, joined or aspected by Saturn"),
+    yg-if(l9 != l10 && yg-joined(s, l9, l10), "Dharma-karmadhipati yoga (9th and 10th)", "Status", [l9, l10], "The lords of the 9th and the 10th, the strongest pair of a kona and a kendra, " + yg-names()[l9] + " and " + yg-names()[l10] + ", " + yg-how(s, l9, l10)),
+    yg-if(lakshmi, "Lakshmi yoga", "Wealth", l9 == 5 ? [5] : [l9, 5], l9 == 5 ? "Venus, lord of the 9th, in its own or exalted sign in a kendra or a kona" : "The lord of the 9th, " + yg-names()[l9] + ", and Venus each in their own or exalted sign, in a kendra or a kona"),
+    yg-if(yg-all(fair |> map(i => yg-in([2, 5, 9, 10], yg-from(asc, s[i])))) || yg-all(fair |> map(i => yg-in([2, 5, 9, 10], yg-from(s[1], s[i])))), "Vasumat yoga", "Wealth", fair, "Mercury, Jupiter and Venus all in the upachaya houses (3rd, 6th, 10th, 11th) from the lagna or from the Moon"),
+    yg-if(saraswati, "Saraswati yoga", "Learning", fair, "Mercury, Jupiter and Venus in kendras, konas or the 2nd, all three strong (by dignity, exchange, a cancelled debility or directional strength)" + (yg-high(s, 4) ? ", Jupiter above all" : "")),
+    yg-if(yg-any(kendraGood) && !yg-any(bad |> filter(i => yg-in([6, 7], yg-from(asc, s[i])))), "Parvata yoga (benefics in kendras)", "Lagna", kendraGood, "Benefics in the kendras, with the 7th and 8th empty or holding only benefics"),
+    yg-if(yg-own(d1, s[d1]) && yg-good(asc, s[d1]), "Parvata yoga", "Lagna", [d1], "The dispositor of the lagna lord, " + yg-names()[d1] + ", in its own sign, in a kendra or a kona"),
+    yg-if(md != ll && s[md] == s[ll] && yg-kendra(asc, s[ll]) && yg-firm(s, lons, md) && yg-any(strongBenefic), "Pushkala yoga", "Status", append([md, ll], strongBenefic), "The Moon's dispositor with the lagna lord in a kendra, in a sign where it is strong, and a strong benefic aspecting the lagna"),
+    yg-if(dur, "Dur yoga (the lords reversed)", "Points of attention", [], "The lords of the 6th, 8th and 12th strong in kendras or konas, and the lords of the 1st, 4th, 9th and 10th weak or combust in the 6th, 8th or 12th"),
+    yg-if(durReversed, "Dur yoga reversed", "Status", [], "The lords of the 6th, 8th and 12th weak or combust, and the lords of the 1st, 4th, 9th and 10th strong in kendras or konas"),
+    yg-if(srikantha, "Srikantha yoga", "Vocation", [ll, 0, 1], "The lagna lord, the Sun and the Moon in kendras or konas, each in its exaltation, own or a friend's sign (Phaladipika 6:28)"),
+    yg-if((nav(1) == 0 || nav(1) == 7) && satSees, "Pravrajya yoga (Moon and Saturn)", "Vocation", [1, 6], "In the navamsha, the Moon in a sign of Mars, aspected by Saturn"),
     yg-if(yg-any(crowd), "Pravrajya yoga", "Vocation", crowd, "Four or more grahas in one sign: a life gathered around one calling"),
-    yg-if(yg-in([5, 7, 11], yg-from(s[4], s[1])) && !yg-kendra(asc, s[1]), "Shakata yoga", "Points of attention", [1, 4], "The Moon in the 6th, 8th or 12th from Jupiter, and not in a kendra from the lagna"),
-    yg-if(yg-any(lit), "Grahana yoga", "Points of attention", lit, "The Sun or the Moon in one sign with Rahu or Ketu"),
-    yg-if(s[2] == s[7], "Angaraka yoga", "Points of attention", [2, 7], "Mars and Rahu in one sign"),
-    yg-if(s[6] == s[7], "Shrapit yoga", "Points of attention", [6, 7], "Saturn and Rahu in one sign"),
-    yg-if(s[6] == s[1], "Visha yoga", "Points of attention", [6, 1], "Saturn and the Moon in one sign")]);
+    yg-if(yg-in([5, 7, 11], yg-from(s[4], s[1])) && !yg-kendra(asc, s[1]), "Shakata yoga", "Points of attention", [1, 4], "The Moon in the 6th, 8th or 12th from Jupiter, and not in a kendra from the lagna")]);
   }
 
   // lagna is the rising degree, 0 to 360
   def yg-yogas-at(s, lons, lagna) = yg-read(s, lons, floor(lagna / 30.0), lagna);
   def yg-yogas(s, lons, asc) = yg-read(s, lons, asc, asc * 30.0 + 15.0);
   def yg-read(s, lons, asc, lagna) = yg-flat([yg-mahapurusha(s, asc), yg-raja(s, asc), yg-dhana(s, asc), yg-viparita(s, asc), yg-parivartana(s, asc),
-   yg-simple(s, lons, asc), yg-bhagya(s, lons, lagna), yg-more(s, lons, asc), yg-lunar(s, asc), yg-solar(s), yg-kartari(s, asc), yg-nabhasa(s, asc), yg-neecha(s, asc), yg-doshas(s, lons, asc), yg-bhava(s, asc)]);
+   yg-simple(s, lons, asc), yg-bhagya(s, lons, lagna), yg-more(s, lons, asc), yg-lunar(s, asc), yg-solar(s), yg-kartari(s, lons, asc), yg-neecha(s, asc), yg-doshas(s, lons, asc), yg-bhava(s, lons, asc)]);
  }
  0;
 }

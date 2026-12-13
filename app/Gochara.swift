@@ -54,7 +54,7 @@ extension Lore {
         let host = natural[code]?[Chart.signLords[sign]] ?? 0
         return host > 0 ? "in a friend's sign, \(Names.rashi(sign))" : host < 0 ? "in an enemy's sign, \(Names.rashi(sign))" : nil
     }
-    static let gocharaMethod = "Counted from the birth Moon. Jupiter over the Moon itself is read as mixed: warmth and visibility, with the classical caution against overreach and expense. Each graha is also weighed by the sign it passes: exalted, own or a friend's sign helps it, an enemy's or debilitation strains it. For Jupiter, Saturn, Rahu and Ketu the place counted from the lagna is set beside the count from the Moon: the Moon shows how a passage is felt, the lagna what it does in outer life. A graha in a favourable place gives its good unless another graha stands in that place's vedha, which cancels it; the Sun and Saturn do not cancel each other, nor the Moon and Mercury; Rahu and Ketu, always opposite, are not counted against each other. The Sun and Mars give in the first third of a sign, Jupiter and Venus in the middle third, the Moon and Saturn in the last, Mercury and the nodes throughout (Phaladipika 26). Light on Life counts transits from the lagna first and gives this as the second way."
+    static let gocharaMethod = "Light on Life prefers the count from the lagna, read first above; the gochara count below is from the birth Moon. Jupiter over the Moon itself is read as mixed: warmth and visibility, with the classical caution against overreach and expense. Each graha is also weighed by the sign it passes: exalted, own or a friend's sign helps it, an enemy's or debilitation strains it. For Jupiter, Saturn, Rahu and Ketu the place counted from the lagna is set beside the count from the Moon: the Moon shows how a passage is felt, the lagna what it does in outer life. A graha in a favourable place gives its good unless another graha stands in that place's vedha, which cancels it; the Sun and Saturn do not cancel each other, nor the Moon and Mercury; Rahu and Ketu, always opposite, are not counted against each other. The Sun and Mars give in the first third of a sign, Jupiter and Venus in the middle third, the Moon and Saturn in the last, Mercury and the nodes throughout (Phaladipika 26). Light on Life counts transits from the lagna first and gives this as the second way."
 }
 
 extension Chart {
@@ -179,8 +179,26 @@ struct GocharaCard: View {
             if let sky = store.sky {
                 let rows = natal.gochara(sky: sky)
                 let tone = { (t: Int?) -> AnyShapeStyle in t.map { $0 > 0 ? AnyShapeStyle(Ink.jade) : $0 < 0 ? AnyShapeStyle(Ink.ochre) : AnyShapeStyle(.secondary) } ?? AnyShapeStyle(.secondary) }
-                // the two counts, one table each, the Moon first as the gochara tradition reads it
-                band("Counted from the Moon · how it is felt")
+                // the two counts, one table each, the lagna first, as Light on Life prefers
+                band("Counted from the lagna · what happens")
+                ScrollView(.horizontal) {
+                    VStack(alignment: .leading, spacing: 3) {
+                        header([("Graha", 84), ("House", 64), ("Matters", 110), ("Place", 220)])
+                        ForEach(rows) { row in
+                            HStack(spacing: 0) {
+                                Text(Names.lords[row.id] ?? row.id).fontWeight(.medium).foregroundStyle(Tint.graha(row.id)).frame(width: 84, alignment: .leading)
+                                Text(Chart.ordinal(row.fromLagna)).frame(width: 64, alignment: .leading)
+                                Text(Lore.houseNames[row.fromLagna - 1]).frame(width: 110, alignment: .leading)
+                                Text(lagnaPlace(row)).foregroundStyle(tone(row.lagnaTone)).frame(width: 220, alignment: .leading)
+                            }
+                            .contentShape(Rectangle())
+                            .onTapGesture { store.pick = .graha(row.id) }
+                            .help(natal.lagnaWords(row))
+                        }
+                    }
+                    .monospacedDigit()
+                }
+                band("Counted from the Moon · how it is felt").padding(.top, 8)
                 ScrollView(.horizontal) {
                     VStack(alignment: .leading, spacing: 3) {
                         header([("Graha", 84), ("Sign", 76), ("House", 64), ("Place", 96), ("Vedha", 190), ("Gives in", 150)])
@@ -202,24 +220,6 @@ struct GocharaCard: View {
                     }
                     .monospacedDigit()
                 }
-                band("Counted from the lagna · what happens").padding(.top, 8)
-                ScrollView(.horizontal) {
-                    VStack(alignment: .leading, spacing: 3) {
-                        header([("Graha", 84), ("House", 64), ("Matters", 110), ("Place", 220)])
-                        ForEach(rows) { row in
-                            HStack(spacing: 0) {
-                                Text(Names.lords[row.id] ?? row.id).fontWeight(.medium).foregroundStyle(Tint.graha(row.id)).frame(width: 84, alignment: .leading)
-                                Text(Chart.ordinal(row.fromLagna)).frame(width: 64, alignment: .leading)
-                                Text(Lore.houseNames[row.fromLagna - 1]).frame(width: 110, alignment: .leading)
-                                Text(lagnaPlace(row)).foregroundStyle(tone(row.lagnaTone)).frame(width: 220, alignment: .leading)
-                            }
-                            .contentShape(Rectangle())
-                            .onTapGesture { store.pick = .graha(row.id) }
-                            .help(natal.lagnaWords(row))
-                        }
-                    }
-                    .monospacedDigit()
-                }
                 if store.showHelp { Text(Lore.gocharaMethod).font(.footnote).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
                 Text(Lore.balance).font(.footnote).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             } else {
@@ -233,7 +233,7 @@ struct GocharaCard: View {
 }
 
 extension Report {
-    /// The transit page in words: the running period's lords in transit, Jupiter and Saturn, and the count from the Moon.
+    /// The transit page in words: the running period's lords in transit, Jupiter and Saturn, then the count from the lagna and from the Moon.
     func transitReadPage(_ sky: Chart) -> (Int) -> AnyView {
         { number in
             let running = Vimshottari.running(at: sky.jd, in: self.chart.dasha, depth: 2), roles = ["mahadasha", "antardasha"]
@@ -263,10 +263,10 @@ extension Report {
                             }.padding(.leading, 10)
                         }
                     }
-                    head("Every graha counted from the Moon (gochara)").padding(.top, 3)
-                    ForEach(self.chart.gochara(sky: sky)) { row in Text("· " + self.chart.gocharaWords(row, sky: sky)).font(Ink.times(10.2)).fixedSize(horizontal: false, vertical: true) }
                     head("Every graha counted from the lagna").padding(.top, 3)
                     ForEach(self.chart.gochara(sky: sky)) { row in Text("· " + self.chart.lagnaWords(row)).font(Ink.times(10.2)).fixedSize(horizontal: false, vertical: true) }
+                    head("Every graha counted from the Moon (gochara)").padding(.top, 3)
+                    ForEach(self.chart.gochara(sky: sky)) { row in Text("· " + self.chart.gocharaWords(row, sky: sky)).font(Ink.times(10.2)).fixedSize(horizontal: false, vertical: true) }
                     Text(Lore.gocharaMethod).font(Ink.times(9.6)).italic().fixedSize(horizontal: false, vertical: true).padding(.top, 3)
                     Text(Lore.balance).font(Ink.times(10)).italic().fixedSize(horizontal: false, vertical: true)
                 }

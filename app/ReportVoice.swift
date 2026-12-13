@@ -136,7 +136,7 @@ extension Report {
         let line = { (head: String, rest: String) in (Text(head).bold() + Text("  " + rest)).font(Ink.times(10.8)).fixedSize(horizontal: false, vertical: true) }
         let how: String = found.byLord
             ? "No graha stands in \(Names.rashi(found.sign)) in the navamsa, so its lord, \(name(found.grahas[0])), shows the Ishta Devata."
-            : "In the navamsa \(found.grahas.map(name).joined(separator: " and ")) stand\(found.grahas.count == 1 ? "s" : "") in \(Names.rashi(found.sign)), and so show\(found.grahas.count == 1 ? "s" : "") the Ishta Devata." + (found.grahas.count > 1 ? " Where more than one graha stands there, the strongest is followed first; each is given below." : "")
+            : found.also.isEmpty ? "In the navamsa \(name(found.grahas[0])) stands in \(Names.rashi(found.sign)), and so shows the Ishta Devata." : "In the navamsa \(Varsha.list(([found.grahas[0]] + found.also).map(name))) stand in \(Names.rashi(found.sign)); \(found.why)."
         return page(number, title: "Jaimini") {
             title("Jaimini: Ishta Devata", y: 76)
             rule(x: 65, y: 95, width: 468)

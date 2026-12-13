@@ -43,7 +43,7 @@ enum Catalog {
            CardInfo(id: "dasha-sequence", title: "Dasha sequence", keywords: "dasha sequence list dates age shri jyoti star mahadasha antardasha pratyantardasha sookshma prana levels", wide: true),
            CardInfo(id: "dashas", title: "Vimshottari periods", keywords: "dasha list mahadasha antardasha pratyantardasha sookshma", wide: true),
            CardInfo(id: "panchanga", title: "Panchanga: the five limbs of the day", keywords: "panchanga vara weekday hora tithi karana yoga nakshatra gandanta day", wide: true),
-           CardInfo(id: "gochara", title: "Transits from the Moon and from the lagna", keywords: "gochara vedha moon chandra lagna transit favourable houses counted both", wide: true),
+           CardInfo(id: "gochara", title: "Transits from the lagna and from the Moon", keywords: "gochara vedha moon chandra lagna transit favourable houses counted both", wide: true),
            CardInfo(id: "dina", title: "The day now: five limbs", keywords: "panchanga today muhurta tithi vara hora nakshatra karana yoga now choose time", wide: true),
            CardInfo(id: "transit-dates", title: "Transit dates", keywords: "gochara ingress station retrograde sade sati exact dates events", wide: true),
            CardInfo(id: "bala-sky", title: "The sky at birth: Moon, eclipse, retrogression, combustion, war", keywords: "moon full new waxing waning dark bright eclipse lunar solar retrograde combust planetary war graha yuddha", wide: true),

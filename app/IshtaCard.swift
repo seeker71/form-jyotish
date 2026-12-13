@@ -24,7 +24,7 @@ struct IshtaDevataCard: View {
     var body: some View {
         let found = chart.ishta, ak = chart.jaimini.karakas.first ?? ""
         VStack(alignment: .leading, spacing: 10) {
-            Text("The Ishta Devata is the form of the divine a person is most naturally drawn to: the one who guides the soul toward freedom. It is found from the atmakaraka: \(name(ak)) is the atmakaraka here, its navamsa sign (the karakamsa) is \(Names.rashi(chart.jaimini.karakamsa)), and the sign twelfth from it is \(Names.rashi(found.sign)). \(found.byLord ? "No graha stands there in the navamsa, so its lord \(name(found.grahas.first ?? "")) names the deity." : "\(found.grahas.map(name).joined(separator: " and ")) \(found.grahas.count == 1 ? "stands" : "stand") there in the navamsa and \(found.grahas.count == 1 ? "names" : "name") the deity.")")
+            Text("The Ishta Devata is the form of the divine a person is most naturally drawn to: the one who guides the soul toward freedom. It is found from the atmakaraka: \(name(ak)) is the atmakaraka here, its navamsa sign (the karakamsa) is \(Names.rashi(chart.jaimini.karakamsa)), and the sign twelfth from it is \(Names.rashi(found.sign)). \(found.byLord ? "No graha stands there in the navamsa, so its lord \(name(found.grahas.first ?? "")) names the deity." : found.also.isEmpty ? "\(name(found.grahas[0])) stands there in the navamsa and names the deity." : "\(Varsha.list(([found.grahas[0]] + found.also).map(name))) stand there in the navamsa; \(found.why).")")
                 .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             ForEach(found.grahas, id: \.self) { code in
                 if let d = Lore.ishtaDevata[code] {

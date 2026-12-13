@@ -57,11 +57,31 @@ extension Lore {
 }
 
 extension Chart {
-    /// The sign twelfth from the karakamsa in the navamsa, the grahas that stand in it there, and whether the
-    /// reading had to go to that sign's lord because the sign is empty.
-    var ishta: (sign: Int, grahas: [String], byLord: Bool) {
+    /// The sign twelfth from the karakamsa in the navamsa, the graha that names the Ishta Devata, whether the reading
+    /// had to go to that sign's lord because the sign is empty, and the others that stand there too. Where more than
+    /// one graha stands there, the strongest names the deity: dignity in the navamsa first, then the graha's
+    /// condition in the birth chart, then a kendra or kona from the lagna.
+    var ishta: (sign: Int, grahas: [String], byLord: Bool, also: [String], why: String) {
         let sign = (jaimini.karakamsa + 11) % 12
         let there = grahas.filter { $0.navamsa == sign && Lore.ishtaDevata[$0.id] != nil }.map(\.id)
-        return there.isEmpty ? (sign, [Chart.signLords[sign]], true) : (sign, there, false)
+        guard !there.isEmpty else { return (sign, [Chart.signLords[sign]], true, [], "") }
+        let ranked = there.sorted { ishtaStrength($0).score > ishtaStrength($1).score }
+        let first = ranked[0], why = ishtaStrength(first).words
+        return (sign, [first], false, Array(ranked.dropFirst()), ranked.count > 1 ? "\(Names.lords[first] ?? first) is the strongest of them\(why.isEmpty ? "" : " (\(why))"), so it names the deity" : "")
+    }
+
+    /// how strong a graha is for naming the Ishta Devata, with the reasons in words
+    func ishtaStrength(_ code: String) -> (score: Int, words: String) {
+        guard let g = graha(code) else { return (0, "") }
+        var score = 0, words: [String] = []
+        if Lore.exalted[code] == g.navamsa { score += 6; words.append("exalted in the navamsa") }
+        else if Chart.signLords[g.navamsa] == code { score += 4; words.append("in its own sign in the navamsa") }
+        else if let e = Lore.exalted[code], (e + 6) % 12 == g.navamsa { score -= 6; words.append("debilitated in the navamsa") }
+        let birth = condition(code)
+        score += birth.rank
+        if ["Exalt.", "Own", "Debil."].contains(g.status) || g.combust == true { words.append(birth.words + " at birth") }
+        let h = house(ofSign: g.sign)
+        if [1, 4, 7, 10, 5, 9].contains(h) { score += 1; words.append("in the \(Chart.ordinal(h)) house") }
+        return (score, words.joined(separator: ", "))
     }
 }
