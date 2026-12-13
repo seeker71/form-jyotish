@@ -68,8 +68,8 @@ struct AspectTable: View {
         ScrollView(.horizontal) {
             VStack(alignment: .leading, spacing: 1) {
                 PickRow(pick: nil, cells: zip(["Graha", "Aspects the signs", "And the grahas there"], widths).map { ($0, $1) }, header: true)
-                ForEach(Array(chart.grahas.prefix(7).enumerated()), id: \.element.id) { index, g in
-                    let signs = chart.aspects[index]
+                ForEach(chart.grahas.filter { $0.id != "Ur" && $0.id != "Ne" && $0.id != "Pl" }) { g in
+                    let signs = chart.aspectedSigns(by: g.id)
                     let seen = (chart.grahas + chart.outer).filter { signs.contains($0.sign) }.map(\.id)
                     PickRow(pick: .graha(g.id), cells: zip([g.name, signs.map { Names.rashi($0) }.joined(separator: ", "), seen.isEmpty ? "none" : seen.joined(separator: ", ")], widths).map { ($0, $1) },
                             tint: Tint.graha(g.id), retro: g.retro)

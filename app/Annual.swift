@@ -182,7 +182,7 @@ struct AnnualCard: View {
                         }
                         Text("The year's Bhrigu point, midway between the year's Moon and Rahu, stands at \(Names.dms(year.bhrigu.deg)) \(Names.rashi(year.bhrigu.sign)), the \(Chart.ordinal(year.house(ofSign: year.bhrigu.sign))) house of the year and the \(Chart.ordinal(chart.house(ofSign: year.bhrigu.sign))) of the birth. The birth chart's own Bhrigu point, in \(Names.rashi(chart.bhrigu.sign)), falls in the \(Chart.ordinal(year.house(ofSign: chart.bhrigu.sign))) house of the year.")
                             .fixedSize(horizontal: false, vertical: true)
-                        Text("Muntha is the birth lagna carried forward one sign for each year of life. The house it falls in names where the year's attention gathers: \(Lore.houses[house - 1]). \([6, 8, 12].contains(house) ? "In the \(Chart.ordinal(house)) it is read as a year that works through \(house == 6 ? "service and effort" : house == 8 ? "depth and renewal" : "release and rest")." : "")")
+                        Text("Muntha is the birth lagna carried forward one sign for each year of life. The house it falls in names where the year's attention gathers: \(Lore.houses[house - 1]). \([6, 8, 12].contains(house) ? "In the \(Chart.ordinal(house)) it is read as a year that works through \(house == 6 ? "service and effort, and can bring loss" : house == 8 ? "renewal and surrender, and can bring loss" : "release, surrender and loss")." : "")")
                             .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                     }
                 }

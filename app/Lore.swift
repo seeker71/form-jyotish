@@ -10,13 +10,13 @@ enum Lore {
         "effort: courage, younger siblings, skills, short journeys",
         "home: mother, land, vehicles, inner peace",
         "creation: children, intelligence, learning, past merit",
-        "service and repair: work, health routines, debts cleared, opponents met",
+        "service and repair: work, health routines, debts cleared, opponents met, and the loss they can cost",
         "the other: marriage, partnership, trade",
-        "depth and renewal: longevity, change, the hidden, shared resources",
+        "depth, renewal and surrender: longevity, change, the hidden, shared resources, loss",
         "fortune: dharma, father, teachers, long journeys",
         "action: career, standing, authority",
         "gains: income, elder siblings, friends, fulfilment",
-        "release: giving, rest, retreat, distant places, liberation",
+        "release and loss: giving, expense, rest, retreat, distant places, surrender, liberation",
     ]
     static let houseNames = ["Self", "Resources", "Effort", "Home", "Creation", "Service", "The other", "Renewal", "Fortune", "Action", "Gains", "Release"]
 
@@ -116,9 +116,14 @@ extension Chart {
         supports += light.supports; strains += light.strains
         if [1, 4, 7, 10].contains(house) { supports.append("In a kendra, the \(Chart.ordinal(house)) house") }
         else if [5, 9].contains(house) { supports.append("In a trikona, the \(Chart.ordinal(house)) house") }
-        else if [6, 8, 12].contains(house) { strains.append("In a dusthana, the \(Chart.ordinal(house)): it works through \(house == 6 ? "service and effort" : house == 8 ? "depth and renewal" : "release")" + (g.status == "Own" ? "; in its own sign there, its matters are only slightly held back" : "")) }
+        else if [6, 8, 12].contains(house) { strains.append("In a dusthana, the \(Chart.ordinal(house)): it works through \(house == 6 ? "service and effort, and it can bring loss" : house == 8 ? "renewal and surrender, and it can bring loss" : "release, surrender and loss")" + (g.status == "Own" ? "; in its own sign there, its matters are only slightly held back" : "")) }
         if [3, 6, 10, 11].contains(house) { supports.append("In an upachaya house: what it signifies " + (house < 10 ? "starts slowly and eases with time" : "is good from the outset and grows with time")) }
         if g.navamsa == g.sign { supports.append("Vargottama: the same sign in the navamsa") }
+        // Light on Life calls Shadbala "a tried and true method" and uses it in its example charts, though it does not teach the arithmetic
+        if let index {
+            let ratio = strengthRatio(index)
+            if ratio >= 1 { supports.append(String(format: "Shadbala %.2f times what is required", ratio)) } else { strains.append(String(format: "Shadbala %.2f of what is required", ratio)) }
+        }
         if let standing = navamsaStanding(g) {
             if standing.helps { supports.append("In the navamsa: \(standing.word), in \(Names.rashi(g.navamsa))") }
             else { strains.append("In the navamsa: \(standing.word), in \(Names.rashi(g.navamsa)): its promise asks for inner work") }
@@ -191,6 +196,12 @@ extension Chart {
         var marked: [String] = []
         for g in high + low + back + burnt where !marked.contains(g.id) { marked.append(g.id) }
         lines.append(GlanceLine(heading: "Condition of the grahas", words: condition, grahas: marked))
+        let ranked = seven.indices.sorted { strengthRatio($0) > strengthRatio($1) }
+        if let first = ranked.first, let last = ranked.last {
+            lines.append(GlanceLine(heading: "Strength", words: String(format: "By shadbala %@ is strongest at %.2f times what is required, and %@ has the most to build at %.2f.",
+                                                                       name(seven[first].id), strengthRatio(first), name(seven[last].id), strengthRatio(last)),
+                                    grahas: [seven[first].id, seven[last].id], workspace: "Strength"))
+        }
         lines.append(GlanceLine(heading: "Yogas", words: yogas.isEmpty ? "None of the yogas the app knows is formed." : "\(yogas.count) \(yogas.count == 1 ? "yoga is" : "yogas are") formed in this chart.", workspace: "Yogas"))
         let running = Vimshottari.running(at: day, in: dasha, depth: 2)
         if running.count == 2 {

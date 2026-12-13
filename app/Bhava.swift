@@ -118,7 +118,7 @@ extension Chart {
         if [1, 4, 7, 10, 5, 9].contains(house) { limb.supports.append("Placed in the \(Chart.ordinal(house)), \([5, 9].contains(house) ? "a trikona" : "a kendra")") }
         else if [6, 8, 12].contains(house) {
             if own { limb.supports.append("In the \(Chart.ordinal(house)), yet in its own sign, which holds it") }
-            else { limb.strains.append("Placed in the \(Chart.ordinal(house)), a dusthana: it works through \(house == 6 ? "service and effort" : house == 8 ? "depth and renewal" : "release")") }
+            else { limb.strains.append("Placed in the \(Chart.ordinal(house)), a dusthana: it works through \(house == 6 ? "service and effort, and it can bring loss" : house == 8 ? "renewal and surrender, and it can bring loss" : "release, surrender and loss")") }
         }
         if g.retro && !["Ra", "Ke"].contains(g.id) { limb.supports.append("Retrograde: strong in whatever it indicates") }
         if inMulatrikona(g) { limb.supports.append("In its mulatrikona: very strong for good") }

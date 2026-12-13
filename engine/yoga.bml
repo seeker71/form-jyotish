@@ -32,8 +32,9 @@ section [form.bml] {
   // an angle or a trine from a sign; a graha in its own or exalted sign
   def yg-good(ref, sign) = yg-in([0, 3, 6, 9, 4, 8], yg-from(ref, sign));
   def yg-high(s, i) = yg-own(i, s[i]) || st-exalted()[i] == s[i];
-  // graha j reaches a sign: it stands there, or (one of the seven) aspects it in full
-  def yg-sees(s, j, sign) = j < 7 ? yg-in(yg-offsets(j) |> map(o => (s[j] + o) % 12), sign) : false;
+  // graha j reaches a sign: it stands there, or aspects it in full
+  // Rahu and Ketu cast the 7th aspect, as Light on Life reads them in its examples
+  def yg-sees(s, j, sign) = yg-in(yg-offsets(j) |> map(o => (s[j] + o) % 12), sign);
   def yg-touch(s, j, sign) = s[j] == sign || yg-sees(s, j, sign);
   def yg-touchers(s, who, i, sign) = who |> filter(j => j != i && yg-touch(s, j, sign));
   def yg-arc(a, b) = jn-norm360(a - b) > 180.0 ? 360.0 - jn-norm360(a - b) : jn-norm360(a - b);

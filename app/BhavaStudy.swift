@@ -33,7 +33,7 @@ extension Lore {
         var list: [(String, String)] = []
         if [1, 4, 7, 10].contains(house) { list.append(("Kendra", "one of houses 1, 4, 7 and 10, a place of action where grahas act strongly")) }
         if [1, 5, 9].contains(house) { list.append(("Trikona", "one of houses 1, 5 and 9, a place of merit and opportunity")) }
-        if [6, 8, 12].contains(house) { list.append(("Trik", "one of the three places of difficulty, where capacity is built through effort" + (house == 8 ? ", depth and renewal" : house == 12 ? " and letting go" : ""))) }
+        if [6, 8, 12].contains(house) { list.append(("Trik", "one of the three places of difficulty, where capacity is built through effort" + (house == 6 ? ", service, and at times loss" : house == 8 ? ", renewal and surrender, and at times loss" : ", release, surrender and loss"))) }
         if house == 3 { list.append(("Dusthana", "a place of difficulty, the mildest of the four (3, 6, 8, 12)")) }
         if [2, 7].contains(house) { list.append(("Maraka", "a place that bears on the close of the life span")) }
         if [3, 6, 10, 11].contains(house) { list.append(("Upachaya", "a place of improvement: results " + (house < 10 ? "start slowly and ease with time" : "are good and grow with time"))) }

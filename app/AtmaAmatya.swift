@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// The atmakaraka (the soul's significator) and the amatyakaraka (its minister, the work through which it
-/// is served): which graha takes each role in this chart, the qualities it brings, and the purpose it sets.
+/// The atmakaraka (the significator of soul) and the amatyakaraka (the significator of mind, as Light on Life
+/// names it): which graha takes each role in this chart, the qualities it brings, and the purpose it sets.
 struct AtmaAmatyaCard: View {
     @EnvironmentObject var store: Store
     let chart: Chart
@@ -16,15 +16,15 @@ struct AtmaAmatyaCard: View {
         "Ve": ("Love, charm, a sense of beauty and enjoyment of life.", "To learn pure love: balancing desire and pleasure with devotion, and finding beauty that does not bind."),
         "Sa": ("Endurance, discipline, seriousness and a deep sense of duty.", "To learn patience and acceptance: serving others, carrying responsibility, and meeting hardship without bitterness."),
     ]
-    /// as amatyakaraka: the kind of work and support through which the soul's purpose is carried out
+    /// as amatyakaraka, the significator of mind (Light on Life): the kind of mind it gives, and what that mind is for
     static let amatya: [String: (qualities: String, purpose: String)] = [
-        "Su": ("Leadership, confidence, visibility, and support from people in authority.", "Work that leads or governs: management, public service, running one's own enterprise, any role at the head of things."),
-        "Mo": ("Empathy, adaptability, a feel for people and for the public.", "Work that cares for or serves the public: health, hospitality, counselling, food, homes, anything that nurtures."),
-        "Ma": ("Energy, decisiveness, technical and physical skill, and competitive spirit.", "Work that acts and builds: engineering, property, sport, surgery, the armed or emergency services, hands-on trades."),
-        "Me": ("Communication, analysis, adaptability and a quick commercial sense.", "Work with information: writing, media, teaching skills, business and trade, accounting, technology and data."),
-        "Ju": ("Knowledge, good judgement, ethics and the trust of others.", "Work that advises and teaches: education, law, finance, consulting, mentoring, spiritual or religious guidance."),
-        "Ve": ("Taste, diplomacy, creativity and an ease with people.", "Work with beauty and relationships: the arts, design, fashion, music, hospitality, luxury goods, negotiation."),
-        "Sa": ("Persistence, organisation, reliability and the patience for long work.", "Work that serves the many over time: large organisations, structures and systems, research, labour, social causes."),
+        "Su": ("A clear, confident and purposeful mind that likes to lead its own thinking.", "To think independently and with integrity, and to give direction to others through a settled sense of what is right."),
+        "Mo": ("A sensitive, receptive and imaginative mind, quick to feel what others feel.", "To understand through feeling and care, and to keep the mind's moods steady enough to serve."),
+        "Ma": ("A sharp, decisive and energetic mind that goes straight to the point.", "To act on clear thought with courage, and to temper haste with patience."),
+        "Me": ("A quick, analytical, curious and articulate mind.", "To learn, discriminate and communicate well, and to keep cleverness in the service of truth."),
+        "Ju": ("A wise, broad and principled mind, drawn to meaning and understanding.", "To grow in understanding and good judgement, and to share it as counsel and teaching."),
+        "Ve": ("A refined, harmonious and artistic mind that seeks balance and beauty.", "To bring grace and fairness into thought and relationship, without being swayed by pleasure."),
+        "Sa": ("A serious, patient and thorough mind, able to concentrate for long periods.", "To think deeply and steadily, and to let discipline turn worry into wisdom."),
     ]
 
     private func name(_ code: String) -> String { Names.lords[code] ?? code }
@@ -56,8 +56,8 @@ struct AtmaAmatyaCard: View {
         VStack(alignment: .leading, spacing: 10) {
             if k.count >= 2 {
                 role("Atmakaraka", "the soul's significator", "The graha furthest through its sign. It shows what the soul most wants to learn in this life: its central qualities and its lesson.", k[0], Self.atma, purposeTitle: "Purpose")
-                role("Amatyakaraka", "the soul's minister", "The graha next furthest through its sign. It serves the atmakaraka, showing the work, career and support through which that purpose is carried out.", k[1], Self.amatya, purposeTitle: "Purpose in work")
-                Text("Together: the atmakaraka is what the soul is here to learn; the amatyakaraka is how it gets on with it in the world.")
+                role("Amatyakaraka", "the significator of mind", "The graha next furthest through its sign. Light on Life names it the significator of mind: the faculty through which the soul's purpose is understood and carried out.", k[1], Self.amatya, purposeTitle: "Purpose of the mind")
+                Text("Together: the atmakaraka is what the soul is here to learn; the amatyakaraka is the mind that learns it.")
                     .font(.callout).italic().foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             } else {
                 Text("The karakas could not be found for this chart.").foregroundStyle(.secondary)

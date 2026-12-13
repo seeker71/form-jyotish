@@ -51,7 +51,7 @@ enum Catalog {
            CardInfo(id: "bala-keys", title: "Primary and secondary strength", keywords: "strength weakness primary secondary benefic malefic flanked friend enemy full new moon eclipse", wide: true),
            CardInfo(id: "proforma-a", title: "Chart Prep Pro Forma A", keywords: "reading pro forma chart prep yoga lagna bhava dasha bhukti gochara vichara static dynamic potential timing vedic traditions", wide: true),
            CardInfo(id: "proforma-rahu-ketu", title: "Pro Forma Rahu/Ketu", keywords: "reading pro forma rahu ketu nodes dasha bhukti dispositor nakshatra acts like natural malefic karakatva duplication", wide: true),
-           CardInfo(id: "atma-amatya", title: "Atmakaraka and Amatyakaraka", keywords: "atmakaraka amatyakaraka soul purpose career karaka chara reading", wide: true),
+           CardInfo(id: "atma-amatya", title: "Atmakaraka and Amatyakaraka", keywords: "atmakaraka amatyakaraka soul purpose mind karaka chara reading", wide: true),
            CardInfo(id: "ishta-reading", title: "Ishta Devata", keywords: "ishta devata deity devotion mantra worship god goddess atmakaraka karakamsa reading", wide: true),
            CardInfo(id: "bala-navamsa", title: "From Rasi to Navamsa: the tree and its fruit", keywords: "navamsa d9 d1 vargottama fruit tree develops stronger weaker ripens over time growth later life", wide: true),
            CardInfo(id: "bala-relations", title: "Graha relations", keywords: "friends neutrals enemies mitra sama shatru natural friendship camps", wide: true),
@@ -72,7 +72,7 @@ enum Catalog {
         "transit-dates": 440, "gochara": 560, "dina": 520, "panchanga": 520, "ashtakavarga": 520, "avasthas": 620, "aspects": 600, "events": 460]
     /// long cards: beside another card they scroll within the height on screen, so their neighbour stays in view
     /// cards whose method Light on Life does not teach: each is marked, and stands after the book's cards
-    static let additions: Set<String> = ["shadbala", "ashtakavarga", "other-dashas", "annual", "match"]
+    static let additions: Set<String> = ["ashtakavarga", "other-dashas", "annual", "match"]
     /// the colour that marks whatever stands outside the textbook
     static let additionTint = Ink.navy
     static let long: Set<String> = ["yogas", "dashas", "other-dashas", "events", "transit-dates"]

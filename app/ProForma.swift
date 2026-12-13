@@ -340,7 +340,7 @@ struct RahuKetuProFormaCard: View {
     /// the four ways a node takes on other grahas, in the pro forma's order
     private func actsLike(_ node: Graha) -> [(role: String, grahas: [String])] {
         let with = chart.grahas.filter { $0.sign == node.sign && !["Ra", "Ke"].contains($0.id) && Lore.exalted[$0.id] != nil }.map(\.id)
-        let seeing = chart.aspecting(sign: node.sign).filter { !with.contains($0) }
+        let seeing = chart.aspecting(sign: node.sign).filter { !with.contains($0) && $0 != "Ra" && $0 != "Ke" }
         return [("Its rashi dispositor", [Chart.signLords[node.sign]]), ("Its nakshatra dispositor", [node.nak_lord]),
                 ("Grahas associated with it", with), ("Grahas aspecting it", seeing)]
     }

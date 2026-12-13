@@ -36,7 +36,7 @@ enum Glossary {
         ("Bhava karaka", "The graha with a natural affinity for a house's main matters: the Sun for the 1st, Jupiter for the 2nd, 5th, 9th and 11th, Mars for the 3rd and 6th, the Moon for the 4th, Venus for the 7th, Saturn for the 8th and 12th. A house is judged from the house, its lord and this karaka.", nil),
         ("Confluence", "Agreement among independent factors. A reading is firm when the house, its lord and its karaka say the same thing, and when the period and the transits repeat it.", nil),
         ("Karaka", "Significator: what a graha naturally stands for whatever the chart, such as the Sun for the father or Venus for marriage.", nil),
-        ("Aspect (drishti)", "A graha's glance. Every graha looks fully at the seventh sign from itself; Mars also at the 4th and 8th, Jupiter the 5th and 9th, Saturn the 3rd and 10th.", "Yogas"),
+        ("Aspect (drishti)", "A graha's glance. Every graha, Rahu and Ketu included, looks fully at the seventh sign from itself; Mars also at the 4th and 8th, Jupiter the 5th and 9th, Saturn the 3rd and 10th.", "Yogas"),
         ("Kendra", "The kendras: houses 1, 4, 7 and 10. Grahas here act strongly and visibly.", "Guide"),
         ("Trikona", "The trikonas: houses 1, 5 and 9, the houses of fortune and merit.", "Guide"),
         ("Dusthana", "The difficult houses: 6, 8 and 12. Houses of effort and release. Grahas here, and these houses' lords, work through service, depth and letting go, and build the capacity to meet what comes.", "Guide"),

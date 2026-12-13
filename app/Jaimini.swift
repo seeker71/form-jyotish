@@ -4,11 +4,11 @@ extension Lore {
     /// the seven chara karakas in order, each with what it stands for
     static let karakas: [(code: String, name: String, words: String)] = [
         ("AK", "Atmakaraka", "the self: the graha furthest through its sign, read as the chart's chief and the soul's own direction"),
-        ("AmK", "Amatyakaraka", "the counsellor: work, vocation and those who advise"),
+        ("AmK", "Amatyakaraka", "the significator of mind, as Light on Life names it"),
         ("BK", "Bhratrikaraka", "siblings and companions; in some teachings also the guru"),
         ("MK", "Matrikaraka", "the mother, nurture and the home"),
         ("PK", "Putrakaraka", "children, students and what one creates"),
-        ("GK", "Gnatikaraka", "kin and rivals: where effort and skill are called for"),
+        ("GK", "Jnatikaraka", "the significator of other relations"),
         ("DK", "Darakaraka", "the partner: marriage and close alliance"),
     ]
 }
@@ -17,11 +17,11 @@ extension Lore {
     /// what each chara karaka is for, in order from the atmakaraka
     static let karakaPurpose = [
         "The soul itself: what you are most deeply here to learn and become. Every other karaka serves this one.",
-        "The soul's minister: your work, career and the advisers who help you carry your purpose out into the world.",
+        "The mind: how you think, perceive and decide, the faculty through which the soul's purpose is understood and carried.",
         "Siblings, friends and companions on the way; in some teachings also the guide or guru who helps you grow.",
         "The mother and all that nurtures: your home, your roots, your emotional security and how you care for others.",
         "Children, students and creations: what you bring into being, teach, or leave behind.",
-        "Kin, rivals and obstacles: the challenges, competition and difficulties that make you skilful and strong.",
+        "Other relations: the wider family, relatives and the people around you beyond parents, siblings, children and partner.",
         "The partner: marriage, close alliances and what you learn through committed relationship.",
     ]
     /// what each graha brings to whichever role it holds
@@ -37,11 +37,11 @@ extension Lore {
     /// the role lived at its best: how to support yourself in its highest expression
     static let karakaBest = [
         "Live by your own values rather than others' approval, and give daily time to whatever helps you know yourself: reflection, prayer or meditation.",
-        "Choose work that serves your deeper purpose, not only income; seek out good mentors and be a trustworthy adviser yourself.",
+        "Keep the mind clear and steady: feed it well, rest it, and let it serve the soul's direction rather than its restlessness.",
         "Be a loyal friend and a supportive sibling; welcome the teachers who come, and learn from them with humility.",
         "Honour your mother and those who cared for you, make your home a place of peace, and look after your own emotional wellbeing.",
         "Give your creations, students or children the freedom to grow; teach generously and create from love rather than for recognition.",
-        "Treat rivals and obstacles as trainers: compete fairly, forgive old family wounds, and let difficulty build skill rather than bitterness.",
+        "Keep good ties with your wider family and community: give help where it is needed, forgive old wounds, and keep your word.",
         "Treat your partner as an equal and a teacher; keep commitments, communicate honestly, and see the relationship as part of your growth.",
     ]
     /// the graha's own lesson, at its best

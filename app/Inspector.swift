@@ -106,6 +106,9 @@ struct Inspector: View {
             if !chart.roles(of: g.id).isEmpty || g.id == "Ra" || g.id == "Ke" { fact("Roles", chart.roles(of: g.id).isEmpty ? "through its host" : chart.roles(of: g.id).joined(separator: ", "), about: chart.explainRoles(g.id)) }
             if Lore.signifies[g.id] != nil { fact("Signifies", (Lore.signifies[g.id] ?? "").components(separatedBy: ", ").prefix(3).joined(separator: ", "), about: chart.explainSignifies(g.id)) }
             fact("Motion", String(format: "%+.4f° a day", g.speed) + (g.retro && g.id != "Ra" && g.id != "Ke" ? " · retrograde" : ""))
+            if let index = chart.grahas.prefix(7).firstIndex(where: { $0.id == code }) {
+                fact("Shadbala", String(format: "%.2f rupas · %.2f × required", chart.rupas(index), chart.strengthRatio(index)))
+            }
             if let age = g.baladi { fact("Avastha", Help.avastha(age)) }
             let weighed = chart.factors(for: g)
             if !weighed.supports.isEmpty {

@@ -120,3 +120,10 @@ The book warns that mixing Jaimini significators with Parashari methods is like 
 ## 5. Couldn't be checked
 
 These are missing from the OCR: p.152 (bhava karakas for the 8th–12th houses), pp.158–159 (Gemini lagna), Saturn's combustion orb, and the retrograde orbs for Mercury and Venus.
+
+## Decisions after the audit (2026-12-14)
+
+- Shadbala restored as a core strength measure: the book calls it "a tried and true method" and uses it in example charts. It is not used to pick the strongest influence on Rahu or Ketu.
+- Rahu and Ketu cast a 7th aspect, as in the book's examples.
+- Kept by choice though softer or outside the book: "reflective" for the waning Moon, Shubha as good fortune in health, the Saturn passages, Janma/Ashtama Guru, the from-Moon gochara table.
+- 6th, 8th and 12th read as service, renewal, release, surrender and loss.

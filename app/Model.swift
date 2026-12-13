@@ -291,10 +291,13 @@ struct Chart: Codable {
 
     func graha(_ id: String) -> Graha? { grahas.first { $0.id == id } }
 
-    /// the signs a graha aspects; none for the nodes and outer planets
-    func aspectedSigns(by code: String) -> [Int] { grahas.prefix(7).firstIndex { $0.id == code }.map { aspects[$0] } ?? [] }
-    /// the grahas among the seven that aspect a sign
-    func aspecting(sign: Int) -> [String] { grahas.prefix(7).enumerated().filter { aspects[$0.offset].contains(sign) }.map { $0.element.id } }
+    /// the signs a graha aspects; Rahu and Ketu cast the 7th aspect, as in Light on Life's own examples; none for the outer planets
+    func aspectedSigns(by code: String) -> [Int] {
+        if ["Ra", "Ke"].contains(code) { return graha(code).map { [($0.sign + 6) % 12] } ?? [] }
+        return grahas.prefix(7).firstIndex { $0.id == code }.map { aspects[$0] } ?? []
+    }
+    /// the grahas that aspect a sign: the seven, and Rahu and Ketu by their 7th aspect
+    func aspecting(sign: Int) -> [String] { grahas.filter { aspectedSigns(by: $0.id).contains(sign) }.map(\.id) }
 
     /// rupas a graha needs to count as strong, Sun to Saturn
     static let requiredRupas = [6.5, 6.0, 5.0, 7.0, 6.5, 5.5, 5.0]
