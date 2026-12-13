@@ -22,10 +22,10 @@ struct StrengthSky: View {
                 for (i, e) in stride(from: from, through: to, by: 2).enumerated() { if i == 0 { path.move(to: point(e, radius)) } else { path.addLine(to: point(e, radius)) } }
                 pen.stroke(path, with: .color(colour), lineWidth: 9)
             }
-            arc(-30, 30, .orange.opacity(0.85)); arc(30, 72, .orange.opacity(0.4)); arc(288, 330, .orange.opacity(0.4))
-            arc(72, 150, .green.opacity(0.35)); arc(210, 288, .green.opacity(0.35)); arc(150, 210, .green.opacity(0.85))
+            arc(-30, 30, Ink.ochre.opacity(0.85)); arc(30, 72, Ink.ochre.opacity(0.4)); arc(288, 330, Ink.ochre.opacity(0.4))
+            arc(72, 150, Ink.jade.opacity(0.35)); arc(210, 288, Ink.jade.opacity(0.35)); arc(150, 210, Ink.jade.opacity(0.85))
             let sun = point(0, radius)
-            context.fill(Path(ellipseIn: CGRect(x: sun.x - 7, y: sun.y - 7, width: 14, height: 14)), with: .color(.yellow))
+            context.fill(Path(ellipseIn: CGRect(x: sun.x - 7, y: sun.y - 7, width: 14, height: 14)), with: .color(Ink.graha("Su")))
             let moon = point(chart.elongation, radius)
             context.fill(Path(ellipseIn: CGRect(x: moon.x - 8, y: moon.y - 8, width: 16, height: 16)), with: .color(.white))
             context.stroke(Path(ellipseIn: CGRect(x: moon.x - 8, y: moon.y - 8, width: 16, height: 16)), with: .color(.black.opacity(0.6)), lineWidth: 1.5)
@@ -93,7 +93,7 @@ struct StrengthSky: View {
         Canvas { context, size in
             let left: CGFloat = 8, width = size.width - 16, scale = width / 20, base: CGFloat = 46
             for (from, to, shade) in [(0.0, 3.0, 0.85), (3.0, 6.0, 0.55), (6.0, 9.0, 0.3)] {
-                context.fill(Path(CGRect(x: left + CGFloat(from) * scale, y: base - 8, width: CGFloat(to - from) * scale, height: 16)), with: .color(.orange.opacity(shade)))
+                context.fill(Path(CGRect(x: left + CGFloat(from) * scale, y: base - 8, width: CGFloat(to - from) * scale, height: 16)), with: .color(Ink.ochre.opacity(shade)))
             }
             context.stroke(Path { $0.move(to: CGPoint(x: left, y: base)); $0.addLine(to: CGPoint(x: left + width, y: base)) }, with: .color(.secondary), lineWidth: 1)
             for tick in [0, 3, 6, 9, 12, 15, 18] {
@@ -143,7 +143,7 @@ struct StrengthSky: View {
     private func section(_ title: String, met: Bool, helps: Bool, _ lines: [String]) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             HStack(spacing: 6) {
-                Circle().fill(met ? (helps ? Color.green : Color.orange) : Color.secondary.opacity(0.35)).frame(width: 9, height: 9)
+                Circle().fill(met ? (helps ? Ink.jade : Ink.ochre) : Color.secondary.opacity(0.35)).frame(width: 9, height: 9)
                 Text(title).font(.headline)
             }
             ForEach(lines, id: \.self) { Text($0).font(.callout).foregroundStyle(met ? .primary : .secondary).fixedSize(horizontal: false, vertical: true) }

@@ -183,7 +183,7 @@ struct SheetCell: View {
     var tint: Color? = nil
 
     var body: some View {
-        let colour: Color = helps ? .green : .orange
+        let colour: Color = helps ? Ink.jade : Ink.ochre
         Text(text)
             .font(header ? .caption : .callout)
             .fontWeight(met || tint != nil ? .semibold : .regular)

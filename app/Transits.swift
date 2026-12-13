@@ -41,19 +41,19 @@ struct TransitDates: View {
         let moon = natal.graha("Mo")?.sign ?? 0
         switch e.kind {
         case "ingress":
-            let sign = e.sign ?? 0, fromMoon = house(sign, from: moon)
-            var note = "\(ordinal(house(sign, from: natal.asc.sign))) from the lagna, \(ordinal(fromMoon)) from the Moon"
+            let sign = e.sign ?? 0, fromMoon = house(sign, from: moon), fromLagna = house(sign, from: natal.asc.sign)
+            // the two counts, each with what it is called, kept apart
+            var lagna = "From the lagna: \(ordinal(fromLagna)) house", inMoon = "From the Moon: \(ordinal(fromMoon))"
             if e.graha == "Sa" {
-                // Saturn's seven and a half years over the Moon, and its passage through the 4th and 8th from it
-                let saturn = [12: "Sade Sati: Saturn in the 12th from the Moon", 1: "Sade Sati: Saturn over the Moon", 2: "Sade Sati: Saturn in the 2nd from the Moon",
-                              4: "Kantaka Shani: Saturn in the 4th from the Moon", 8: "Ashtama Shani: Saturn in the 8th from the Moon"]
-                if let special = saturn[fromMoon] { note += " · " + special }
-                if fromMoon == 3 && e.forward { note += " · Sade Sati has ended" }
+                if let name = Shani.lagnaName(fromLagna) { lagna += ", \(name)" }
+                if let name = Shani.moonName(fromMoon) { inMoon += ", \(name)" }
+                if fromMoon == 3 && e.forward { inMoon += ", Sade Sati has ended" }
             }
             if e.graha == "Ju" {
-                if fromMoon == 1 { note += " · Janma Guru: Jupiter over the Moon, mixed (warmth and visibility, with a caution against overreach)" }
-                if fromMoon == 8 { note += " · Ashtama Guru: Jupiter in the 8th from the Moon" }
+                if fromMoon == 1 { inMoon += ", Janma Guru: Jupiter over the Moon, mixed (warmth and visibility, with a caution against overreach)" }
+                if fromMoon == 8 { inMoon += ", Ashtama Guru" }
             }
+            var note = lagna + "  ·  " + inMoon
             if !["Ra", "Ke"].contains(e.graha), let words = Lore.footingWords(e.graha, sign: sign) { note += " · \(words)" }
             let ketu = e.graha == "Ra" ? "; Ketu enters \(Names.rashi((sign + 6) % 12))" : ""
             return ("\(name(e.graha)) enters \(Names.rashi(sign))\(e.forward || e.graha == "Ra" ? "" : ", moving backward")\(ketu)", note)
@@ -91,7 +91,7 @@ struct TransitDates: View {
                     Button("Read from the time bar's moment") { read() }.controlSize(.small)
                 }
             }
-            if let problem { Label(problem, systemImage: "exclamationmark.triangle").foregroundStyle(.red) }
+            if let problem { Label(problem, systemImage: "exclamationmark.triangle").foregroundStyle(Ink.vermilion) }
             if shown.isEmpty && !busy { Text("Nothing of the chosen kinds falls in this span.").foregroundStyle(.secondary) }
             VStack(alignment: .leading, spacing: 1) {
                 ForEach(shown) { event in

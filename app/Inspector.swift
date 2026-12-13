@@ -114,11 +114,11 @@ struct Inspector: View {
             let weighed = chart.factors(for: g)
             if !weighed.supports.isEmpty {
                 section("What supports it")
-                ForEach(weighed.supports, id: \.self) { Label($0, systemImage: "plus.circle").font(.callout).foregroundStyle(.green).labelStyle(FactLabel()) }
+                ForEach(weighed.supports, id: \.self) { Label($0, systemImage: "plus.circle").font(.callout).foregroundStyle(Ink.jade).labelStyle(FactLabel()) }
             }
             if !weighed.strains.isEmpty {
                 section("What asks more of it")
-                ForEach(weighed.strains, id: \.self) { Label($0, systemImage: "minus.circle").font(.callout).foregroundStyle(.orange).labelStyle(FactLabel()) }
+                ForEach(weighed.strains, id: \.self) { Label($0, systemImage: "minus.circle").font(.callout).foregroundStyle(Ink.ochre).labelStyle(FactLabel()) }
             }
             if !weighed.supports.isEmpty || !weighed.strains.isEmpty { note(Lore.balance) }
             let ruled = chart.housesRuled(by: code)

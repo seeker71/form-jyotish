@@ -418,7 +418,7 @@ struct ChartSettings: View {
                 Button("Restart now") { updater.restartNow() }
             }
         case .failed(let why):
-            Text(why).font(.caption).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
+            Text(why).font(.caption).foregroundStyle(Ink.ochre).fixedSize(horizontal: false, vertical: true)
         }
     }
 

@@ -44,7 +44,7 @@ enum Catalog {
            CardInfo(id: "other-dashas", title: "Other dasha systems", keywords: "ashtottari yogini shodashottari dwadashottari panchottari shatabdika chaturashiti dwisaptati shat-trimsha conditional", wide: true),
            CardInfo(id: "dashas", title: "Vimshottari periods", keywords: "dasha list mahadasha antardasha pratyantardasha sookshma", wide: true),
            CardInfo(id: "panchanga", title: "Panchanga: the five limbs of the day", keywords: "panchanga vara weekday hora tithi karana yoga nakshatra gandanta day", wide: true),
-           CardInfo(id: "gochara", title: "Transits from the Moon (gochara)", keywords: "gochara vedha moon chandra lagna transit favourable", wide: true),
+           CardInfo(id: "gochara", title: "Transits from the Moon and from the lagna", keywords: "gochara vedha moon chandra lagna transit favourable houses counted both", wide: true),
            CardInfo(id: "dina", title: "The day now: five limbs", keywords: "panchanga today muhurta tithi vara hora nakshatra karana yoga now choose time", wide: true),
            CardInfo(id: "transit-dates", title: "Transit dates", keywords: "gochara ingress station retrograde sade sati exact dates events", wide: true),
            CardInfo(id: "bala-sky", title: "The sky at birth: Moon, eclipse, retrogression, combustion, war", keywords: "moon full new waxing waning dark bright eclipse lunar solar retrograde combust planetary war graha yuddha", wide: true),
@@ -142,7 +142,7 @@ struct Workspace: View {
             // every move of the pointer or the time bar redraws what is built, so building them all made each
             // such move wait on cards nobody could see.
             LazyVStack(alignment: .leading, spacing: 14) {
-                if let problem = store.problem { Label(problem, systemImage: "exclamationmark.triangle").foregroundStyle(.red) }
+                if let problem = store.problem { Label(problem, systemImage: "exclamationmark.triangle").foregroundStyle(Ink.vermilion) }
                 if store.showHelp {
                     HStack(alignment: .top, spacing: 12) {
                         Image(systemName: "sparkle").font(.system(size: 20)).foregroundStyle(Ink.champagne)
@@ -375,9 +375,9 @@ struct BirthForm: View {
                 }
                 GridRow {
                     Text("Date"); TextField("1971-Mar-11", text: birth.date).focused($focus, equals: .date).onSubmit { resolve(.date) }.frame(minWidth: 130)
-                        .foregroundStyle(birth.wrappedValue.writtenDate == nil ? .red : .primary).help("Any common form: 1971-03-11, 11 Mar 1971, 11.3.1971. It is written as 1971-Mar-11 when you leave the field, so month and day cannot be taken for each other; red means it cannot be read yet.")
+                        .foregroundStyle(birth.wrappedValue.writtenDate == nil ? Ink.vermilion : .primary).help("Any common form: 1971-03-11, 11 Mar 1971, 11.3.1971. It is written as 1971-Mar-11 when you leave the field, so month and day cannot be taken for each other; red means it cannot be read yet.")
                     Text("Time"); TextField("02:50 or 2:50 am", text: birth.time).focused($focus, equals: .time).onSubmit { resolve(.time) }.frame(minWidth: 110)
-                        .foregroundStyle(birth.wrappedValue.writtenTime == nil ? .red : .primary).help("The clock time at the birthplace: 02:50, 2:50 am, 0250. It is written out as 02:50:00 when you leave the field; red means it cannot be read yet.")
+                        .foregroundStyle(birth.wrappedValue.writtenTime == nil ? Ink.vermilion : .primary).help("The clock time at the birthplace: 02:50, 2:50 am, 0250. It is written out as 02:50:00 when you leave the field; red means it cannot be read yet.")
                 }
                 GridRow {
                     Text("Latitude"); TextField("north +", value: birth.latitude, format: .number.precision(.fractionLength(0...4))).frame(width: 110)
@@ -385,7 +385,7 @@ struct BirthForm: View {
                 }
                 GridRow {
                     Text("Time zone")
-                    TextField("Area/City", text: birth.zone).foregroundStyle(birth.wrappedValue.timeZone == nil ? .red : .primary)
+                    TextField("Area/City", text: birth.zone).foregroundStyle(birth.wrappedValue.timeZone == nil ? Ink.vermilion : .primary)
                     Button("Look up place") { store.lookUpPlace() }.disabled(birth.wrappedValue.place.isEmpty).gridCellColumns(2)
                         .help("Sends the place name to Apple's geocoder and fills latitude, longitude and time zone.")
                 }

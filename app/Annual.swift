@@ -157,7 +157,7 @@ struct AnnualCard: View {
                     .help("Write the full Varshaphala for this year as a PDF: both charts, the Tajika strengths, the year lord, the Muntha, the Mudda dasha and the slow transits, read in plain words")
                 if reading { ProgressView().controlSize(.small) }
             }
-            if let failure { Text(failure).foregroundStyle(.red) }
+            if let failure { Text(failure).foregroundStyle(Ink.vermilion) }
             if let year {
                 let format = Date.FormatStyle(date: .abbreviated, time: .shortened, timeZone: store.zone)
                 let lord = Chart.signLords[muntha], house = year.house(ofSign: muntha)

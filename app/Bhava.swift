@@ -178,8 +178,8 @@ struct HouseJudgement: View {
                             Button("open") { store.pick = .graha(code) }.buttonStyle(.link).font(.caption)
                         }
                     }
-                    ForEach(limb.supports, id: \.self) { Label($0, systemImage: "plus.circle").font(.callout).foregroundStyle(.green).labelStyle(FactLabel()) }
-                    ForEach(limb.strains, id: \.self) { Label($0, systemImage: "minus.circle").font(.callout).foregroundStyle(.orange).labelStyle(FactLabel()) }
+                    ForEach(limb.supports, id: \.self) { Label($0, systemImage: "plus.circle").font(.callout).foregroundStyle(Ink.jade).labelStyle(FactLabel()) }
+                    ForEach(limb.strains, id: \.self) { Label($0, systemImage: "minus.circle").font(.callout).foregroundStyle(Ink.ochre).labelStyle(FactLabel()) }
                     ForEach(limb.notes, id: \.self) { Text($0).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
                     if limb.supports.isEmpty && limb.strains.isEmpty { Text("Nothing marked either way.").font(.callout).foregroundStyle(.secondary) }
                 }

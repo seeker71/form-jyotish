@@ -376,9 +376,8 @@ extension Report {
     func passingNote(_ sky: Chart) -> String {
         var words = "A transit acts within what the running dasha allows. Houses are counted from the birth lagna and from the birth Moon."
         if let saturn = sky.graha("Sa") {
-            let fromMoon = (saturn.sign - moonSign + 12) % 12 + 1
-            if [12, 1, 2].contains(fromMoon) { words += " Saturn stands \(Chart.ordinal(fromMoon)) from the Moon: this is Sade Sati, Saturn's passage over the Moon, read as a season for maturing and consolidating." }
-            if [4, 8].contains(fromMoon) { words += " Saturn stands \(Chart.ordinal(fromMoon)) from the Moon, a passage traditionally read as a time to simplify and build resilience." }
+            let fromMoon = (saturn.sign - moonSign + 12) % 12 + 1, fromLagna = chart.house(ofSign: saturn.sign)
+            words += " Saturn from the lagna: the \(Chart.ordinal(fromLagna))\(Shani.lagnaName(fromLagna).map { ", \($0)" } ?? ""). From the Moon: the \(Chart.ordinal(fromMoon))\(Shani.moonName(fromMoon).map { ", \($0)" } ?? "")."
         }
         if let jupiter = sky.graha("Ju"), (jupiter.sign - moonSign + 12) % 12 == 0 {
             words += " Jupiter is over the Moon: a mixed passage of warmth and visibility, with a caution against overreach" + (Lore.footing("Ju", sign: jupiter.sign) >= 0 ? ", and its sign lets the generous side lead." : ".")

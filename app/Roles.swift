@@ -128,9 +128,10 @@ struct EventsCard: View {
             let words = ["Sa", "Ju", "Ra"].compactMap { code -> String? in
                 guard let g = sky.graha(code) else { return nil }
                 let fromMoon = (g.sign - moon.sign + 12) % 12 + 1
-                var text = "\(Names.lords[code] ?? code) in \(Names.rashi(g.sign)), the \(Chart.ordinal(natal.house(ofSign: g.sign))) from the lagna and the \(Chart.ordinal(fromMoon)) from the Moon"
-                if code == "Sa", [12, 1, 2].contains(fromMoon) { text += " (Sade Sati)" }
-                return text
+                let fromLagna = natal.house(ofSign: g.sign)
+                let lagnaName = code == "Sa" ? Shani.lagnaName(fromLagna).map { ", \($0)" } ?? "" : ""
+                let moonName = code == "Sa" ? Shani.moonName(fromMoon).map { ", \($0)" } ?? "" : ""
+                return "\(Names.lords[code] ?? code) in \(Names.rashi(g.sign)): from the lagna the \(Chart.ordinal(fromLagna))\(lagnaName); from the Moon the \(Chart.ordinal(fromMoon))\(moonName)"
             }.joined(separator: "; ")
             await MainActor.run { skies[date] = "In the sky that day: " + words + "." }
         }
@@ -181,7 +182,7 @@ struct EventsCard: View {
                                 Color.clear.frame(height: 0).onAppear { readSky(event.date, day) }.onChanged(of: event.date) { readSky(event.date, day) }
                             }
                         } else if !event.date.isEmpty {
-                            Text("The date reads as year-month-day, such as 1999-06-21.").font(.callout).foregroundStyle(.orange)
+                            Text("The date reads as year-month-day, such as 1999-06-21.").font(.callout).foregroundStyle(Ink.ochre)
                         }
                     }
                 }

@@ -166,7 +166,7 @@ struct MatchCard: View {
                         .help("The tradition counts from the bride's Moon to the groom's. Three measures (Varna, Vashya, Gana) depend on the direction; tick this to count the other way.")
                 }
             }
-            if let failure { Text(failure).foregroundStyle(.red) }
+            if let failure { Text(failure).foregroundStyle(Ink.vermilion) }
             if let other, let mine = Match.Moon(chart), let theirs = Match.Moon(other) {
                 let name = others.first(where: { $0.id == (otherID ?? others.first?.id) })?.name ?? "Second"
                 let kootas = swapped ? Match.kootas(from: theirs, to: mine) : Match.kootas(from: mine, to: theirs)
@@ -182,7 +182,7 @@ struct MatchCard: View {
                             }
                             .frame(width: 150, alignment: .leading).help(Help.term(k.name) ?? "")
                             Text("\(points(k.points)) of \(points(k.of))").monospacedDigit().fontWeight(.medium)
-                                .foregroundStyle(k.points >= k.of * 0.6 ? Color.green : k.points > 0 ? Color.primary : Color.orange).frame(width: 64, alignment: .leading)
+                                .foregroundStyle(k.points >= k.of * 0.6 ? Ink.jade : k.points > 0 ? Color.primary : Ink.ochre).frame(width: 64, alignment: .leading)
                             VStack(alignment: .leading, spacing: 1) {
                                 Text("\(k.first)  ·  \(k.second)").font(.callout)
                                 Text(k.words).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)

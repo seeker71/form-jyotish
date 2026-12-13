@@ -26,12 +26,12 @@ struct ZodiacCard: View {
                     pen.draw(Text("\(Names.signsSanskritShort[i])·\(Self.short[i])").font(.caption2).foregroundColor(colour), at: point(at + 15, r - 12))
                 }
             }
-            ring(outer, 0, .orange)
-            ring(outer - 30, chart.ayanamsa, .teal)
+            ring(outer, 0, Ink.ochre)
+            ring(outer - 30, chart.ayanamsa, Ink.champagne)
             if let sun = chart.graha("Su") {
                 let spot = point(sun.lon + chart.ayanamsa, outer - 66)
-                pen.fill(Path(ellipseIn: CGRect(x: spot.x - 6, y: spot.y - 6, width: 12, height: 12)), with: .color(.yellow))
-                pen.stroke(Path { $0.move(to: centre); $0.addLine(to: point(sun.lon + chart.ayanamsa, outer)) }, with: .color(.yellow.opacity(0.5)), lineWidth: 1)
+                pen.fill(Path(ellipseIn: CGRect(x: spot.x - 6, y: spot.y - 6, width: 12, height: 12)), with: .color(Ink.graha("Su")))
+                pen.stroke(Path { $0.move(to: centre); $0.addLine(to: point(sun.lon + chart.ayanamsa, outer)) }, with: .color(Ink.graha("Su").opacity(0.5)), lineWidth: 1)
             }
             pen.draw(Text("Earth").font(.caption2).foregroundColor(.secondary), at: centre)
         }

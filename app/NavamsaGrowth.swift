@@ -58,7 +58,7 @@ struct NavamsaGrowthCard: View {
 
     private static func year(_ jd: Double) -> Int { Calendar(identifier: .gregorian).component(.year, from: Names.date(julianDay: jd)) }
     private func age(_ jd: Double) -> Int { max(0, Int((jd - chart.jd) / 365.25)) }
-    private static func colour(_ turn: Int?) -> Color { turn == nil ? .gray : turn! > 0 ? .green : turn! < 0 ? .orange : .blue }
+    private static func colour(_ turn: Int?) -> Color { turn == nil ? .gray : turn! > 0 ? Ink.jade : turn! < 0 ? Ink.ochre : .blue }
     private static func mark(_ turn: Int) -> String { turn > 0 ? "↑" : turn < 0 ? "↓" : "→" }
 
     /// the mahadashas of the first hundred years, each cut to the life it falls in

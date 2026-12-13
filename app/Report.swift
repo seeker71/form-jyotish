@@ -14,6 +14,8 @@ enum Ink {
     static let gold = hex(0x8B6A2A)           // Warm Brown Gold: text, headings, key accents
     /// the app's accent, for selections, highlights and controls
     static let accent = gold
+    /// muted status colours: what helps, what asks more, what warns
+    static let jade = hex(0x337D55), ochre = hex(0xB16B21), vermilion = hex(0xAD403A)
 
     /// the brand's serif, for the pages dressed in the brand (the Guide)
     static func serif(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font { .system(size: size, weight: weight, design: .serif) }
@@ -21,15 +23,18 @@ enum Ink {
     static func times(_ size: CGFloat) -> Font { .custom("Times New Roman", size: size) }
 
     static func graha(_ code: String) -> Color {
+        // the brand's graha colours: muted, to sit with the parchment and navy
         switch code.prefix(2) {
-        case "Su", "Ma": return Color(red: 0.86, green: 0.0, blue: 0.0)
-        case "Me": return Color(red: 0.0, green: 0.5, blue: 0.0)
-        case "Ju": return Color(red: 0.93, green: 0.47, blue: 0.0)
-        case "Ve": return Color(red: 0.9, green: 0.0, blue: 0.9)
-        case "Sa": return Color(red: 0.0, green: 0.0, blue: 0.9)
-        case "Ra": return Color(red: 0.33, green: 0.33, blue: 0.45)
-        case "Ke", "As", "La": return Color(red: 0.6, green: 0.25, blue: 0.1)
-        default: return .black
+        case "Su": return hex(0xB16B21)   // Solar Ochre
+        case "Mo": return hex(0x1E2940)   // Celestial Ink
+        case "Ma": return hex(0xAD403A)   // Muted Vermilion
+        case "Me": return hex(0x337D55)   // Forest Jade
+        case "Ju": return hex(0x98701E)   // Golden Ochre
+        case "Ve": return hex(0xA04471)   // Muted Berry
+        case "Sa": return hex(0x326397)   // Deep Sapphire
+        case "Ra": return hex(0x666775)   // Slate Grey
+        case "Ke", "As", "La": return hex(0x8B6A2A)   // Warm Brown Gold
+        default: return navy
         }
     }
 }

@@ -71,10 +71,10 @@ struct OtherDashas: View {
                 Text(note.basis).fixedSize(horizontal: false, vertical: true)
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     if let applies = chart.dashaApplies(chosen.name) {
-                        Image(systemName: applies ? "checkmark.circle" : "circle.dashed").foregroundStyle(applies ? .green : .secondary)
+                        Image(systemName: applies ? "checkmark.circle" : "circle.dashed").foregroundStyle(applies ? Ink.jade : .secondary)
                         Text("Applied when: \(note.condition) In this chart that \(applies ? "holds" : "does not hold").").foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                     } else {
-                        Image(systemName: "checkmark.circle").foregroundStyle(.green)
+                        Image(systemName: "checkmark.circle").foregroundStyle(Ink.jade)
                         Text(note.condition).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                     }
                 }

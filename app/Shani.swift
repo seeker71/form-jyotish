@@ -52,6 +52,13 @@ enum Shani {
         default: return nil
         }
     }
+    /// what Saturn's place is called, counted from the Moon and from the lagna
+    static func moonName(_ house: Int) -> String? {
+        [12: "Sade Sati, rising phase", 1: "Sade Sati, peak phase", 2: "Sade Sati, setting phase", 8: "Ashtama Shani",
+         4: "Kantaka Shani (Ardhashtama)", 7: "Kantaka Shani", 10: "Kantaka Shani"][house]
+    }
+    static func lagnaName(_ house: Int) -> String? { [1: "Saturn over the lagna", 4: "Kantaka Shani", 7: "Kantaka Shani", 10: "Kantaka Shani"][house] }
+
     /// the three ways the passages are counted, in the order they are read, with what each speaks of
     static let bases: [(key: String, title: String, about: String)] = [
         ("moon", "Counted from the Moon", "The traditional count for Saturn's transits. It speaks of the mind and the feelings: how the passage is lived and felt from the inside."),
@@ -157,7 +164,7 @@ struct ShaniCard: View {
                         Text(passage.title).fontWeight(.semibold)
                         Text(Shani.span(passage.start, passage.end)).monospacedDigit()
                         Text(Shani.standing(passage, at: now)).font(.footnote).fontWeight(running ? .semibold : .regular)
-                            .foregroundStyle(running ? (passage.challenging ? Color.orange : Color.green) : Color.secondary)
+                            .foregroundStyle(running ? (passage.challenging ? Ink.ochre : Ink.jade) : Color.secondary)
                     }
                     if passage.phases.count > 1 || passage.key == "sade" {
                         ForEach(passage.phases) { phase in
@@ -168,7 +175,7 @@ struct ShaniCard: View {
                     Text(passage.words + (Shani.note(passage).map { " " + $0 } ?? "")).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(8).frame(maxWidth: .infinity, alignment: .leading)
-                .background(RoundedRectangle(cornerRadius: 6).fill((passage.challenging ? Color.orange : Color.green).opacity(running ? 0.14 : 0.04)))
+                .background(RoundedRectangle(cornerRadius: 6).fill((passage.challenging ? Ink.ochre : Ink.jade).opacity(running ? 0.14 : 0.04)))
                 .contentShape(Rectangle())
                 .onTapGesture { store.pick = .graha("Sa"); store.go(to: max(passage.start, natal.jd) + 1) }
                 .help("Go to the start of this passage")
@@ -178,20 +185,20 @@ struct ShaniCard: View {
 
     var body: some View {
         let now = store.viewDay ?? natal.jd
-        let all = wholeLife ? Shani.passages(natal: natal) : Shani.passages(natal: natal, from: now - 365.25, to: now + 30 * 365.25)
+        let all = wholeLife ? Shani.passages(natal: natal) : Shani.passages(natal: natal, from: now, to: now + 5 * 365.25)
         VStack(alignment: .leading, spacing: 12) {
-            Picker("Span", selection: $wholeLife) { Text("Now and the next 30 years").tag(false); Text("Whole life").tag(true) }
+            Picker("Span", selection: $wholeLife) { Text("Now and the next 5 years").tag(false); Text("Whole life").tag(true) }
                 .pickerStyle(.segmented).labelsHidden().frame(width: 360)
-                .help("Passages from a year before the time bar's moment to thirty years after it, or from birth to the age of 100")
+                .help("Passages running at the time bar's moment or beginning in the five years after it, or from birth to the age of 100")
             ForEach(Shani.bases, id: \.key) { basis in
                 let mine = all.filter { $0.basis == basis.key }
                 VStack(alignment: .leading, spacing: 8) {
                     Text(basis.title).font(Ink.serif(19, .semibold)).foregroundStyle(Ink.gold)
                     Text(basis.about).font(.callout).italic().fixedSize(horizontal: false, vertical: true)
-                    Text("Challenging Placements and Timing").fontWeight(.semibold).foregroundStyle(.orange).padding(.top, 2)
+                    Text("Challenging Placements and Timing").fontWeight(.semibold).foregroundStyle(Ink.ochre).padding(.top, 2)
                     rows(mine.filter(\.challenging), now: now)
                     if basis.key == "moon" {
-                        Text("Supportive Placements and Timing").fontWeight(.semibold).foregroundStyle(.green).padding(.top, 4)
+                        Text("Supportive Placements and Timing").fontWeight(.semibold).foregroundStyle(Ink.jade).padding(.top, 4)
                         rows(mine.filter { !$0.challenging }, now: now)
                     }
                 }
@@ -205,10 +212,10 @@ struct ShaniCard: View {
 }
 
 extension Report {
-    /// Saturn's passages from a year before the report's moment to thirty years after it, under the two headlines
+    /// Saturn's passages running at the report's moment or beginning in the five years after it, under the two headlines
     var shaniPages: [(Int) -> AnyView] {
         let now = transit?.jd ?? (Date().timeIntervalSince1970 / 86400 + 2440587.5)
-        let all = Shani.passages(natal: chart, from: now - 365.25, to: now + 30 * 365.25)
+        let all = Shani.passages(natal: chart, from: now, to: now + 5 * 365.25)
         guard !all.isEmpty else { return [] }
         let block = { (passage: Shani.Passage) -> AnyView in
             AnyView(VStack(alignment: .leading, spacing: 2) {
@@ -222,7 +229,7 @@ extension Report {
                 self.prose(passage.words + (Shani.note(passage).map { " " + $0 } ?? ""))
             })
         }
-        var pieces = [Piece(gap: 0, view: AnyView(Text("Saturn's major passages over this chart from \(Shani.month(now - 365.25)) to \(Shani.month(now + 30 * 365.25)), counted from the birth Moon in \(Names.rashi(moonSign)), from the lagna in \(Names.rashi(chart.asc.sign)), and from Saturn's and the Sun's own birth places.").font(Ink.times(10.2)).italic().fixedSize(horizontal: false, vertical: true)))]
+        var pieces = [Piece(gap: 0, view: AnyView(Text("Saturn's major passages over this chart from \(Shani.month(now)) to \(Shani.month(now + 5 * 365.25)), counted from the birth Moon in \(Names.rashi(moonSign)), from the lagna in \(Names.rashi(chart.asc.sign)), and from Saturn's and the Sun's own birth places.").font(Ink.times(10.2)).italic().fixedSize(horizontal: false, vertical: true)))]
         for basis in Shani.bases {
             let mine = all.filter { $0.basis == basis.key }
             let challenging = mine.filter(\.challenging), supportive = mine.filter { !$0.challenging }

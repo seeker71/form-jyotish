@@ -178,7 +178,7 @@ struct HousesCard: View {
                         .frame(width: 176, alignment: .leading)
                         Text(chart.occupants(ofHouse: house).map(\.id).joined(separator: " ")).frame(width: 86, alignment: .leading)
                         Text(chart.aspecting(sign: sign).joined(separator: " ")).frame(width: 84, alignment: .leading)
-                        Text("\(chart.sarva[sign])").foregroundStyle(chart.sarva[sign] >= 30 ? AnyShapeStyle(.green) : chart.sarva[sign] <= 24 ? AnyShapeStyle(.red) : AnyShapeStyle(.primary))
+                        Text("\(chart.sarva[sign])").foregroundStyle(chart.sarva[sign] >= 30 ? AnyShapeStyle(Ink.jade) : chart.sarva[sign] <= 24 ? AnyShapeStyle(Ink.vermilion) : AnyShapeStyle(.primary))
                             .frame(width: 44, alignment: .leading)
                     }
                     if store.showHelp || chosen {

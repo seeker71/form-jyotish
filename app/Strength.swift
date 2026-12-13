@@ -63,7 +63,7 @@ struct AshtakavargaTable: View {
         let near = store.hover == .sign(sign) || (graha != nil && store.hover?.graha == graha)
         return Text("\(value)")
             .fontWeight(value >= strong ? .semibold : .regular)
-            .foregroundStyle(value >= strong ? AnyShapeStyle(.green) : value <= weak ? AnyShapeStyle(.red) : AnyShapeStyle(.primary))
+            .foregroundStyle(value >= strong ? AnyShapeStyle(Ink.jade) : value <= weak ? AnyShapeStyle(Ink.vermilion) : AnyShapeStyle(.primary))
             .frame(width: 36, alignment: .center).padding(.vertical, 2)
             .background(Ink.accent.opacity(chosen ? 0.22 : near ? 0.09 : 0))
             .contentShape(Rectangle())

@@ -79,8 +79,8 @@ struct DashaContext: View {
                     words("It rules the \(ruled.map(Chart.ordinal).joined(separator: " and ")) and stands in the \(Chart.ordinal(house)), in \(Names.rashi(g.sign)). In its periods the matters of these houses come forward.")
                     HStack { ForEach(Array(Set(ruled + [house])).sorted(), id: \.self) { houseChip($0) } }
                 }
-                ForEach(weighed.supports, id: \.self) { Label($0, systemImage: "plus.circle").font(.callout).foregroundStyle(.green).labelStyle(FactLabel()) }
-                ForEach(weighed.strains, id: \.self) { Label($0, systemImage: "minus.circle").font(.callout).foregroundStyle(.orange).labelStyle(FactLabel()) }
+                ForEach(weighed.supports, id: \.self) { Label($0, systemImage: "plus.circle").font(.callout).foregroundStyle(Ink.jade).labelStyle(FactLabel()) }
+                ForEach(weighed.strains, id: \.self) { Label($0, systemImage: "minus.circle").font(.callout).foregroundStyle(Ink.ochre).labelStyle(FactLabel()) }
                 Text("What its period brings forward").font(.callout).fontWeight(.semibold).padding(.top, 2)
                 ForEach(chart.activation(of: code), id: \.self) { Text($0).font(.callout).fixedSize(horizontal: false, vertical: true) }
             }
@@ -91,15 +91,14 @@ struct DashaContext: View {
     private func passing(_ code: String, _ sky: Chart) -> String? {
         guard let g = sky.graha(code), let moon = chart.graha("Mo") else { return nil }
         let fromMoon = (g.sign - moon.sign + 12) % 12 + 1, bindus = chart.sarva[g.sign]
-        var text = "\(name(code)) is passing through \(Names.rashi(g.sign))\(g.retro && code != "Ra" ? ", retrograde" : ""): the \(Chart.ordinal(chart.house(ofSign: g.sign))) from the lagna and the \(Chart.ordinal(fromMoon)) from the Moon, a sign holding \(bindus) bindus (\(bindus >= 30 ? "well supported" : bindus <= 24 ? "lightly supported" : "about average"))."
+        var text = "\(name(code)) is passing through \(Names.rashi(g.sign))\(g.retro && code != "Ra" ? ", retrograde" : ""), a sign holding \(bindus) bindus (\(bindus >= 30 ? "well supported" : bindus <= 24 ? "lightly supported" : "about average"))."
         if code == "Ju" || code == "Sa" {
             let reached = (code == "Ju" ? [5, 7, 9] : [3, 7, 10]).map { Chart.ordinal(chart.house(ofSign: (g.sign + $0 - 1) % 12)) }
             let reach = "\(reached[0]), \(reached[1]) and \(reached[2])"
             let natal = chart.graha(code).flatMap { chart.weakness($0) }
             text += " From there it aspects the \(reach) houses. \(code == "Ju" ? "Jupiter's passage is read as easing the houses it touches" : "Saturn's passage is read as asking for work and patience in the houses it touches")\(natal.map { ", in the measure of its place at birth, where it is \($0)" } ?? "")."
         }
-        if code == "Sa", [12, 1, 2].contains(fromMoon) { text += " This is Sade Sati, Saturn's passage over the Moon: a season for maturing and consolidating." }
-        if code == "Sa", [4, 8].contains(fromMoon) { text += " Saturn in the \(Chart.ordinal(fromMoon)) from the Moon is a passage traditionally read as a time to simplify and build resilience." }
+        _ = fromMoon
         return text
     }
 
@@ -138,7 +137,10 @@ struct DashaContext: View {
                 if let sky = store.sky {
                     if let text = chart.periodLordPassing(running[0].lord, role: roles[0], sky: sky) { words(text) }
                     if running.count > 1, running[1].lord != running[0].lord, let text = chart.periodLordPassing(running[1].lord, role: roles[1], sky: sky) { words(text) }
-                    ForEach(["Sa", "Ju", "Ra"], id: \.self) { code in if let text = passing(code, sky) { words(text) } }
+                    ForEach(["Sa", "Ju", "Ra"], id: \.self) { code in
+                        if let text = passing(code, sky) { words(text) }
+                        TwoCountsView(counts: chart.twoCounts(code, sky: sky))
+                    }
                     GoLink(title: "Open Transits", workspace: "Transits")
                 } else {
                     HStack {
@@ -148,6 +150,22 @@ struct DashaContext: View {
                 }
                 Text(Lore.periodPrinciple + " Transits act within what the period allows. " + Lore.balance).font(.footnote).foregroundStyle(.secondary)
             }
+        }
+    }
+}
+
+/// A transit read from the lagna and from the Moon, each on its own labelled line, and whether they agree.
+struct TwoCountsView: View {
+    let counts: Chart.TwoCounts?
+    var body: some View {
+        if let counts {
+            VStack(alignment: .leading, spacing: 3) {
+                (Text("From the lagna · what happens  ").font(Ink.serif(12, .semibold)).foregroundColor(Ink.gold) + Text(counts.lagna))
+                (Text("From the Moon · how it is felt  ").font(Ink.serif(12, .semibold)).foregroundColor(Ink.gold) + Text(counts.moon))
+                if let together = counts.together { Text(together).italic() }
+            }
+            .font(.callout).fixedSize(horizontal: false, vertical: true)
+            .padding(.leading, 12).overlay(alignment: .leading) { Rectangle().fill(Ink.champagne).frame(width: 2) }
         }
     }
 }

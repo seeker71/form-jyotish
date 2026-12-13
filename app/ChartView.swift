@@ -9,17 +9,7 @@ enum ChartStyle: String, CaseIterable, Identifiable {
 /// Screen colours, one per graha, that hold in light and dark.
 enum Tint {
     static func graha(_ code: String) -> Color {
-        switch code.prefix(2) {
-        case "Su": return .orange
-        case "Ma": return .red
-        case "Me": return .green
-        case "Ju": return .yellow
-        case "Ve": return .pink
-        case "Sa": return .blue
-        case "Ra": return .gray
-        case "Ke": return .brown
-        default: return .primary
-        }
+        Ink.graha(code)
     }
 }
 
@@ -78,8 +68,8 @@ struct ChartView: View {
     private func wash(_ sign: Int) -> Color {
         if store.pick == .sign(sign) { return Ink.accent.opacity(0.22) }
         if store.hover == .sign(sign) { return Ink.accent.opacity(0.09) }
-        if aspected.contains(sign) { return Color.orange.opacity(0.16) }
-        if owned.contains(sign) { return Color.green.opacity(0.14) }
+        if aspected.contains(sign) { return Ink.ochre.opacity(0.16) }
+        if owned.contains(sign) { return Ink.jade.opacity(0.14) }
         return Color.primary.opacity(0.0001)
     }
 
