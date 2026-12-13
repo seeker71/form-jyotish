@@ -42,7 +42,8 @@ extension Chart {
         case "Me":
             guard let me = graha("Me") else { return true }
             let with = grahas.filter { $0.sign == me.sign && $0.id != "Me" }.map(\.id)
-            return !with.contains(where: ["Su", "Ma", "Sa", "Ra", "Ke"].contains) || with.contains(where: ["Ju", "Ve"].contains)
+            // Light on Life: Mercury is a malefic whenever it is with a malefic
+            return !with.contains(where: ["Su", "Ma", "Sa", "Ra", "Ke"].contains)
         default: return false
         }
     }
@@ -54,7 +55,7 @@ extension Chart {
         // an enemy's sign is judged by natural enmity toward the sign's lord, as the book's table has it
         if g.status != "Debil.", g.status != "Exalt.", Lore.natural[g.id]?[Chart.signLords[g.sign]] == -1 { words.append("in an enemy's sign") }
         if g.combust == true, g.id != "Mo" { words.append("combust") }
-        if g.id == "Mo", !moonBright { words.append("dark, within 72° of the Sun") }
+        if g.id == "Mo", !moonBright { words.append("dark, within 60° of the Sun") }
         return words.isEmpty ? nil : words.joined(separator: " and ")
     }
 

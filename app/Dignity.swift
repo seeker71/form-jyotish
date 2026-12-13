@@ -6,7 +6,7 @@ import SwiftUI
 extension Lore {
     /// the part of a sign where each graha has trinal strength (Parashara)
     static let mulatrikona: [String: (sign: Int, from: Double, to: Double)] = [
-        "Su": (4, 0, 20), "Mo": (1, 4, 30), "Ma": (0, 0, 12), "Me": (5, 16, 20), "Ju": (8, 0, 10), "Ve": (6, 0, 15), "Sa": (10, 0, 20),
+        "Su": (4, 0, 20), "Mo": (1, 4, 30), "Ma": (0, 0, 12), "Me": (5, 15, 20), "Ju": (8, 0, 10), "Ve": (6, 0, 15), "Sa": (10, 0, 20),
     ]
     /// the own sign in which each of the five is the more favourable
     static let positiveSign: [String: Int] = ["Ma": 0, "Me": 2, "Ju": 8, "Ve": 6, "Sa": 10]
@@ -60,7 +60,7 @@ extension Chart {
             let words = "Within one degree of \(name(war.with.id)): planetary war. The graha with the higher latitude prevails: \(name(g.id)) stands \(north(g.lat)) of the ecliptic and \(name(war.with.id)) \(north(war.with.lat)), so \(name(war.prevails ? g.id : war.with.id)) prevails\(war.differs ? "; the lower-longitude rule that many books use would name the other" : "")"
             if war.prevails { supports.append(words) } else { strains.append(words) }
         }
-        if Chart.gandanta(sign: g.sign, deg: g.deg) { strains.append("At a gandanta, the joint of a water sign and a fire sign: weak for outer matters, apt for inner work") }
+        if Chart.gandanta(sign: g.sign, deg: g.deg) { strains.append("At a gandanta, the joint of a water sign and a fire sign: very weak, indicating major problems unless strengthened by remedies") }
         if g.id == "Ra" || g.id == "Ke" {
             if g.sign == 7 { supports.append("Exalted in Vrischika (Scorpio), by the scheme Light on Life follows for both nodes") }
             if g.sign == 1 { strains.append("Debilitated in Vrishabha (Taurus), by the scheme Light on Life follows for both nodes") }

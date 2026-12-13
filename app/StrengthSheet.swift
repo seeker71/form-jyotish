@@ -6,7 +6,7 @@ import SwiftUI
 /// each graha is at home, exalted and directionally strong.
 extension Lore {
     /// degrees from the Sun within which a graha is combust, direct and retrograde (Light on Life, table 9.1)
-    static let combustOrb: [String: (direct: Double, retro: Double)] = ["Ma": (17, 17), "Me": (14, 12), "Ju": (11, 11), "Ve": (10, 8), "Sa": (15, 15)]
+    static let combustOrb: [String: (direct: Double, retro: Double)] = ["Ma": (17, 17), "Me": (14, 12), "Ju": (11, 11), "Ve": (10, 8), "Sa": (17, 17)]
     static let five = ["Ma", "Me", "Ju", "Ve", "Sa"]
 }
 
@@ -27,11 +27,12 @@ extension Chart {
     }
     /// degrees between the Moon and the Sun, 0 at the new Moon to 180 at the full
     var sunGap: Double { min(elongation, 360 - elongation) }
-    /// the Moon's light at birth: new within 30° of the Sun (a primary weakness), dark within 72° of it, full within
+    /// the Moon's light at birth: new within 30° of the Sun (a primary weakness), dark within 60° of it (Light on Life: strong from the 5th day after new to the 10th after full), full within
     /// 30° of the full point (a primary strength), bright between
     var moonNew: Bool { sunGap < 30 }
     var moonFull: Bool { sunGap > 150 }
-    var moonBright: Bool { sunGap >= 72 }
+    /// Light on Life (l.3379): the Moon is strong from the fifth day after new to the tenth day after full, 60° or more from the Sun
+    var moonBright: Bool { sunGap >= 60 }
     var moonWord: String { moonNew ? "new" : moonFull ? "full" : moonBright ? "bright" : "dark" }
 
     /// how far the birth stands from the exact new or full Moon, and how far the lights stand from the nearer node
@@ -105,18 +106,12 @@ extension Chart {
 
     // MARK: the same rules as full sentences, for the lists of what speaks for and against a graha
 
-    /// friendship with the sign's lord: the natural relationship first, as Light on Life's table has it, then what
-    /// this chart's temporary friendship adds
+    /// friendship with the sign's lord: the natural relationship alone, as Light on Life's Table 4.3 has it
     func regardLine(_ g: Graha) -> (words: String, helps: Bool)? {
-        guard let regard = naturalRegard(g) else { return nil }
+        guard let regard = naturalRegard(g), regard != 0 else { return nil }
         let host = who(Chart.signLords[g.sign])
-        switch (regard, g.status) {
-        case (1, let s): return ("In the sign of \(host), its friend by nature: it stands with strength" + (s == "Grt.Fr." ? "; a great friend once this chart's temporary friendship is counted" : "; this chart's temporary enmity draws the compound reckoning back to neutral"), true)
-        case (-1, let s): return ("In the sign of \(host), its enemy by nature: it acts with less ease" + (s == "Grt.En." ? "; more so once this chart's temporary enmity is counted" : "; this chart's temporary friendship eases the compound reckoning to neutral"), false)
-        case (_, "Friend"): return ("Neutral to \(host) by nature, neither strong nor weak by sign; a friend by this chart's temporary friendship", true)
-        case (_, "Enemy"): return ("Neutral to \(host) by nature, neither strong nor weak by sign; at odds by this chart's temporary enmity", false)
-        default: return nil
-        }
+        return regard > 0 ? ("In the sign of \(host), its friend by nature: it stands with strength", true)
+                          : ("In the sign of \(host), its enemy by nature: it acts with less ease", false)
     }
 
     /// how close the combustion is: the closer, the stronger
@@ -155,9 +150,9 @@ extension Chart {
         if g.id == "Mo" {
             let facts = String(format: "\(moonWaxing ? "waxing" : "waning"), \(Names.tithi(day.tithi)), %.0f° from the Sun", sunGap)
             if moonFull { supports.append("Full Moon (\(facts)): within 30° of the full point, a primary strength: stamina, resilience and plenty of light for outer matters") }
-            else if moonBright { supports.append("Bright Moon (\(facts)): more than 72° from the Sun, with light enough to give steadily") }
+            else if moonBright { supports.append("Bright Moon (\(facts)): 60° or more from the Sun, between the 5th day after new and the 10th after full, with light enough to give steadily") }
             else if moonNew { strains.append("New Moon (\(facts)): within 30° of the Sun, a primary weakness: little light for outer matters, a mind turned inward that asks for more care") }
-            else { strains.append("Dark Moon (\(facts)): within 72° of the Sun: more inward and sensitive, with less stamina for outer matters") }
+            else { strains.append("Dark Moon (\(facts)): within 60° of the Sun: more inward and sensitive, with less stamina for outer matters") }
         }
         if let eclipse = eclipsed(g) { strains.append("Born on \(eclipse.kind) by \(eclipse.node): \(who(g.id)) is read as eclipsed, its light turned inward") }
         if let edge = sandhi(g), !Chart.gandanta(sign: g.sign, deg: g.deg) { strains.append("In the \(edge) degree of \(Names.rashi(g.sign)), a joint between two signs (sandhi): ill-defined for outer matters, often apt for inner work") }

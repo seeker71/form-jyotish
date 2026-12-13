@@ -45,7 +45,7 @@ section [form.bml] {
   def yg-fair(s, lons) = append([4, 5], append(yg-waxing(lons) ? [1] : [], yg-mer-fair(s) ? [3] : []));
   def yg-harsh(s, lons) = append([0, 2, 6, 7, 8], append(yg-waxing(lons) ? [] : [1], yg-mer-fair(s) ? [] : [3]));
   // combust by the book's orbs from the Sun (Table 9.1)
-  def yg-orb(i) = [0.0, 12.0, 17.0, 14.0, 11.0, 10.0, 15.0][i];
+  def yg-orb(i) = [0.0, 12.0, 17.0, 14.0, 11.0, 10.0, 17.0][i];
   def yg-burnt(lons, i) = i > 0 && i < 7 && yg-arc(lons[i], lons[0]) < yg-orb(i);
   def yg-debil(s, i) = i < 7 && s[i] == (st-exalted()[i] + 6) % 12;
   def yg-foe(s, i) = i < 7 && st-natural()[i][st-sign-lords()[s[i]]] < 0;

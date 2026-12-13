@@ -19,13 +19,13 @@ extension Lore {
                             "beating", "thrilling", "diamond", "success", "calamity", "comfort", "obstruction", "auspicious", "accomplished", "amenable", "auspicious", "bright white",
                             "priest or god", "chief", "poor support"]
     /// what a birth under each of the 27 soli-lunar yogas is traditionally said to give, in a few plain words
-    static let yogaBrief = ["strength that gets past obstacles and rivals", "an affectionate, well-liked nature that enjoys life", "vitality and good health", "good fortune and a comfortable life",
-                            "charm, grace and an attractive bearing", "a path with knots in it that builds resilience; it asks for care", "worthy deeds, skill and generosity", "steadiness, patience and resolve",
-                            "a sharp, contesting temperament; it asks for care in conflict", "difficulties to be untied; it asks for persistence", "growth: matters improve with age", "a steady, reliable nature",
-                            "a forceful manner; it asks for gentleness", "a joyful, bright mind", "firmness and strength, like the diamond it is named for", "accomplishment: skills that succeed",
-                            "sudden turns of fortune; it asks for steadiness", "comfort and a love of the good things of life", "delays that are overcome by persistence", "a calm nature drawn to wisdom",
-                            "a capable, accomplished and good-natured person", "good manners, and patience that gets things done", "good fortune in health and standing", "a clear, frank and quick mind",
-                            "trustworthiness and a love of learning and sacred knowledge", "leadership, learning and standing", "a restless, critical streak; it asks for care in keeping harmony"]
+    static let yogaBrief = ["prevailing over others and rivals, gaining property and wealth", "a well-liked nature, attractive to others, that enjoys life contentedly", "good health, long life and energy", "a comfortable, happy life full of opportunity",
+                            "a lustrous body and bearing, and strong sensual appetites", "a difficult life with many obstacles and accidents; anger and a wish for revenge", "noble deeds, generosity and wealth", "enjoying the wealth, goods and partners of others, and their hospitality",
+                            "a confrontational, contrary and quarrelsome temperament", "flawed morals and a troublesome personality", "intelligence and discernment; life improves steadily with age", "a steady character, able to concentrate and persist; wealth",
+                            "a cruel streak, intent on harming others", "intelligence and delight in humour and merriment", "comfort with wealth, but lustful, unpredictable and forceful", "skill in several areas, and protecting and supporting others",
+                            "sudden mishaps and reversals; a fickle, unreliable streak", "a love of ease and luxury; lazy and lustful", "many obstacles to progress; irritable and meddlesome", "honour from superiors and government; placid, learned, religious and wealthy",
+                            "an accommodating, pleasant nature with an interest in ritual and spirituality", "good behaviour, polished manners and etiquette", "good fortune in health and standing", "a talkative, flighty, impatient and impulsive nature with a changeable mind",
+                            "trustworthiness, ambition and good judgement", "an interest in learning; helpful and well off", "a critical, scheming nature; powerful and overwhelming"]
     /// what a birth under each karana is traditionally said to give
     static let karanaBrief = ["Bava": "an energetic, honest nature that begins things well", "Balava": "devotion to study and practice", "Kaulava": "a friendly, sociable nature, good with people",
                               "Taitila": "steadiness in love and at home, and a liking for comfort", "Gara": "a patient worker who perseveres, at ease with land and home", "Vanija": "a trader's sense: clever in exchange and dealing",
@@ -141,7 +141,7 @@ extension Chart {
         let joints = gandantaPoints
         limbs.append(Limb5(id: "Gandanta", value: joints.isEmpty ? "No point stands at a gandanta" : joints.joined(separator: ", "),
                            words: joints.isEmpty ? "A gandanta is the last 3°20′ of Karka (Cancer), Vrischika (Scorpio) and Meena (Pisces) and the first 3°20′ of Mesha (Aries), Simha (Leo) and Dhanu (Sagittarius), where a sign and a nakshatra end together."
-                                                 : "A gandanta is the joint where a water sign and a nakshatra end together and a fire sign begins. A point there is read as weak for outer matters and as apt for inner work; the tradition answers it with remedies."))
+                                                 : "A gandanta is the joint where a water sign and a nakshatra end together and a fire sign begins. Light on Life reads a graha there as very weak, indicating major problems in life unless it is strengthened by appropriate remedies."))
         return limbs
     }
 

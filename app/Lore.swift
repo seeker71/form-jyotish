@@ -107,7 +107,7 @@ extension Chart {
         switch g.status {
         case "Exalt.": supports.append("Exalted in \(Names.rashi(g.sign))")
         case "Own": supports.append("In its own sign")
-        case "Debil.": strains.append("Debilitated in \(Names.rashi(g.sign)): its gifts come through effort")
+        case "Debil.": strains.append("Debilitated in \(Names.rashi(g.sign)): its good indications are disturbed and its difficult ones enhanced")
         default: if let line = regardLine(g) { if line.helps { supports.append(line.words) } else { strains.append(line.words) } }
         }
         let fine = finer(g)
@@ -190,7 +190,7 @@ extension Chart {
         }
         let high = seven.filter { $0.status == "Exalt." || $0.status == "Own" }, low = seven.filter { $0.status == "Debil." }
         let back = seven.filter(\.retro), burnt = seven.filter { $0.combust == true }
-        let condition = [high.isEmpty ? nil : "In their own or exalted signs: \(names(high)).", low.isEmpty ? nil : "Debilitated, giving through effort: \(names(low)).",
+        let condition = [high.isEmpty ? nil : "In their own or exalted signs: \(names(high)).", low.isEmpty ? nil : "Debilitated, their good disturbed and their difficulties enhanced: \(names(low)).",
                          back.isEmpty ? nil : "Retrograde: \(names(back)).", burnt.isEmpty ? nil : "Combust, working inwardly: \(names(burnt)).",
                          high.isEmpty && low.isEmpty && back.isEmpty && burnt.isEmpty ? "None is exalted, in its own sign, debilitated, retrograde or combust." : nil].compactMap { $0 }.joined(separator: " ")
         var marked: [String] = []

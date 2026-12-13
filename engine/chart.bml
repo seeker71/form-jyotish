@@ -32,7 +32,7 @@ section [form.bml] {
   def jc-exalted() = st-exalted();
   def jc-natural() = st-natural();
   // degrees from the Sun within which a graha is combust: [direct, retrograde]
-  def jc-combust() = [[0.0, 0.0], [12.0, 12.0], [17.0, 17.0], [14.0, 12.0], [11.0, 11.0], [10.0, 8.0], [15.0, 15.0]];
+  def jc-combust() = [[0.0, 0.0], [12.0, 12.0], [17.0, 17.0], [14.0, 12.0], [11.0, 11.0], [10.0, 8.0], [17.0, 17.0]];
 
   // ---- JSON text ----
   def jc-q(s) = "\"" + s + "\"";
@@ -63,10 +63,12 @@ section [form.bml] {
    jc-obj(append(append([jc-pair("id", jc-q(code)), jc-pair("name", jc-q(name)), jc-pair("speed", jc-num(speed)), jc-pair("retro", jc-bool(speed < 0.0))], rest), jc-place(lon)));
   }
 
-  // ---- dignity: exaltation, own sign, or the compound of natural and temporal friendship with the sign's lord ----
+  // ---- dignity: exaltation, own sign, or the natural friendship with the sign's lord (Light on Life uses natural
+  // friendship only, Table 4.3). Mercury in Virgo is exalted in the first 15 degrees only; past them it is in its
+  // mulatrikona (15 to 20) and then its own sign (l.2595).
   def jc-status(i, now) {
-   let sign = floor(now[i] / 30.0); let lord = jc-sign-lords()[sign]; let high = jc-exalted()[i];
-   sign == high ? "Exalt." : sign == (high + 6) % 12 ? "Debil." : lord == i ? "Own" : jc-compound(jc-natural()[i][lord] + jc-temporal((floor(now[lord] / 30.0) - sign + 12) % 12));
+   let sign = floor(now[i] / 30.0); let lord = jc-sign-lords()[sign]; let high = jc-exalted()[i]; let deg = now[i] - sign * 30.0;
+   sign == high && !(i == 3 && deg >= 15.0) ? "Exalt." : sign == (high + 6) % 12 ? "Debil." : lord == i ? "Own" : jc-compound(jc-natural()[i][lord]);
   }
   def jc-temporal(d) = (d >= 1 && d <= 3) || d >= 9 ? 1 : 0 - 1;
   def jc-compound(n) = n >= 2 ? "Grt.Fr." : n == 1 ? "Friend" : n == 0 ? "Neutr." : n == 0 - 1 ? "Enemy" : "Grt.En.";

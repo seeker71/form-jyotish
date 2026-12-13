@@ -61,11 +61,11 @@ extension Lore {
         let words: [String: String] = [
             "Exalt.": "Exalted: the sign where this graha's nature shows most fully. Its matters come with ease and reach.",
             "Own": "In its own sign: at home, acting from its own ground and steady in what it gives.",
-            "Grt.Fr.": "In the sign of a great friend: its host is a friend both by nature and by placement in this chart, so it is well received.",
+            "Grt.Fr.": "In the sign of a friend: its host supports it.",
             "Friend": "In a friend's sign: its host supports it.",
             "Neutr.": "In a neutral sign: its host neither helps nor hinders; the graha gives by its own strength.",
             "Enemy": "In the sign of a graha it is at odds with: it works in a setting unlike itself, which asks for adjustment.",
-            "Grt.En.": "In the sign of a graha it is much at odds with, by nature and by placement: its matters ask for patience and skill.",
+            "Grt.En.": "In the sign of a graha it is at odds with: it works in a setting unlike itself, which asks for adjustment.",
             "Debil.": "Debilitated: the sign opposite its exaltation, where its nature is least at ease. Its gifts come through effort, and what is built here is one's own.",
         ]
         var lines = [words[status] ?? status,

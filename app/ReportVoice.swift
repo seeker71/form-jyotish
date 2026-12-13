@@ -52,7 +52,7 @@ extension Report {
     /// The nine grahas weighed, on as many pages as their factors need.
     var weighedPages: [(Int) -> AnyView] {
         var pieces = chart.grahas.map { Piece(view: AnyView(self.weighed($0))) }
-        pieces.append(Piece(view: AnyView(prose("The stern words of the tradition are kept so they can be looked up. A debilitated graha gives through effort; a dusthana works through service, depth or release; an aspect of Saturn or Mars asks for patience or courage. Each is a place where strength is gained by use.", size: 10))))
+        pieces.append(Piece(view: AnyView(prose("The stern words of the tradition are kept so they can be looked up. A debilitated graha has its good indications disturbed and its difficult ones enhanced; a dusthana works through service, renewal, release, surrender and loss; an aspect of Saturn or Mars asks for patience or courage. Each is a place where strength is gained by use.", size: 10))))
         pieces.append(Piece(view: AnyView(closing)))
         return flow(header: "The Grahas Weighed", title: "Each Graha: What Supports It and What Asks More of It", pieces: pieces)
     }
