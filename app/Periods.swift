@@ -91,7 +91,7 @@ extension Chart {
             lines += nodeReading(code)
         } else {
             let roles = roles(of: code)
-            lines.append("By nature \(called(code)) is a \(benefic(code) ? "benefic" : "malefic")\(code == "Mo" ? (moonWaxing ? ", the Moon being waxing" : ", the Moon being waning") : code == "Me" ? (benefic(code) ? "" : ", standing with malefics") : "")\(roles.isEmpty ? "" : "; by the houses it rules it acts as \(roles.joined(separator: ", "))").")
+            lines.append("By nature \(called(code)) is a \(benefic(code) ? "benefic" : "malefic")\(code == "Mo" ? (moonWaxing ? ", the Moon being waxing" : ", the Moon being waning") : code == "Me" ? (benefic(code) ? "" : ", \(mercuryMalefics.map(called).joined(separator: " and ")) joining or aspecting it") : "")\(roles.isEmpty ? "" : "; by the houses it rules it acts as \(roles.joined(separator: ", "))").")
         }
         // a kartari yoga is named with what it hems and by whom, so the graha is not read as the one held
         let formed = yogas.filter { $0.grahas.contains(code) }.map { y in

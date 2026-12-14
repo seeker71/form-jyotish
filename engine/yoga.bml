@@ -38,12 +38,13 @@ section [form.bml] {
   def yg-touch(s, j, sign) = s[j] == sign || yg-sees(s, j, sign);
   def yg-touchers(s, who, i, sign) = who |> filter(j => j != i && yg-touch(s, j, sign));
   def yg-arc(a, b) = jn-norm360(a - b) > 180.0 ? 360.0 - jn-norm360(a - b) : jn-norm360(a - b);
-  // Light on Life (p.86): Jupiter and Venus are benefics; the Moon when waxing; Mercury when not with a natural malefic.
-  // The Sun, Mars, Saturn, Rahu and Ketu are malefics, with the waning Moon and a Mercury joined by a malefic.
+  // Light on Life (p.86): Jupiter and Venus are benefics; the Moon when waxing; Mercury when no natural malefic joins or aspects it.
+  // The Sun, Mars, Saturn, Rahu and Ketu are malefics, with the waning Moon and a Mercury joined or aspected by a malefic.
   def yg-waxing(lons) = jn-norm360(lons[1] - lons[0]) < 180.0;
-  def yg-mer-fair(s) = !yg-any([0, 2, 6, 7, 8] |> filter(j => s[j] == s[3]));
-  def yg-fair(s, lons) = append([4, 5], append(yg-waxing(lons) ? [1] : [], yg-mer-fair(s) ? [3] : []));
-  def yg-harsh(s, lons) = append([0, 2, 6, 7, 8], append(yg-waxing(lons) ? [] : [1], yg-mer-fair(s) ? [] : [3]));
+  // Mercury turns malefic when Mars, Saturn, Rahu, Ketu or a waning Moon joins it or aspects it (the Sun is 'cruel', apart)
+  def yg-mer-fair(s, lons) = !yg-any(append([2, 6, 7, 8], yg-waxing(lons) ? [] : [1]) |> filter(j => s[j] == s[3] || yg-sees(s, j, s[3])));
+  def yg-fair(s, lons) = append([4, 5], append(yg-waxing(lons) ? [1] : [], yg-mer-fair(s, lons) ? [3] : []));
+  def yg-harsh(s, lons) = append([0, 2, 6, 7, 8], append(yg-waxing(lons) ? [] : [1], yg-mer-fair(s, lons) ? [] : [3]));
   // combust by the book's orbs from the Sun (Table 9.1)
   def yg-orb(i) = [0.0, 12.0, 17.0, 14.0, 11.0, 10.0, 17.0][i];
   def yg-burnt(lons, i) = i > 0 && i < 7 && yg-arc(lons[i], lons[0]) < yg-orb(i);

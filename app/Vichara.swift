@@ -170,7 +170,7 @@ struct BhavaVicharaCard: View {
                         Text("Natural benefics and malefics").font(.headline)
                         Text("Natural benefics in this chart: \(fair.joined(separator: ", ")). They promote the desirable meanings of the bhavas they stand in and aspect, and of the karakas they join and aspect.")
                         Text("Natural malefics in this chart: \(harsh.joined(separator: ", ")). They bring forward the meanings that ask more, of the bhavas they stand in and aspect and of the karakas they join and aspect.")
-                        Text("Jupiter, Venus, Mercury and a bright Moon are benefic by nature; Saturn, Rahu, Ketu, Mars, the Sun (called cruel more than malefic) and a dark Moon are malefic. Mercury stays a benefic unless malefics alone influence it.\(moonNote)").font(.caption).foregroundStyle(.secondary)
+                        Text("Jupiter, Venus, Mercury and a bright Moon are benefic by nature; Saturn, Rahu, Ketu, Mars, the Sun (called cruel more than malefic) and a dark Moon are malefic. Mercury stays a benefic unless Mars, Saturn, Rahu, Ketu or a waning Moon joins or aspects it.\(moonNote)").font(.caption).foregroundStyle(.secondary)
                         Text("Temporal benefics and malefics").font(.headline).padding(.top, 4)
                         Text("Each lagna gives the grahas a second nature by the houses they rule: lords of positive bhavas are temporal benefics, lords of bhavas that ask more are temporal malefics, whatever their own nature.")
                         Text("Karakas").font(.headline).padding(.top, 4)

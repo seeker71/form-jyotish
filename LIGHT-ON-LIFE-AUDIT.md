@@ -131,3 +131,4 @@ These are missing from the OCR: p.152 (bhava karakas for the 8th–12th houses),
 - Applied the book on: the Moon strong 60° or more from the Sun; Mercury malefic with any malefic; natural friendship only; Mercury in Virgo exalted 0–15°, mulatrikona 15–20°, own 20–30°; Saturn combust within 17°; debilitation, gandanta and the panchanga yogas in the book's words (Shubha kept as good fortune in health, at the user's word).
 - Moon strength kept at 72° from the Sun by the user's choice (the book gives 60°); not to be changed in later audits.
 - The dark or waning Moon reads "reflective" first, then the book's "stagnation, diminution and dearth" with care (rest, routine, support), by the user's choice (Lore.darkMoon).
+- Mercury is a natural malefic when Mars, Saturn, Rahu, Ketu or a waning Moon joins it or aspects it (Nature table; "Mercury becomes malefic because of Saturn's aspect"). The Sun is "cruel" and listed apart, so it does not count.

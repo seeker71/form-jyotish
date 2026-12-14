@@ -222,7 +222,7 @@ struct ProFormaCard: View {
         answer(condition(code))
         answer("Yogas:", mine.isEmpty ? "it takes part in none." : mine.joined(separator: "; ") + ".")
         prompt("ii.", "Inherent Effect: as NB/NM, TB/TM and Kāraka")
-        answer("NB/NM:", "a natural \(chart.benefic(code) ? "benefic" : "malefic")\(code == "Mo" ? " (the Moon by its light: \(chart.moonWaxing ? "waxing" : "waning"))" : code == "Me" ? " (Mercury by its company)" : "").")
+        answer("NB/NM:", "a natural \(chart.benefic(code) ? "benefic" : "malefic")\(code == "Mo" ? " (the Moon by its light: \(chart.moonWaxing ? "waxing" : "waning"))" : code == "Me" ? " (Mercury by the malefics that join or aspect it)" : "").")
         answer("TB/TM:", chart.housesRuled(by: code).isEmpty ? "it rules no house; read it through \(name(Chart.signLords[chart.graha(code)?.sign ?? 0])), lord of its sign." : chart.temporalWord(code) + ".")
         answer("Kāraka:", karaka(code).replacingOccurrences(of: "\n", with: ". ") + ".")
         prompt("iii.", "Position: location, ownership and aspects")

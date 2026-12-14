@@ -134,7 +134,7 @@ extension Chart {
     /// who shares the sign or aspects it, by natural leaning
     func companyLines(_ g: Graha) -> (supports: [String], strains: [String]) {
         var supports: [String] = [], strains: [String] = []
-        let asks = ["Sa": "patience and structure", "Ma": "courage and directness", "Su": "clarity about what is one's own", "Mo": "steadiness of mind, the Moon being dark", "Me": "discernment, Mercury standing with malefics"]
+        let asks = ["Sa": "patience and structure", "Ma": "courage and directness", "Su": "clarity about what is one's own", "Mo": "steadiness of mind, the Moon being dark", "Me": "discernment, Mercury joined or aspected by malefics"]
         for one in company(g) {
             let name = Names.lords[one.id] ?? one.id, verb = one.joined ? "Joined by" : "Aspected by"
             if one.id == "Ra" || one.id == "Ke" { strains.append("Shares its sign with \(name): \(one.id == "Ra" ? "amplified, unconventional" : "turned inward")") }

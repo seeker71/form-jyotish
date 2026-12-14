@@ -33,17 +33,25 @@ extension Chart {
         return (moon.lon - sun.lon + 360).truncatingRemainder(dividingBy: 360) < 180
     }
 
-    /// natural benefic or malefic: Jupiter and Venus are benefics, the Moon while waxing, and Mercury unless it stands with a malefic;
+    /// natural benefic or malefic: Jupiter and Venus are benefics, the Moon while waxing, and Mercury unless a malefic joins or aspects it;
     /// the Sun, Mars, Saturn, Rahu and Ketu are malefics
+    /// the natural malefics that join Mercury in its sign or aspect it: Mars, Saturn, Rahu, Ketu and a waning Moon.
+    /// Light on Life's Nature table: Mercury is a natural benefic "when not associated with natural malefics", and the
+    /// book counts a malefic's aspect as association ("Mercury becomes malefic because of Saturn's aspect"). The Sun is
+    /// "cruel", listed apart from the malefics, and is not counted here.
+    var mercuryMalefics: [String] {
+        guard let me = graha("Me") else { return [] }
+        let harsh = ["Ma", "Sa", "Ra", "Ke"] + (moonWaxing ? [] : ["Mo"])
+        let joined = grahas.filter { $0.sign == me.sign && $0.id != "Me" }.map(\.id)
+        return harsh.filter { joined.contains($0) || aspecting(sign: me.sign).contains($0) }
+    }
     func benefic(_ code: String) -> Bool {
         switch code {
         case "Ju", "Ve": return true
         case "Mo": return moonWaxing
         case "Me":
             guard let me = graha("Me") else { return true }
-            let with = grahas.filter { $0.sign == me.sign && $0.id != "Me" }.map(\.id)
-            // Light on Life: Mercury is a malefic whenever it is with a malefic
-            return !with.contains(where: ["Su", "Ma", "Sa", "Ra", "Ke"].contains)
+            return mercuryMalefics.isEmpty
         default: return false
         }
     }
