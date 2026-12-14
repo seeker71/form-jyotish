@@ -56,8 +56,11 @@ struct DashaContext: View {
         return HStack(spacing: 10) {
             Text(title).foregroundStyle(.secondary).frame(width: 118, alignment: .leading).help(Help.term(title) ?? "")
             Text(name(p.lord)).fontWeight(.semibold).foregroundStyle(Tint.graha(p.lord)).frame(width: 70, alignment: .leading)
-            ProgressView(value: done).frame(width: 110).help("\(Int(done * 100)) percent of this period has passed")
-            Text("\(Names.date(julianDay: max(p.start, chart.jd)).formatted(format)) – \(Names.date(julianDay: p.end).formatted(format))").foregroundStyle(.secondary).monospacedDigit()
+            // the dates sit under the bar on a line of their own, so the end date is never cut off
+            VStack(alignment: .leading, spacing: 2) {
+                ProgressView(value: done).frame(maxWidth: 180).help("\(Int(done * 100)) percent of this period has passed")
+                Text("\(Names.date(julianDay: max(p.start, chart.jd)).formatted(format)) – \(Names.date(julianDay: p.end).formatted(format))").font(.callout).foregroundStyle(.secondary).monospacedDigit().lineLimit(1).fixedSize()
+            }
         }
         .contentShape(Rectangle())
         .onTapGesture { store.pick = .period(lords: lords, start: p.start, end: p.end) }
