@@ -186,3 +186,45 @@ struct DashaList: View {
         .monospacedDigit()
     }
 }
+
+/// What the RL, NL, SL and SS columns of the Vimshottari periods mean. RL and NL are read in Light on Life; SL and
+/// SS come from Krishnamurti Paddhati and are marked as outside the book.
+struct DashaLordsCard: View {
+    private func entry(_ code: String, _ name: String, kp: Bool, _ lines: [(String, String)]) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            HStack(spacing: 8) {
+                Text("\(code) – \(name)").fontWeight(.semibold)
+                if kp {
+                    Text("KP · not in Light on Life").font(.caption2).fontWeight(.bold).foregroundStyle(.white)
+                        .padding(.horizontal, 6).padding(.vertical, 1).background(Capsule().fill(Catalog.additionTint))
+                }
+            }
+            ForEach(lines, id: \.0) { head, words in
+                (Text(head + ": ").fontWeight(.medium) + Text(words)).fixedSize(horizontal: false, vertical: true).padding(.leading, 12)
+            }
+        }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            entry("RL", "Rasi lord (the dispositor)", kp: false, [
+                ("What it is", "The graha that rules the sign a graha occupies (a graha in Capricorn has Saturn as its RL)."),
+                ("Function", "The graha's landlord: a guest acts through its host's condition. A strong, well-placed RL supports the graha; a weak RL hampers it even when the graha itself is strong."),
+                ("Light on Life", "The primary layer, read first for every graha, and first for Rahu and Ketu.")])
+            entry("NL", "Nakshatra lord", kp: false, [
+                ("What it is", "The graha ruling the nakshatra a graha occupies, in Vimshottari order: Ketu, Venus, Sun, Moon, Mars, Rahu, Jupiter, Saturn, Mercury."),
+                ("Function", "Colours the graha's deeper motive and the flavour of its results, and ties it to the dasha system, which begins from the Moon's nakshatra lord."),
+                ("Light on Life", "The second layer; for Rahu and Ketu, the dispositor first, then the nakshatra lord.")])
+            entry("SL", "Sub lord", kp: true, [
+                ("What it is", "Each nakshatra (13°20′) is split into nine unequal parts in proportion to the Vimshottari years; the ruler of the part a graha falls in is its SL."),
+                ("Function", "Said to decide whether a graha's promise actually manifests, and whether favourably; used for finer timing of events."),
+                ("Source", "Krishnamurti Paddhati (KP), not Light on Life.")])
+            entry("SS", "Sub-sub lord", kp: true, [
+                ("What it is", "Each sub split again into nine, in the same proportions."),
+                ("Function", "A finer layer still, for exact timing."),
+                ("Source", "KP only.")])
+            (Text("Together, broad to fine: ").fontWeight(.semibold) + Text("RL is where, and under whose authority; NL is the underlying drive and the link to timing; SL and SS are KP's fine-tuning of the outcome."))
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}

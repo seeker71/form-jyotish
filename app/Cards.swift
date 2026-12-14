@@ -42,6 +42,7 @@ enum Catalog {
            CardInfo(id: "dasha-context", title: "The running period in context", keywords: "dasha now current mahadasha antardasha lords meaning transit sade sati", wide: true),
            CardInfo(id: "other-dashas", title: "Other dasha systems", keywords: "ashtottari yogini shodashottari dwadashottari panchottari shatabdika chaturashiti dwisaptati shat-trimsha conditional", wide: true),
            CardInfo(id: "dasha-sequence", title: "Dasha sequence", keywords: "dasha sequence list dates age shri jyoti star mahadasha antardasha pratyantardasha sookshma prana levels", wide: true),
+           CardInfo(id: "dasha-lords", title: "The Lords: RL · NL · SL · SS", keywords: "rasi lord nakshatra lord sub lord sub-sub lord dispositor kp krishnamurti rl nl sl ss", wide: true),
            CardInfo(id: "dashas", title: "Vimshottari periods", keywords: "dasha list mahadasha antardasha pratyantardasha sookshma", wide: true),
            CardInfo(id: "panchanga", title: "Panchanga: the five limbs of the day", keywords: "panchanga vara weekday hora tithi karana yoga nakshatra gandanta day", wide: true),
            CardInfo(id: "gochara", title: "Transits from the lagna and from the Moon", keywords: "gochara vedha moon chandra lagna transit favourable houses counted both", wide: true),
@@ -69,7 +70,7 @@ enum Catalog {
 
     /// The least width at which a card still reads well beside others. A card not named here takes a row to itself.
     static let shared: [String: CGFloat] = [
-        "grahas": 640, "birth": 440, "edges": 420, "reading": 420, "dasha-context": 440, "yogas": 440, "dashas": 760, "other-dashas": 440,
+        "grahas": 640, "birth": 440, "edges": 420, "reading": 420, "dasha-context": 440, "yogas": 440, "dashas": 760, "dasha-lords": 760, "other-dashas": 440,
         "karakas": 440, "arudhas": 600, "chara-dasha": 440, "kp-grahas": 604, "kp-cusps": 604, "kp-houses": 540, "kp-planets": 540,
         "transit-dates": 440, "gochara": 560, "dina": 520, "panchanga": 520, "ashtakavarga": 520, "avasthas": 620, "aspects": 600, "nabhasa": 440, "events": 460]
     /// long cards: beside another card they scroll within the height on screen, so their neighbour stays in view
@@ -279,6 +280,7 @@ struct Card: View {
                 case "timeline": DashaTimeline(chart: chart)
                 case "dasha-context": DashaContext(chart: chart)
                 case "other-dashas": OtherDashas(chart: chart)
+                case "dasha-lords": DashaLordsCard()
                 case "dashas": DashaList(chart: chart)
                 case "dasha-sequence": DashaSequence(chart: chart)
                 case "bala-sky": StrengthSky(chart: chart)
