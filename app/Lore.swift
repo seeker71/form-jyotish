@@ -140,7 +140,7 @@ extension Chart {
         }
         if let hem = hemming(of: g.sign, except: g.id) {
             let names = hem.who.map { Names.lords[$0] ?? $0 }.joined(separator: ", ")
-            if hem.helps { supports.append("Shubha-kartari: benefics on both sides (\(names))") } else { strains.append("Papa-kartari: malefics on both sides (\(names)): asks for clear boundaries") }
+            if hem.helps { supports.append("Shubha-kartari: benefics on both sides (\(names))") } else { strains.append("Papa-kartari: malefics on both sides (\(names)), which Light on Life reads as less protection: what it gives can feel squeezed by competing demands; healthy limits and a steady routine protect it") }
         }
         if g.combust == true, g.id != "Mo" {
             var words = combustLead(g) + ": the outer matters of its houses ask more; its inner qualities are lit by the Sun"

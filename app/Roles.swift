@@ -73,7 +73,7 @@ extension Chart {
         return Explanation(title: "\(who): \(hem.word)", group: "Kartari yoga", lines: [
             "Kartari means scissors: a graha with others in the signs on both sides of it is read as held between them.",
             hem.helps ? "\(who) stands between benefics (\(names)). Shubha-kartari is read as support and protection for what \(who) carries."
-                      : "\(who) stands between malefics (\(names)). Papa-kartari is read as pressure on what \(who) carries: its matters ask for clear boundaries, and build resilience.",
+                      : "\(who) stands between malefics (\(names)). Light on Life reads papa-kartari as a lack of protection: the scissors trim what \(who) would give. In life this can feel like pressure or competing demands on its matters. Worked with, healthy limits, a steady routine and resilience protect what it carries.",
         ], workspace: "Yogas")
     }
 

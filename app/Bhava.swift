@@ -93,14 +93,24 @@ extension Chart {
             if code == lord { limb.supports.append("Its own lord \(article ? "the " : "")\(called(code)) \(verb): a lord looks after its own house\(frail)") }
             else if !trine.isEmpty && trik.isEmpty { limb.supports.append("\(who), lord of the \(trine.map(Chart.ordinal).joined(separator: " and ")), \(verb): a trikona lord helps the house it touches\(frail)") }
             else if benefic(code) { limb.supports.append("\(who), a natural benefic, \(verb)\(frail)") }
-            else { limb.strains.append("\(who), a natural malefic, \(verb): its matters ask for \(Chart.asks[code] ?? "care")") }
+            else {
+                limb.strains.append("\(maleficName(code)), \(verb)")
+                if let work = Lore.working(code, on: Lore.houses[house - 1].components(separatedBy: ": ").last ?? "its matters") {
+                    limb.notes.append("\(code == "Mo" ? "The waning Moon" : called(code)) \(verb == "stands in it" ? "in" : "aspecting") the \(Chart.ordinal(house)) " + work)
+                }
+            }
             if code != lord, !trik.isEmpty, !ruled.contains(where: [1, 4, 5, 7, 9, 10].contains), benefic(code) {
                 limb.strains.append("\(who) also rules the \(trik.map(Chart.ordinal).joined(separator: " and ")), and brings that house's matters here")
             }
         }
         if let hem = hemming(of: sign, except: "") {
             let names = hem.who.map(called).joined(separator: ", ")
-            if hem.helps { limb.supports.append("Flanked by benefics (\(names))") } else { limb.strains.append("Hemmed in between malefics (\(names)): asks for clear boundaries") }
+            if hem.helps { limb.supports.append("Flanked by benefics (\(names))") }
+            else {
+                limb.strains.append("Hemmed in between malefics (\(names)), papa-kartari: Light on Life reads it as less protection for the house")
+                let h = Lore.hemmedHouse[house - 1]
+                limb.notes.append("Papa-kartari (\(names)) can bring \(h.lived); worked with, it is eased by \(h.gift).")
+            }
         }
         let places = [4, 8, 12, 5, 9].map { (sign + $0 - 1) % 12 }
         let around = grahas.filter { places.contains($0.sign) && !benefic($0.id) }.map(\.id)
@@ -145,7 +155,6 @@ extension Chart {
         return limb
     }
 
-    private static let asks: [String: String] = ["Su": "humility", "Ma": "courage and directness", "Sa": "patience and structure", "Ra": "discernment", "Ke": "letting go", "Mo": "steadiness of mind", "Me": "clear thinking"]
 
     /// the three limbs of a house
     func limbs(ofHouse house: Int) -> [Limb] {

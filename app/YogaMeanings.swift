@@ -75,7 +75,7 @@ extension Lore {
         "Papa-ubhayachari yoga": m("the texts say: mental suffering through public dishonour, and want of wealth and fortune.", "the Sun is hemmed by firm grahas. It asks for a reputation built slowly on reliable acts, and gives endurance."),
         // ---- the lagna ----
         "Shubha-kartari yoga": m("a long life, fearlessness, health and few rivals.", "the lagna is kept between benefics: protection and help at hand."),
-        "Papa-kartari yoga": m("the texts say: unhappiness, loss in family life, weak limbs and a shorter life.", "a lagna held between firm influences. It asks for clear boundaries and care of the body, and builds resilience."),
+        "Papa-kartari yoga": m("the texts say: unhappiness, loss in family life, weak limbs and a shorter life.", "less protection for the self: in life, pressure on health, confidence and self-direction. Worked with, care of the body, self-trust and clear personal boundaries build resilience."),
         // ---- exchange ----
         "Maha-parivartana yoga": m("the grace of Shri: good clothes and jewellery, recognition and authority from those in charge, children, wealth and comfortable travel.", "two houses work as one: each graha looks after the other's affairs."),
         "Dainya-parivartana yoga": m("the texts say: foolish and wrongful acts, harsh speech, an unsteady mind, trouble from opponents and obstacles in every venture.", "one house's affairs are tied to a house of strain: its gains come through effort. It asks for steadiness and care in speech."),
