@@ -69,7 +69,7 @@ enum Catalog {
 
     /// The least width at which a card still reads well beside others. A card not named here takes a row to itself.
     static let shared: [String: CGFloat] = [
-        "grahas": 640, "birth": 440, "edges": 420, "reading": 420, "dasha-context": 440, "yogas": 440, "dashas": 420, "other-dashas": 440,
+        "grahas": 640, "birth": 440, "edges": 420, "reading": 420, "dasha-context": 440, "yogas": 440, "dashas": 440, "other-dashas": 440,
         "karakas": 440, "arudhas": 600, "chara-dasha": 440, "kp-grahas": 604, "kp-cusps": 604, "kp-houses": 540, "kp-planets": 540,
         "transit-dates": 440, "gochara": 560, "dina": 520, "panchanga": 520, "ashtakavarga": 520, "avasthas": 620, "aspects": 600, "nabhasa": 440, "events": 460]
     /// long cards: beside another card they scroll within the height on screen, so their neighbour stays in view

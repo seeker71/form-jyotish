@@ -135,8 +135,46 @@ struct DashaNode: View {
 
 struct DashaList: View {
     let chart: Chart
+
+    /// the nine dasha lords in the order their mahadashas run from birth
+    private var order: [String] {
+        let seq = ["Ke", "Ve", "Su", "Mo", "Ma", "Ra", "Ju", "Sa", "Me"]
+        let first = seq.firstIndex(of: chart.dasha.first?.lord ?? "Ke") ?? 0
+        return (0..<9).map { seq[(first + $0) % 9] }
+    }
+    private func called(_ code: String) -> String { Names.lords[code] ?? code }
+
+    /// each dasha lord's nakshatra and pada, then the chain of lords over it: the rashi lord and nakshatra lord
+    /// (Light on Life), and the sub lord and sub-sub lord (Krishnamurti Paddhati)
+    private var lordTable: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            // laid out like the dasha sequence: short graha codes, each in its own colour, in tight columns
+            Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 1) {
+                GridRow {
+                    ForEach(["Dasha", "Nakshatra", "Pada", "RL", "NL", "SL", "SS"], id: \.self) { Text($0) }
+                }
+                .font(.caption).foregroundStyle(.secondary)
+                ForEach(order, id: \.self) { code in
+                    if let g = chart.graha(code) {
+                        GridRow {
+                            Text(code).fontWeight(.bold).foregroundStyle(Tint.graha(code)).help(called(code))
+                            Text(g.nak_name)
+                            Text("\(g.pada)").gridColumnAlignment(.trailing)
+                            ForEach([g.rasi_lord, g.nak_lord, g.sub_lord, g.sub_sub], id: \.self) { lord in
+                                Text(lord).foregroundStyle(Tint.graha(lord)).help(called(lord))
+                            }
+                        }
+                    }
+                }
+            }
+            .monospacedDigit()
+            Text("RL rasi lord and NL nakshatra lord, as Light on Life reads them; SL sub lord and SS sub-sub lord from Krishnamurti Paddhati (KP), which divides each nakshatra again in the Vimshottari proportions. The dasha lords run in the order of their mahadashas from birth.").font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
+            lordTable.padding(.bottom, 8)
             ForEach(chart.dasha.filter { $0.end > chart.jd }) { maha in
                 DashaNode(period: maha, lords: [maha.lord], birth: chart.jd)
             }
