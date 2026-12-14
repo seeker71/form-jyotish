@@ -95,89 +95,93 @@ struct DashaTimeline: View {
 }
 
 /// One Vimshottari period that opens into its nine parts, down to the sookshma dasha.
+/// The column widths shared by the header and every row, so nested periods line up under their mahadasha.
+private enum DashaColumns {
+    static let arrow: CGFloat = 14, dasha: CGFloat = 96, nakshatra: CGFloat = 150, pada: CGFloat = 30, lord: CGFloat = 24
+    static let dates: CGFloat = 196, age: CGFloat = 44, gap: CGFloat = 8
+}
+
+/// One period as a row of the table: its lord with that graha's nakshatra, pada and four lords, then its dates and
+/// the person's age when it begins. Its arrow opens the nine parts beneath it, in the same columns.
 struct DashaNode: View {
     @EnvironmentObject var store: Store
+    let chart: Chart
     let period: Period
     let lords: [String]
-    let birth: Double
     @State private var open = false
 
-    private var name: String { lords.map { lords.count == 1 ? (Names.lords[$0] ?? $0) : (Names.lordsThree[$0] ?? $0) }.joined(separator: "–") }
+    private var birth: Double { chart.jd }
+    private var name: String { lords.map { Names.lords[$0] ?? $0 }.joined(separator: "–") }
     private var pick: Pick { .period(lords: lords, start: period.start, end: period.end) }
 
     var body: some View {
-        let format = Date.FormatStyle(date: .abbreviated, time: lords.count > 2 ? .shortened : .omitted, timeZone: store.zone)
+        let format = Date.FormatStyle(date: .abbreviated, time: .omitted, timeZone: store.zone)
         let running = store.viewDay.map(period.holds) ?? false
+        let g = chart.graha(period.lord), depth = CGFloat(lords.count - 1)
         VStack(alignment: .leading, spacing: 2) {
-            HStack(spacing: 6) {
-                if lords.count < 4 {
-                    Button { open.toggle() } label: { Image(systemName: open ? "chevron.down" : "chevron.right").frame(width: 12) }
-                        .buttonStyle(.plain).accessibilityLabel(open ? "Collapse \(name)" : "Expand \(name)")
-                } else {
-                    Color.clear.frame(width: 12, height: 1)
+            HStack(spacing: DashaColumns.gap) {
+                Group {
+                    if lords.count < 4 {
+                        Button { open.toggle() } label: { Image(systemName: open ? "chevron.down" : "chevron.right") }
+                            .buttonStyle(.plain).accessibilityLabel(open ? "Collapse \(name)" : "Expand \(name)")
+                    } else { Color.clear }
                 }
-                Text(name).foregroundStyle(Tint.graha(period.lord)).frame(width: 190, alignment: .leading)
-                Text("\(Names.date(julianDay: max(period.start, birth)).formatted(format)) – \(Names.date(julianDay: period.end).formatted(format))").foregroundStyle(.secondary)
+                .frame(width: DashaColumns.arrow).padding(.leading, depth * 10)
+                // the chain of lords, the running one in its colour
+                HStack(spacing: 0) {
+                    ForEach(Array(lords.enumerated()), id: \.offset) { index, code in
+                        Text((index == 0 ? "" : "–") + code).foregroundStyle(index == lords.count - 1 ? Tint.graha(code) : .secondary)
+                    }
+                }
+                .fontWeight(lords.count == 1 || running ? .bold : .regular)
+                .frame(width: DashaColumns.dasha - depth * 10, alignment: .leading).help(name)
+                Text(g?.nak_name ?? "").frame(width: DashaColumns.nakshatra, alignment: .leading)
+                Text(g.map { "\($0.pada)" } ?? "").frame(width: DashaColumns.pada, alignment: .trailing)
+                ForEach(Array([g?.rasi_lord, g?.nak_lord, g?.sub_lord, g?.sub_sub].enumerated()), id: \.offset) { _, lord in
+                    Text(lord ?? "").foregroundStyle(Tint.graha(lord ?? "")).frame(width: DashaColumns.lord, alignment: .leading).help(Names.lords[lord ?? ""] ?? "")
+                }
+                Text("\(Names.date(julianDay: max(period.start, birth)).formatted(format)) – \(Names.date(julianDay: period.end).formatted(format))")
+                    .foregroundStyle(.secondary).frame(width: DashaColumns.dates, alignment: .leading)
+                Text(String(format: "%.1f", max(0, (period.start - birth) / 365.25))).foregroundStyle(.secondary).frame(width: DashaColumns.age, alignment: .trailing)
             }
             .fontWeight(running ? .bold : .regular)
             .padding(.vertical, 1).padding(.horizontal, 4)
-            .background(RoundedRectangle(cornerRadius: 5).fill(Ink.accent.opacity(store.pick == pick ? 0.25 : 0)))
+            .background(RoundedRectangle(cornerRadius: 5).fill(Ink.accent.opacity(store.pick == pick ? 0.25 : running ? 0.1 : 0)))
             .contentShape(Rectangle())
             .onTapGesture { store.pick = pick }
             if open {
                 ForEach(Vimshottari.parts(of: period).filter { $0.end > birth }) { part in
-                    DashaNode(period: part, lords: lords + [part.lord], birth: birth).padding(.leading, 18)
+                    DashaNode(chart: chart, period: part, lords: lords + [part.lord])
                 }
             }
         }
     }
 }
 
+/// The Vimshottari periods as one table: each period's lord, that graha's nakshatra, pada and four lords, the
+/// period's dates and the age at which it begins, with every level opening in place.
 struct DashaList: View {
     let chart: Chart
 
-    /// the nine dasha lords in the order their mahadashas run from birth
-    private var order: [String] {
-        let seq = ["Ke", "Ve", "Su", "Mo", "Ma", "Ra", "Ju", "Sa", "Me"]
-        let first = seq.firstIndex(of: chart.dasha.first?.lord ?? "Ke") ?? 0
-        return (0..<9).map { seq[(first + $0) % 9] }
-    }
-    private func called(_ code: String) -> String { Names.lords[code] ?? code }
-
-    /// each dasha lord's nakshatra and pada, then the chain of lords over it: the rashi lord and nakshatra lord
-    /// (Light on Life), and the sub lord and sub-sub lord (Krishnamurti Paddhati)
-    private var lordTable: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            // laid out like the dasha sequence: short graha codes, each in its own colour, in tight columns
-            Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 1) {
-                GridRow {
-                    ForEach(["Dasha", "Nakshatra", "Pada", "RL", "NL", "SL", "SS"], id: \.self) { Text($0) }
-                }
-                .font(.caption).foregroundStyle(.secondary)
-                ForEach(order, id: \.self) { code in
-                    if let g = chart.graha(code) {
-                        GridRow {
-                            Text(code).fontWeight(.bold).foregroundStyle(Tint.graha(code)).help(called(code))
-                            Text(g.nak_name)
-                            Text("\(g.pada)").gridColumnAlignment(.trailing)
-                            ForEach([g.rasi_lord, g.nak_lord, g.sub_lord, g.sub_sub], id: \.self) { lord in
-                                Text(lord).foregroundStyle(Tint.graha(lord)).help(called(lord))
-                            }
-                        }
-                    }
-                }
-            }
-            .monospacedDigit()
-            Text("RL rasi lord and NL nakshatra lord, as Light on Life reads them; SL sub lord and SS sub-sub lord from Krishnamurti Paddhati (KP), which divides each nakshatra again in the Vimshottari proportions. The dasha lords run in the order of their mahadashas from birth.").font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-        }
-    }
-
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            lordTable.padding(.bottom, 8)
-            ForEach(chart.dasha.filter { $0.end > chart.jd }) { maha in
-                DashaNode(period: maha, lords: [maha.lord], birth: chart.jd)
+            HStack(spacing: DashaColumns.gap) {
+                Color.clear.frame(width: DashaColumns.arrow, height: 1)
+                Text("Dasha").frame(width: DashaColumns.dasha, alignment: .leading)
+                Text("Nakshatra").frame(width: DashaColumns.nakshatra, alignment: .leading)
+                Text("Pada").frame(width: DashaColumns.pada, alignment: .trailing)
+                ForEach([("RL", "rasi lord"), ("NL", "nakshatra lord"), ("SL", "sub lord (KP)"), ("SS", "sub-sub lord (KP)")], id: \.0) { short, long in
+                    Text(short).frame(width: DashaColumns.lord, alignment: .leading).help("The graha's " + long)
+                }
+                Text("Dates").frame(width: DashaColumns.dates, alignment: .leading)
+                Text("Age").frame(width: DashaColumns.age, alignment: .trailing).help("Age in years when the period begins")
             }
+            .font(.caption).foregroundStyle(.secondary).padding(.horizontal, 4).padding(.bottom, 2)
+            ForEach(chart.dasha.filter { $0.end > chart.jd }) { maha in
+                DashaNode(chart: chart, period: maha, lords: [maha.lord])
+            }
+            Text("Each row gives the period's lord with that graha's nakshatra and pada at birth. RL rasi lord and NL nakshatra lord, as Light on Life reads them; SL sub lord and SS sub-sub lord from Krishnamurti Paddhati (KP), which divides each nakshatra again in the Vimshottari proportions. Age is the age when the period begins.")
+                .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true).padding(.top, 6)
         }
         .monospacedDigit()
     }
