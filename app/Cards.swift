@@ -342,9 +342,9 @@ struct Card: View {
         var bySign: [Int: [ChartMark]] = [chart.asc.vargas[varga]: [ChartMark(code: "As", label: "As", sign: lagnaLabel ? chart.asc.vargas[varga] : nil)]]
         for g in chart.grahas {
             let back = g.retro && g.id != "Ra" && g.id != "Ke", retro = back ? "℞" : ""
-            // combust (too near the Sun to show its light): a small c beside the graha, in the birth chart only
-            let burnt = varga == 0 && g.combust == true && g.id != "Su" ? " c" : ""
-            bySign[g.vargas[varga], default: []].append(ChartMark(code: g.id, label: varga == 0 ? "\(g.id)\(retro)\(burnt) \(ChartMark.degrees(g.deg, minutes: store.chartMinutes))" : g.id + retro, retro: back,
+            // combust (too near the Sun to show its light): a small c beside the graha, in every varga
+            let burnt = g.burnt.isEmpty ? "" : " c"
+            bySign[g.vargas[varga], default: []].append(ChartMark(code: g.id, label: varga == 0 ? "\(g.id)\(retro)\(burnt) \(ChartMark.degrees(g.deg, minutes: store.chartMinutes))" : g.id + retro + burnt, retro: back,
                                                                  note: burnt.isEmpty ? nil : "\(Names.lords[g.id] ?? g.id) is combust: close enough to the Sun that its light is hidden."))
         }
         return bySign

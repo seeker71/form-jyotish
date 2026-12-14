@@ -31,7 +31,7 @@ extension Report {
         bySign[first].append(Mark(code: "As"))
         for graha in chart.grahas + chart.outer {
             let node = graha.id == "Ra" || graha.id == "Ke"
-            bySign[graha.vargas[index]].append(Mark(code: graha.id + (graha.retro && !node ? "R" : "")))
+            bySign[graha.vargas[index]].append(Mark(code: graha.id + (graha.retro && !node ? "R" : "") + graha.burnt))
         }
         bySign[chart.bhrigu.vargas[index]].append(Mark(code: "BP"))
         return (first, houses(bySign, first: first))
@@ -184,7 +184,7 @@ extension Report {
         var bySign = [[Mark]](repeating: [], count: 12), byHouse = [[Mark]](repeating: [], count: 12)
         bySign[lagna.sign].append(Mark(code: "As")); byHouse[0].append(Mark(code: "As"))
         for g in kp.grahas + kp.outer {
-            let mark = Mark(code: g.id + (g.retro && g.id != "Ra" && g.id != "Ke" ? "R" : ""))
+            let mark = Mark(code: g.id + (g.retro && g.id != "Ra" && g.id != "Ke" ? "R" : "") + g.burnt)
             bySign[g.sign].append(mark); byHouse[reading.house(of: g.lon)].append(mark)
         }
         let widths: [CGFloat] = [62, 26, 52, 54, 94, 28]
@@ -338,7 +338,7 @@ extension Report {
             var bySign = [[Mark]](repeating: [], count: 12)
             bySign[lagna].append(Mark(code: "As"))
             let minutes = { (deg: Double) in String(format: "%02d:%02d", Int(deg), Int(deg * 60) % 60) }
-            for g in sky.grahas + sky.outer { bySign[g.sign].append(Mark(code: g.id + (g.retro && g.id != "Ra" && g.id != "Ke" ? "R" : ""), detail: minutes(g.deg))) }
+            for g in sky.grahas + sky.outer { bySign[g.sign].append(Mark(code: g.id + (g.retro && g.id != "Ra" && g.id != "Ke" ? "R" : "") + g.burnt, detail: minutes(g.deg))) }
             let heads = ["Planet", "R", "Sign", "Degree", "Speed", "Nakshatra", "Pada", "From Lagna", "From Moon"]
             let widths: [CGFloat] = [58, 18, 52, 50, 54, 92, 30, 51, 51]
             return self.page(number, title: "Transits") {

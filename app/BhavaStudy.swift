@@ -114,7 +114,7 @@ struct BhavaClassCard: View {
     }
     private var aimMarks: [Int: [ChartMark]] {
         var marks = marks { house in let aim = Lore.aimsOfLife[(house - 1) % 4]; return [(aim.name, "a house of \(aim.name.lowercased()), \(aim.words)")] }
-        for g in chart.grahas { marks[g.sign, default: []].append(ChartMark(code: g.id, label: g.id, retro: g.retro && Lore.five.contains(g.id))) }
+        for g in chart.grahas { marks[g.sign, default: []].append(ChartMark(code: g.id, label: g.id + (g.burnt.isEmpty ? "" : " c"), retro: g.retro && Lore.five.contains(g.id))) }
         return marks
     }
     private func panel(_ title: String, _ marks: [Int: [ChartMark]], _ words: String) -> some View {

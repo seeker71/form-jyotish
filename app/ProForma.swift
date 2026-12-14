@@ -109,29 +109,38 @@ struct ProFormaCard: View {
 
     /// How likely a yoga is to come to fruition, from the strength of the grahas that form it, by Light on Life's
     /// primary (two) and secondary (one) strengths and weaknesses. A yoga gives in the periods of its grahas.
+    /// Light on Life: a yoga "gives good results when it appears in a good house and is without affliction", and
+    /// gives less when its grahas are weak (the Vasumat example: combust, joined and aspected by malefics, in an
+    /// enemy's rashi). Each graha that forms the yoga is put to the book's three tests: the house it stands in, malefic
+    /// affliction, and its own condition. A yoga passes in full only when every graha passes all three.
     private func fruition(_ yoga: Yoga) -> (text: String, met: Bool, helps: Bool) {
         let real = yoga.grahas.filter { $0 != "Ra" && $0 != "Ke" }
-        guard !real.isEmpty else { return ("Depends on the chart as a whole.", false, true) }
-        var total = 0, notes: [String] = []
+        guard !real.isEmpty else { return ("Depends on the chart as a whole: Rahu and Ketu give the results of the grahas that influence them.", false, true) }
+        var fails = 0, good = 0, notes: [String] = []
         for code in real {
             guard let g = chart.graha(code) else { continue }
-            let k = chart.keyFactors(g)
-            let score = 2 * k.primaryStrength.count + k.secondaryStrength.count - 2 * k.primaryWeakness.count - k.secondaryWeakness.count
-            total += score
-            let why = score > 0 ? (k.primaryStrength + k.secondaryStrength).first : score < 0 ? (k.primaryWeakness + k.secondaryWeakness).first : nil
-            notes.append("• \(name(code)) is \(score > 0 ? "strong" : score < 0 ? "weak" : "neither strong nor weak")\(why.map { ": " + $0.prefix(1).lowercased() + $0.dropFirst() } ?? "")")
+            let house = chart.house(ofSign: g.sign)
+            var marks: [String] = []
+            if [6, 8, 12].contains(house) { fails += 1; marks.append("in the \(Chart.ordinal(house)), a dusthana: weakens it") }
+            else if [1, 4, 5, 7, 9, 10].contains(house) { good += 1; marks.append("in the \(Chart.ordinal(house)), a \(house == 1 ? "kendra and kona" : [4, 7, 10].contains(house) ? "kendra" : "kona"): a good house") }
+            else { marks.append("in the \(Chart.ordinal(house))") }
+            let harsh = chart.company(g).filter { !$0.benefic }
+            if harsh.isEmpty { marks.append("without affliction") }
+            else { fails += 1; marks.append("afflicted: " + harsh.map { "\($0.joined ? "with" : "aspected by") \(name($0.id))" }.joined(separator: ", ")) }
+            if let weak = chart.weakness(g) { fails += 1; marks.append("weak: \(weak)") }
+            else if ["Exalt.", "Own"].contains(g.status ?? "") { marks.append(g.status == "Own" ? "in its own sign" : "exalted") }
+            notes.append("• \(name(code)): " + marks.joined(separator: "; "))
         }
-        let mean = Double(total) / Double(real.count)
         let when = "When: in the \(real.count == 1 ? "period" : "periods") of \(Varsha.list(real.map(name)))."
         let verdict: String, met: Bool, helps: Bool
         if Lore.yogaInauspicious(yoga) {
-            if mean >= 1 { (verdict, met, helps) = ("MILD: the planets are strong enough to carry it.", true, true) }
-            else if mean < 0 { (verdict, met, helps) = ("STRONGLY FELT: the planets are weak, so it presses harder.", true, false) }
-            else { (verdict, met, helps) = ("MODERATE: felt, but not heavily.", false, true) }
+            if fails == 0 { (verdict, met, helps) = ("MILD: its grahas are well placed, unafflicted and not weak, so it is carried lightly.", true, true) }
+            else if fails <= real.count { (verdict, met, helps) = ("MODERATE: felt, but not heavily.", false, true) }
+            else { (verdict, met, helps) = ("STRONGLY FELT: its grahas are badly placed, afflicted or weak, so it presses harder.", true, false) }
         } else {
-            if mean >= 1.5 { (verdict, met, helps) = ("LIKELY: the planets are strong, so the promise can come through.", true, true) }
-            else if mean >= 0 { (verdict, met, helps) = ("PARTLY: it gives, but in smaller measure.", false, true) }
-            else { (verdict, met, helps) = ("UNLIKELY IN FULL: the planets are weak, so it shows only in part or with effort.", true, false) }
+            if fails == 0, good > 0 { (verdict, met, helps) = ("LIKELY: in a good house and without affliction, as Light on Life asks, so the promise can come through.", true, true) }
+            else if fails <= real.count { (verdict, met, helps) = ("PARTLY: it forms, but gives less and with more effort.", false, true) }
+            else { (verdict, met, helps) = ("UNLIKELY IN FULL: badly placed, afflicted or weak, so it shows only in part or with effort.", true, false) }
         }
         return (([verdict] + notes + [when]).joined(separator: "\n"), met, helps)
     }
@@ -140,11 +149,11 @@ struct ProFormaCard: View {
         step(1, "Yoga Vichara")
         prompt("i.", "Identify – make list")
         if chart.yogas.isEmpty { answer("No yoga of the app's set is formed in this chart.") }
-        table(["Yoga", "Grahas", "The rule it met", "What this yoga brings", "Likely to come to fruition?"], [170, 100, 250, 330, 300], chart.yogas.map { yoga in
-            (nil, [SheetCell(text: yoga.name, width: 170, met: true, harms: Lore.yogaInauspicious(yoga)),
-                   SheetCell(text: yoga.grahas.isEmpty ? "—" : yoga.grahas.map(name).joined(separator: ", "), width: 100),
-                   SheetCell(text: yoga.why, width: 250),
-                   SheetCell(text: brings(yoga), width: 330),
+        table(["Yoga", "Grahas", "The rule it met", "What this yoga brings", "Likely to come to fruition?"], [150, 90, 220, 290, 300], chart.yogas.map { yoga in
+            (nil, [SheetCell(text: yoga.name, width: 150, met: true, harms: Lore.yogaInauspicious(yoga)),
+                   SheetCell(text: yoga.grahas.isEmpty ? "—" : yoga.grahas.map(name).joined(separator: ", "), width: 90),
+                   SheetCell(text: yoga.why, width: 220),
+                   SheetCell(text: brings(yoga), width: 290),
                    { let f = fruition(yoga); return SheetCell(text: f.text, width: 300, met: f.met, helps: f.helps) }()]) })
         if chart.yogas.contains(where: Lore.yogaInauspicious) { answer("Shaded red: an inauspicious yoga, a point of attention in the chart.").foregroundStyle(.secondary) }
         prompt("ii.", "Assess condition and placement")

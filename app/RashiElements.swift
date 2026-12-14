@@ -39,7 +39,7 @@ struct RashiElementsCard: View {
     private func marks(_ label: (Int) -> String, _ note: (Int) -> String) -> [Int: [ChartMark]] {
         var marks: [Int: [ChartMark]] = [:]
         for sign in 0..<12 { marks[sign] = [ChartMark(code: "e\(sign)", label: label(sign), sign: sign, note: "\(Names.rashi(sign)): \(note(sign))")] }
-        for g in chart.grahas { marks[g.sign, default: []].append(ChartMark(code: g.id, label: g.id, retro: g.retro && Lore.five.contains(g.id))) }
+        for g in chart.grahas { marks[g.sign, default: []].append(ChartMark(code: g.id, label: g.id + (g.burnt.isEmpty ? "" : " c"), retro: g.retro && Lore.five.contains(g.id))) }
         return marks
     }
     private func names(_ list: [Graha]) -> String { list.isEmpty ? "none" : "\(list.count): " + list.map { Names.lords[$0.id] ?? $0.id }.joined(separator: ", ") }
@@ -150,7 +150,7 @@ struct ChartAnatomyCard: View {
 
     private var marks: [Int: [ChartMark]] {
         var marks: [Int: [ChartMark]] = [chart.asc.sign: [ChartMark(code: "As", label: "As")]]
-        for g in chart.grahas { marks[g.sign, default: []].append(ChartMark(code: g.id, label: g.id, retro: g.retro && Lore.five.contains(g.id))) }
+        for g in chart.grahas { marks[g.sign, default: []].append(ChartMark(code: g.id, label: g.id + (g.burnt.isEmpty ? "" : " c"), retro: g.retro && Lore.five.contains(g.id))) }
         return marks
     }
     private func point(_ head: String, _ words: String) -> some View {

@@ -32,7 +32,7 @@ struct TransitChart: View {
         if fromMoon, let moon = natal.graha("Mo") { bySign[moon.sign, default: []].append(ChartMark(code: "As", label: "Janma", sign: moon.sign, note: "The birth Moon's sign (Janma rasi), counted here as the 1st house")) }
         for g in sky.grahas {
             let back = g.retro && g.id != "Ra" && g.id != "Ke"
-            bySign[g.sign, default: []].append(ChartMark(code: g.id, label: "\(g.id)\(back ? "℞" : "") \(ChartMark.degrees(g.deg, minutes: store.chartMinutes))", retro: back,
+            bySign[g.sign, default: []].append(ChartMark(code: g.id, label: "\(g.id)\(back ? "℞" : "")\(g.burnt.isEmpty ? "" : " c") \(ChartMark.degrees(g.deg, minutes: store.chartMinutes))", retro: back,
                                                          note: "\(Names.lords[g.id] ?? g.id) in the sky of this moment, in \(Names.rashi(g.sign))\(back ? ". Retrograde." : ".")"))
         }
         return bySign

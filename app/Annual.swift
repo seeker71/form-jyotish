@@ -138,7 +138,7 @@ struct AnnualCard: View {
         var bySign: [Int: [ChartMark]] = [sky.asc.sign: [ChartMark(code: "As", label: "As", sign: sky.asc.sign)]]
         for g in sky.grahas {
             let back = g.retro && g.id != "Ra" && g.id != "Ke"
-            bySign[g.sign, default: []].append(ChartMark(code: g.id, label: "\(g.id)\(back ? "℞" : "") \(Int(g.deg))°", retro: back))
+            bySign[g.sign, default: []].append(ChartMark(code: g.id, label: "\(g.id)\(back ? "℞" : "")\(g.burnt.isEmpty ? "" : " c") \(Int(g.deg))°", retro: back))
         }
         bySign[muntha, default: []].append(ChartMark(code: "Mu", label: "Mu", sign: muntha))
         bySign[sky.bhrigu.sign, default: []].append(ChartMark(code: "BP", label: "BP \(ChartMark.degrees(sky.bhrigu.deg, minutes: store.chartMinutes))", sign: sky.bhrigu.sign,

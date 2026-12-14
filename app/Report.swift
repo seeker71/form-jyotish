@@ -261,7 +261,7 @@ struct Report {
         bySign[ascendant].append(Mark(code: "As", detail: degrees ? minutes(chart.asc.deg) : ""))
         for graha in chart.grahas + chart.outer {
             let node = graha.id == "Ra" || graha.id == "Ke"
-            bySign[sign(graha)].append(Mark(code: graha.id + (graha.retro && !node ? "R" : ""), detail: degrees ? minutes(graha.deg) : ""))
+            bySign[sign(graha)].append(Mark(code: graha.id + (graha.retro && !node ? "R" : "") + graha.burnt, detail: degrees ? minutes(graha.deg) : ""))
         }
         bySign[bhrigu].append(Mark(code: "BP", detail: degrees ? minutes(chart.bhrigu.deg) : ""))
         return bySign
@@ -283,7 +283,7 @@ struct Report {
         byHouse[0].append(Mark(code: "As"))
         for graha in chart.grahas + chart.outer {
             let node = graha.id == "Ra" || graha.id == "Ke"
-            byHouse[house(graha.lon)].append(Mark(code: graha.id + (graha.retro && !node ? "R" : "")))
+            byHouse[house(graha.lon)].append(Mark(code: graha.id + (graha.retro && !node ? "R" : "") + graha.burnt))
         }
         byHouse[house(chart.bhrigu.lon)].append(Mark(code: "BP"))
         return byHouse

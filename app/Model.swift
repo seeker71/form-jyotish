@@ -125,6 +125,8 @@ struct Placement: Codable {
 }
 
 struct Graha: Codable, Identifiable {
+    /// "c" when the graha is combust, for every chart's label; the Sun and the Moon are never marked
+    var burnt: String { combust == true && id != "Su" && id != "Mo" ? "c" : "" }
     var id: String
     var name: String
     var speed: Double
