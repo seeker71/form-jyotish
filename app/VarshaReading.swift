@@ -87,7 +87,7 @@ extension Varsha {
         switch strain {
         case .debilitated: return "A debilitated graha means well but has poor footing: what it promises tends to arrive late, in smaller measure, or only after a setback has been worked through."
         case .combust: return "A combust graha is overshadowed: its matters can go unnoticed or be overruled by pride, yours or someone else's, so results depend on patience and on not forcing recognition."
-        case .gandanta: return "A gandanta degree is an ending and a beginning at once: expect some emotional strain, and the feeling of untying a knot, before things move."
+        case .gandanta: return "A gandanta degree is a point of instability where water meets fire: one element dissolving as another ignites. Expect some emotional strain, and the feeling of untying a knot, before intense change can become transformation."
         case .low: return "With little strength behind it, it cannot carry its promise unaided: results here depend on the extra effort you bring."
         }
     }

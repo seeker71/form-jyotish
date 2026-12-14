@@ -3,6 +3,8 @@ import Foundation
 /// The general understandings a reader brings to a chart: what each house, sign and nakshatra stands for.
 /// Kept to what the tradition broadly agrees on; nothing here is a prediction.
 enum Lore {
+    /// gandanta, from Light on Life's passage with the user's water-meets-fire framing; the book's core line kept intact
+    static let gandantaWords = "Gandanta: a point of instability where water meets fire. These are the last 3°20′ of the water signs (Cancer, Scorpio, Pisces) and the first 3°20′ of the fire signs that follow (Leo, Sagittarius, Aries), where Ashlesha, Jyeshtha and Revati give way to Magha, Mula and Ashvini. Ganda means 'cheek', the juncture of the celestial face, and Gandanta is a double sandhi: a junction of two rashis and of two nakshatras at once. One element is dissolving as another ignites, so a graha here stands on unsettled ground: very weak, and indicating major problems in the areas it rules unless strengthened by remedies. It often marks a knot to be untied in this life, where intense change can become transformation."
     /// the dark or waning Moon, as the user chose to word it: reflective first, then Light on Life's warning, with care
     static func darkMoon(_ noun: String = "dark") -> String {
         "A \(noun) Moon is reflective: the mind turns inward. The book also warns of stagnation, diminution and dearth. Progress can stall, reserves of energy, confidence or resources can wear down, and something needed, such as support or emotional nourishment, may feel scarce. Tending these gently, with rest, routine and support, helps the reflective side come through."

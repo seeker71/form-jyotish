@@ -132,3 +132,5 @@ These are missing from the OCR: p.152 (bhava karakas for the 8th–12th houses),
 - Moon strength kept at 72° from the Sun by the user's choice (the book gives 60°); not to be changed in later audits.
 - The dark or waning Moon reads "reflective" first, then the book's "stagnation, diminution and dearth" with care (rest, routine, support), by the user's choice (Lore.darkMoon).
 - Mercury is a natural malefic when Mars, Saturn, Rahu, Ketu or a waning Moon joins it or aspects it (Nature table; "Mercury becomes malefic because of Saturn's aspect"). The Sun is "cruel" and listed apart, so it does not count.
+- 6th, 8th and 12th keep "service, renewal, release, surrender and loss" by the user's final word; not to be changed in later audits.
+- Gandanta reads as "a point of instability where water meets fire" with the book's double-sandhi passage (l.6950–6962) and its core line kept intact (Lore.gandantaWords), by the user's choice.

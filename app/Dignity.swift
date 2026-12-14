@@ -60,7 +60,7 @@ extension Chart {
             let words = "Within one degree of \(name(war.with.id)): planetary war. The graha with the higher latitude prevails: \(name(g.id)) stands \(north(g.lat)) of the ecliptic and \(name(war.with.id)) \(north(war.with.lat)), so \(name(war.prevails ? g.id : war.with.id)) prevails\(war.differs ? "; the lower-longitude rule that many books use would name the other" : "")"
             if war.prevails { supports.append(words) } else { strains.append(words) }
         }
-        if Chart.gandanta(sign: g.sign, deg: g.deg) { strains.append("At a gandanta, the joint of a water sign and a fire sign: very weak, indicating major problems unless strengthened by remedies") }
+        if Chart.gandanta(sign: g.sign, deg: g.deg) { strains.append("At a gandanta. " + Lore.gandantaWords) }
         if g.id == "Ra" || g.id == "Ke" {
             if g.sign == 7 { supports.append("Exalted in Vrischika (Scorpio), by the scheme Light on Life follows for both nodes") }
             if g.sign == 1 { strains.append("Debilitated in Vrishabha (Taurus), by the scheme Light on Life follows for both nodes") }

@@ -40,7 +40,7 @@ enum Glossary {
         ("Kendra", "The kendras: houses 1, 4, 7 and 10. Grahas here act strongly and visibly.", "Guide"),
         ("Trikona", "The trikonas: houses 1, 5 and 9, the houses of fortune and merit.", "Guide"),
         ("Dusthana", "The difficult houses: 6, 8 and 12. Houses of effort and release. Grahas here, and these houses' lords, work through service, depth and letting go, and build the capacity to meet what comes.", "Guide"),
-        ("Gandanta", "The joint where a water sign and a nakshatra end together and a fire sign begins: the last 3°20′ of Karka (Cancer), Vrischika (Scorpio) and Meena (Pisces) and the first 3°20′ of Mesha (Aries), Simha (Leo) and Dhanu. A point there is read as weak for outer matters.", nil),
+        ("Gandanta", "A" + Lore.gandantaWords.dropFirst("Gandanta: a".count), nil),
         ("Planetary war (graha yuddha)", "Two of Mars, Mercury, Jupiter, Venus and Saturn within one degree of longitude. The graha with the higher latitude, read from the ephemeris, prevails and gains; the other is weakened. Many books name the lower longitude instead.", nil),
         ("Muhurta", "Choosing a time to begin. The day's five limbs, the rising sign and the planetary hour are weighed against the birth chart: Saravali 7 reads a house's matters as helped under the rising sign, weekday and hour of its lord.", nil),
         ("Hora", "The planetary hour: a twelfth of the day or of the night, each ruled by a graha, the first of the day by the lord of the weekday. Also the name of the second varga.", nil),

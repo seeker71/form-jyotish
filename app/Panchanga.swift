@@ -140,8 +140,7 @@ extension Chart {
         }
         let joints = gandantaPoints
         limbs.append(Limb5(id: "Gandanta", value: joints.isEmpty ? "No point stands at a gandanta" : joints.joined(separator: ", "),
-                           words: joints.isEmpty ? "A gandanta is the last 3°20′ of Karka (Cancer), Vrischika (Scorpio) and Meena (Pisces) and the first 3°20′ of Mesha (Aries), Simha (Leo) and Dhanu (Sagittarius), where a sign and a nakshatra end together."
-                                                 : "A gandanta is the joint where a water sign and a nakshatra end together and a fire sign begins. Light on Life reads a graha there as very weak, indicating major problems in life unless it is strengthened by appropriate remedies."))
+                           words: Lore.gandantaWords))
         return limbs
     }
 
