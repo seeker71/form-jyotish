@@ -96,7 +96,7 @@ enum Help {
             "Signifies": "What the graha stands for by nature in every chart: its karaka meanings.",
             "Long.": "Longitude: how far the graha has moved through its sign, in degrees and minutes out of 30 degrees. Click the row for the seconds.",
             "Nakshatra · pada": "The lunar mansion the graha is in, one of 27, and which of its four quarters.",
-            "Lords": "The lord of the graha's sign, of its nakshatra, and of its sub-division, in that order.",
+            "RL·NL": "RL, the rasi lord: the lord of the graha's sign. NL, the nakshatra lord: the lord of its nakshatra.",
             "°/day": "Motion in degrees a day. A minus sign is retrograde motion; the graha's name is underlined then.",
             "Longitude": "How far the graha has moved through its sign: degrees, minutes, seconds, out of 30 degrees.",
             "Nakshatra": "One of 27 lunar mansions of 13°20′ each. The Moon's nakshatra sets the dasha sequence.",

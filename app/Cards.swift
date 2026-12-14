@@ -468,7 +468,7 @@ struct GrahaTable: View {
     var body: some View {
         ScrollView(.horizontal) {
             VStack(alignment: .leading, spacing: 0) {
-                PickRow(pick: nil, cells: row(["Graha", "Rasi", "Long.", "Nakshatra · pada", "Lords", "Dignity", "°/day"]), header: true)
+                PickRow(pick: nil, cells: row(["Graha", "Rasi", "Long.", "Nakshatra · pada", "RL·NL", "Dignity", "°/day"]), header: true)
                 PickRow(pick: .sign(chart.asc.sign), cells: row(["Lagna", Names.rashi(chart.asc.sign), place(chart.asc.deg), "\(chart.asc.nak_name) \(chart.asc.pada)",
                                                                   "\(chart.asc.rasi_lord)·\(chart.asc.nak_lord)", "", ""]), tint: Ink.accent)
                 ForEach(chart.grahas) { g in
