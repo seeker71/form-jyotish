@@ -242,27 +242,13 @@ struct VarshaReport {
 
     /// the Vimshottari periods the year runs inside: the annual chart is always weighed against them
     private var dashaNote: String {
-        let chart = varsha.natal, begin = varsha.year.jd, close = begin + Varsha.length
+        let chart = varsha.natal, begin = varsha.year.jd
         let running = Vimshottari.running(at: begin, in: chart.dasha, depth: 2)
         guard let maha = running.first else { return "" }
+        // the user's wording: the first sentence only, naming just the Mahadasha and Antardasha
         var note = "Note: always weigh this annual chart against your active \(name(maha.lord)) Mahadasha"
-        if running.count > 1 { note += " and \(name(running[1].lord)) Antardasha (to \(day(running[1].end)))" }
+        if running.count > 1 { note += " and \(name(running[1].lord)) Antardasha" }
         note += "."
-        let later = Vimshottari.running(at: min(close - 1, (running.count > 1 ? running[1].end : maha.end) + 1), in: chart.dasha, depth: 2)
-        if running.count > 1, running[1].end < close, later.count > 1 {
-            note += later[0].lord != maha.lord ? " During the year the \(name(later[0].lord)) Mahadasha begins, with the \(name(later[1].lord)) Antardasha."
-                : " The \(name(later[1].lord)) Antardasha follows within the year."
-        }
-        if let g = chart.graha(maha.lord) {
-            let house = chart.house(ofSign: g.sign)
-            var hard: [String] = []
-            if g.status == "Debil." { hard.append("debilitated") }
-            if g.combust == true, maha.lord != "Mo", maha.lord != "Su" { hard.append("combust") }
-            if [6, 8, 12].contains(house) { hard.append("in the \(Chart.ordinal(house)) house") }
-            note += hard.isEmpty
-                ? " The Mahadasha is the main chapter of life and the annual chart is one page within it: the year can only bring what that chapter allows."
-                : " In your birth chart \(name(maha.lord)) is \(hard.joined(separator: " and ")), which makes this a demanding main period, so even a moderate annual chart can feel intense while it runs."
-        }
         return note
     }
 
