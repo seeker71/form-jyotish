@@ -3,6 +3,10 @@ import Foundation
 /// The general understandings a reader brings to a chart: what each house, sign and nakshatra stands for.
 /// Kept to what the tradition broadly agrees on; nothing here is a prediction.
 enum Lore {
+    /// the dark or waning Moon, as the user chose to word it: reflective first, then Light on Life's warning, with care
+    static func darkMoon(_ noun: String = "dark") -> String {
+        "A \(noun) Moon is reflective: the mind turns inward. The book also warns of stagnation, diminution and dearth. Progress can stall, reserves of energy, confidence or resources can wear down, and something needed, such as support or emotional nourishment, may feel scarce. Tending these gently, with rest, routine and support, helps the reflective side come through."
+    }
     /// what each house covers, 1 to 12
     static let houses = [
         "the self: body, vitality, character, how life is met",
@@ -185,7 +189,7 @@ extension Chart {
             let waxing = self.day.tithi < 15
             let phase = waxing
                 ? "The Moon was waxing, growing toward full: the birth fell on \(Names.tithi(self.day.tithi)). A waxing Moon is read as an outgoing, building nature: energy and confidence tend to grow over time, and a person does well by starting things and being seen."
-                : "The Moon was waning, moving from full toward new: the birth fell on \(Names.tithi(self.day.tithi)). A waning Moon is read as a reflective, inward nature: a person does well by finishing, refining and letting go of what is no longer needed, and draws strength from quiet and time alone."
+                : "The Moon was waning, moving from full toward new: the birth fell on \(Names.tithi(self.day.tithi)). \(Lore.darkMoon("waning")) A person does well by finishing, refining and letting go of what is no longer needed, and draws strength from quiet and time alone."
             lines.append(GlanceLine(heading: "The Sun", words: "The Sun is in \(placed(sun)). The Sun shows the sense of self, vitality and purpose. \(phase)", signs: [sun.sign], grahas: ["Su"]))
         }
         let high = seven.filter { $0.status == "Exalt." || $0.status == "Own" }, low = seven.filter { $0.status == "Debil." }

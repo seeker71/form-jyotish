@@ -152,7 +152,7 @@ extension Chart {
             if moonFull { supports.append("Full Moon (\(facts)): within 30° of the full point, a primary strength: stamina, resilience and plenty of light for outer matters") }
             else if moonBright { supports.append("Bright Moon (\(facts)): more than 72° from the Sun, with light enough to give steadily") }
             else if moonNew { strains.append("New Moon (\(facts)): within 30° of the Sun, a primary weakness: little light for outer matters, a mind turned inward that asks for more care") }
-            else { strains.append("Dark Moon (\(facts)): within 72° of the Sun: more inward and sensitive, with less stamina for outer matters") }
+            else { strains.append("Dark Moon (\(facts)): within 72° of the Sun. \(Lore.darkMoon())") }
         }
         if let eclipse = eclipsed(g) { strains.append("Born on \(eclipse.kind) by \(eclipse.node): \(who(g.id)) is read as eclipsed, its light turned inward") }
         if let edge = sandhi(g), !Chart.gandanta(sign: g.sign, deg: g.deg) { strains.append("In the \(edge) degree of \(Names.rashi(g.sign)), a joint between two signs (sandhi): ill-defined for outer matters, often apt for inner work") }

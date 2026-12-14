@@ -125,8 +125,9 @@ These are missing from the OCR: p.152 (bhava karakas for the 8th–12th houses),
 
 - Shadbala restored as a core strength measure: the book calls it "a tried and true method" and uses it in example charts. It is not used to pick the strongest influence on Rahu or Ketu.
 - Rahu and Ketu cast a 7th aspect, as in the book's examples.
-- Kept by choice though softer or outside the book: "reflective" for the waning Moon, Shubha as good fortune in health, the Saturn passages, Janma/Ashtama Guru, the from-Moon gochara table.
+- Kept by choice though softer or outside the book: Shubha as good fortune in health, the Saturn passages, Janma/Ashtama Guru, the from-Moon gochara table.
 - 6th, 8th and 12th read as service, renewal, release, surrender and loss.
 - Arudha Lagna restored on the Reading page (beside the karakas) and in the Inspector, by the book's plain Jaimini count with no exception rule: the AL may equal the lagna, as for Hitler and Gandhi. Kantaka Shani kept.
 - Applied the book on: the Moon strong 60° or more from the Sun; Mercury malefic with any malefic; natural friendship only; Mercury in Virgo exalted 0–15°, mulatrikona 15–20°, own 20–30°; Saturn combust within 17°; debilitation, gandanta and the panchanga yogas in the book's words (Shubha kept as good fortune in health, at the user's word).
 - Moon strength kept at 72° from the Sun by the user's choice (the book gives 60°); not to be changed in later audits.
+- The dark or waning Moon reads "reflective" first, then the book's "stagnation, diminution and dearth" with care (rest, routine, support), by the user's choice (Lore.darkMoon).
