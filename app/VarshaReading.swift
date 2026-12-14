@@ -13,7 +13,8 @@ extension Varsha {
     enum Lift: Hashable { case exalted, own, strong }
 
     /// under this in Pancha-vargiya Bala a graha does not carry its promise unaided
-    static let enough = 8.0
+    /// the Tajika scale for Pancha-vargiya Bala: under 5 of 20 is weak, 5 to 10 moderate, 10 or more strong
+    static let enough = 5.0
 
     /// the knot between water and fire: the last degree of Karka, Vrischika or Meena, the first of Mesha, Simha or Dhanu
     static func gandanta(sign: Int, deg: Double) -> Bool { ([3, 7, 11].contains(sign) && deg >= 29) || ([0, 4, 8].contains(sign) && deg < 1) }
@@ -58,10 +59,12 @@ extension Varsha {
             switch strain {
             case .debilitated: words.append("debilitated in \(Names.rashi(a.sign))")
             case .combust: words.append(acting == "Mo" ? "dark, too close to the Sun to give much light" : "combust, hidden in the Sun's light")
-            case .low: words.append("low in strength (\(score(acting)) of 20 in Pancha-vargiya Bala)")
+            case .low: words.append("weak (\(score(acting)) of 20 in Pancha-vargiya Bala)")
             case .gandanta: break
             }
         }
+        // a graha with other strains and a middling score is named moderate, as the Tajika scale has it
+        if !words.isEmpty, !strains(code).contains(.low), strength(acting) < 10 { words.append("of moderate strength (\(score(acting)) of 20 in Pancha-vargiya Bala)") }
         var whole = words.isEmpty ? "" : through + Varsha.list(words)
         if strains(code).contains(.gandanta) {
             whole += (whole.isEmpty ? "" : ", and it stands ") + "at a gandanta degree (\(Names.dms(g.deg)) \(Names.rashi(g.sign))), the knot where a water sign meets a fire sign"

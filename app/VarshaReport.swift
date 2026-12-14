@@ -366,7 +366,7 @@ struct VarshaReport {
     private var closingBlocks: [Block] {
         [Block(head: "How to use this report", lines: [
             "An annual chart never replaces the birth chart. It shows which parts of the birth chart are switched on this year. Read it together with the birth chart and the dasha that is running.",
-            "The readings here describe conditions, in everyday language, and leave the choices with you. A graha is read as afflicted when it is debilitated, combust, at a gandanta degree (the last degree of a water sign or the first of a fire sign) or under 8 of 20 in Pancha-vargiya Bala; its good results are then given as conditional. Where a period asks for care, it names where attention is best spent; it does not predict misfortune.",
+            "The readings here describe conditions, in everyday language, and leave the choices with you. A graha is read as afflicted when it is debilitated, combust, at a gandanta degree (the last degree of a water sign or the first of a fire sign) or weak, under 5 of 20 in Pancha-vargiya Bala (5 to 10 is moderate, 10 or more strong); its good results are then given as conditional. Where a period asks for care, it names where attention is best spent; it does not predict misfortune.",
             "The method is Tajika, as taught in the Tajika Neelakanthi: the true solar return, the Muntha, Harsha and Pancha-vargiya Bala, the five office-bearers, the Ithasala and Easarapha yogas (whether two grahas are closing or parting) and the Mudda dasha. Positions come from the JPL DE440 ephemeris."])]
     }
 
