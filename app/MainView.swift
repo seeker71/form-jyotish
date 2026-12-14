@@ -47,7 +47,7 @@ struct MainView: View {
                     VStack(spacing: 0) {
                         HStack(spacing: 0) {
                             // every page in the brand: serif type, navy words (each graha keeps its colour)
-                            Workspace().fontDesign(.serif).foregroundStyle(Ink.navy)
+                            Workspace().fontDesign(.serif).modifier(WorkspaceInk(reading: store.workspace == "Reading"))
                             if store.inspectorShown {
                                 InspectorHandle()
                                 // the explanations give way before the workspace does when text is large or the window narrow
@@ -490,3 +490,11 @@ struct Zoomed<Content: View>: View {
     }
 }
 
+
+/// Navy words on every page. On the Reading page the secondary text is darkened too, for long reading on screen.
+struct WorkspaceInk: ViewModifier {
+    let reading: Bool
+    func body(content: Content) -> some View {
+        if reading { content.foregroundStyle(Ink.navy, Ink.navy.opacity(0.88)) } else { content.foregroundStyle(Ink.navy) }
+    }
+}
