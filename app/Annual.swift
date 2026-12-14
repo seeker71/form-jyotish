@@ -121,7 +121,7 @@ struct AnnualCard: View {
             do {
                 for _ in 0..<5 {
                     let hours = Double(zone.secondsFromGMT(for: Names.date(julianDay: day))) / 3600
-                    let sky = try engine.chart(julianDay: day, latitude: birth.latitude, longitude: birth.longitude, node: node, ayanamsa: ayanamsa, zoneHours: hours)
+                    let sky = try engine.chart(julianDay: day, latitude: birth.latitude, longitude: birth.longitude, node: node, ayanamsa: ayanamsa, zoneHours: hours, dasha: false)
                     found = sky
                     guard let now = sky.graha("Su") else { break }
                     let off = (now.lon - target + 540).truncatingRemainder(dividingBy: 360) - 180

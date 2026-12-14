@@ -97,8 +97,17 @@ struct Engine {
         return try chart(julianDay: jd, latitude: birth.latitude, longitude: birth.longitude, node: node, ayanamsa: ayanamsa, zoneHours: zone)
     }
 
-    func chart(julianDay: Double, latitude: Double, longitude: Double, node: String, ayanamsa: String, zoneHours: Double) throws -> Chart {
+    /// the ayanamsa the Vimshottari dasha is always timed by (the user's choice)
+    static let dashaAyanamsa = "truecitra"
+    /// `dasha` false skips the second reading for a chart that is only the sky of a moment (its periods are unused)
+    func chart(julianDay: Double, latitude: Double, longitude: Double, node: String, ayanamsa: String, zoneHours: Double, dasha: Bool = true) throws -> Chart {
         var made = try JSONDecoder().decode(Chart.self, from: run(door: "chart-run", line: String(format: "%.9f %.6f %.6f %@ %@ %.4f", julianDay, latitude, longitude, node, ayanamsa, zoneHours)))
+        // the user's rule: the Vimshottari dasha is always timed from the True Chitra Moon, whatever ayanamsa the chart
+        // is read in; everything else keeps the chart's own ayanamsa (Lahiri by default)
+        if dasha, ayanamsa != Engine.dashaAyanamsa {
+            let citra = try JSONDecoder().decode(Chart.self, from: run(door: "chart-run", line: String(format: "%.9f %.6f %.6f %@ %@ %.4f", julianDay, latitude, longitude, node, Engine.dashaAyanamsa, zoneHours)))
+            made.dasha = citra.dasha
+        }
         // only the yogas Light on Life names are read anywhere in the app
         made.nabhasa = made.yogas.filter { $0.group == "Nabhasa" }
         made.yogas = made.yogas.filter { $0.group != "Nabhasa" && !Lore.yogaBeyondBook($0.name) }

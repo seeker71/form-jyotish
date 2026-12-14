@@ -309,7 +309,7 @@ final class Store: ObservableObject {
         let engine = engine, node = node, ayanamsa = ayanamsa
         let zoneHours = Double(skyZone.secondsFromGMT(for: moment)) / 3600, day = moment.timeIntervalSince1970 / 86400 + 2440587.5
         let latitude = here?.latitude ?? birth.latitude, longitude = here?.longitude ?? birth.longitude
-        skyFeed.submit({ Result { try engine.chart(julianDay: day, latitude: latitude, longitude: longitude, node: node, ayanamsa: ayanamsa, zoneHours: zoneHours) } }) { result in
+        skyFeed.submit({ Result { try engine.chart(julianDay: day, latitude: latitude, longitude: longitude, node: node, ayanamsa: ayanamsa, zoneHours: zoneHours, dasha: false) } }) { result in
             guard self.moment != nil else { return }
             switch result {
             case .success(let chart): self.sky = chart; self.problem = nil

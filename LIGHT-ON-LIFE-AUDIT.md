@@ -138,3 +138,4 @@ These are missing from the OCR: p.152 (bhava karakas for the 8th–12th houses),
 - Shubha (panchanga yoga 23) now reads exactly as the book's Table 7.4: "Auspicious – lustrous body and personality, but problems with health; wealthy, irritable", by the user's final word; not to be changed in later audits.
 - A period lord weak at birth "delivers with difficulty and can seriously damage the matters of the houses it rules", not the book's "total destruction", by the user's final word; not to be changed in later audits.
 - Yoga fruition (Pro Forma A) uses the book's tests: a good house, freedom from malefic affliction, and the graha's own condition (not debilitated, combust or in an enemy's sign).
+- The Vimshottari dasha is timed from the True Chitra Moon everywhere (app, PDF report, annual); every other calculation stays Lahiri. The user's choice, to match their astrologer's dates.
