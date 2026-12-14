@@ -420,9 +420,10 @@ struct Report {
             rows.append(("Nakshatra: \(moon.nak_name), pada \(moon.pada)", "A nakshatra is one of the 27 star-groups the Moon passes through in a month; the one the Moon held at birth is the birth star, and it colours the mind and feelings. \(Lore.nakshatra(moon.nak)) Each nakshatra has four quarters, called padas, and the Moon stood in the \(Chart.ordinal(moon.pada)).\(inclines)"))
         }
         let yoga = chart.day.yoga
-        rows.append(("Yoga: \(Names.yogas[yoga])", "One of 27 yogas found by adding the positions of the Sun and the Moon; it tells how the two lights work together. \(Names.yogas[yoga]) means \"\(Lore.yogaSense[yoga])\", \(Lore.yogaBrief[yoga].first?.isUppercase == true ? "and Light on Life reads a birth under it as: \(Lore.yogaBrief[yoga])" : "and a birth under it is traditionally read as giving \(Lore.yogaBrief[yoga])")."))
+        rows.append(("Yoga: \(Names.yogas[yoga])", "One of 27 yogas found by adding the positions of the Sun and the Moon; it tells how the two lights work together. \(Names.yogas[yoga]) means \"\(Lore.yogaSense[yoga])\", \(Lore.yogaBrief[yoga].first?.isUppercase == true ? "and Light on Life reads a birth under it as: \(Lore.yogaBrief[yoga])" : "and a birth under it is traditionally read as: \(Lore.yogaBrief[yoga])")."))
         let karana = Names.karana(chart.day.karana)
         rows.append(("Karana: \(karana)", "A karana is half of a tithi, and there are eleven of them; it tells how a person goes about getting things done. \(karana)\(karana == "Vishti" ? ", also called Bhadra," : "") is read as giving \(Lore.karanaBrief[karana] ?? "its own manner of working")."))
+        rows.append(("On the next pages", "The birth star and its pada, the yoga and the karana are each read in full: what they mean, and how they shape the mind and the experience of life."))
         return rows
     }
 
@@ -569,7 +570,7 @@ struct Report {
     }
 
     var pages: [AnyView] {
-        var makers: [(Int) -> AnyView] = [{ _ in cover }, particulars] + glancePages + [birthChart]
+        var makers: [(Int) -> AnyView] = [{ _ in cover }, particulars] + calendarPages + glancePages + [birthChart]
         makers += vargaPages
         makers.append(panchangaPage)
         makers += strengthPages
