@@ -115,7 +115,7 @@ extension Chart {
             let number = self.day.tithi % 15 + 1, waxing = self.day.tithi < 15
             let hoursLeft = (1 - within) * 12 / max(0.1, moon.speed - sun.speed) * 24
             var words = later ? (waxing ? "The bright fortnight: the waxing Moon is read as favouring what is begun for growth." : "The dark fortnight: the waning Moon is read as favouring completion, clearing and inner work.")
-                      : waxing ? "A birth in the bright fortnight: the waxing Moon is read as growth and plenty, and what the chart shows tends to improve with time."
+                      : waxing ? "A birth in the bright fortnight: growth and plenty. " + Lore.brightMoon()
                                : "A birth in the dark fortnight: what the chart shows is consolidated more than expanded. " + Lore.darkMoon()
             words += " The \(later ? "moment falls" : "birth fell") \(Int((within * 100).rounded())) percent of the way through the tithi."
             let group = Lore.tithiGroups[(self.day.tithi % 15) % 5]

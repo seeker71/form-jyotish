@@ -51,7 +51,7 @@ struct StrengthSky: View {
         let word = chart.moonWord, waxing = chart.moonWaxing
         var lines = [String(format: "\(word.prefix(1).uppercased() + word.dropFirst()) Moon, \(waxing ? "waxing (Shukla paksha, getting brighter)" : "waning (Krishna paksha, getting darker)"): \(Names.tithi(chart.day.tithi)), %.0f° from the Sun.", chart.sunGap)]
         lines.append(chart.moonFull ? "Within 30° of the full point: a primary strength." : chart.moonNew ? "Within 30° of the Sun: a primary weakness." : chart.moonBright ? "More than 72° from the Sun and not yet within 30° of full: a bright Moon." : "Within 72° of the Sun: a dark Moon.")
-        lines.append(chart.moonBright ? "The brighter the Moon at birth, the more stamina, resilience and tolerance it lends." : Lore.darkMoon())
+        lines.append(chart.moonBright ? Lore.brightMoon() : Lore.darkMoon())
         return lines
     }
 

@@ -6,6 +6,10 @@ enum Lore {
     /// gandanta, from Light on Life's passage with the user's water-meets-fire framing; the book's core line kept intact
     static let gandantaWords = "Gandanta: a point of instability where water meets fire. These are the last 3°20′ of the water signs (Cancer, Scorpio, Pisces) and the first 3°20′ of the fire signs that follow (Leo, Sagittarius, Aries), where Ashlesha, Jyeshtha and Revati give way to Magha, Mula and Ashvini. Ganda means 'cheek', the juncture of the celestial face, and Gandanta is a double sandhi: a junction of two rashis and of two nakshatras at once. One element is dissolving as another ignites, so a graha here stands on unsettled ground: very weak, and indicating major problems in the areas it rules unless strengthened by remedies. It often marks a knot to be untied in this life, where intense change can become transformation."
     /// the dark or waning Moon, as the user chose to word it: reflective first, then Light on Life's warning, with care
+    /// the waxing or bright Moon, worded to match the dark Moon's text
+    static func brightMoon() -> String {
+        "A waxing (bright) Moon is outgoing and building: energy and confidence tend to grow over time, and what the chart shows tends to improve. The brighter the Moon at birth, the more stamina, resilience and tolerance it lends."
+    }
     static func darkMoon() -> String {
         "A waning (dark) Moon is reflective: the mind turns inward. The book also warns of stagnation, diminution and dearth. Progress can stall, reserves of energy, confidence or resources can wear down, and something needed, such as support or emotional nourishment, may feel scarce. Tending these gently, with rest, routine and support, helps the reflective side come through."
     }
@@ -190,7 +194,7 @@ extension Chart {
         if let sun = graha("Su") {
             let waxing = self.day.tithi < 15
             let phase = waxing
-                ? "The Moon was waxing, growing toward full: the birth fell on \(Names.tithi(self.day.tithi)). A waxing Moon is read as an outgoing, building nature: energy and confidence tend to grow over time, and a person does well by starting things and being seen."
+                ? "The Moon was waxing, growing toward full: the birth fell on \(Names.tithi(self.day.tithi)). \(Lore.brightMoon()) A person does well by starting things and being seen."
                 : "The Moon was waning, moving from full toward new: the birth fell on \(Names.tithi(self.day.tithi)). \(Lore.darkMoon()) A person does well by finishing, refining and letting go of what is no longer needed, and draws strength from quiet and time alone."
             lines.append(GlanceLine(heading: "The Sun", words: "The Sun is in \(placed(sun)). The Sun shows the sense of self, vitality and purpose. \(phase)", signs: [sun.sign], grahas: ["Su"]))
         }

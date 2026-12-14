@@ -409,7 +409,7 @@ struct Report {
         let tithi = chart.day.tithi, waxing = tithi < 15, number = tithi % 15 + 1
         var rows: [(String, String)] = []
         rows.append(("Paksha: \(Names.paksha(tithi))", waxing
-            ? "The bright fortnight: the two weeks in which the Moon grows from new to full. A birth in it is read as growth and plenty, and what the chart shows tends to improve with time."
+            ? "The bright fortnight: the two weeks in which the Moon grows from new to full. A birth in it is read as growth and plenty. " + Lore.brightMoon()
             : "The dark fortnight: the two weeks in which the Moon wanes from full to new. What the chart shows is deepened and consolidated more than expanded. " + Lore.darkMoon()))
         let group = Lore.tithiGroups[(tithi % 15) % 5]
         let which = tithi == 14 ? "This is Poornima, the full Moon, the 15th and last day of the bright fortnight." : tithi == 29 ? "This is Amavasya, the new Moon, the last day of the dark fortnight, given to the ancestors and to inner work."
