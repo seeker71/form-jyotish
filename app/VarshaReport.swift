@@ -187,19 +187,21 @@ struct VarshaReport {
                 ForEach(0..<5, id: \.self) { row in tableRow([panchaNames[row]] + pancha.map { String(format: "%.2f", $0[row]) }, widths: widths) }
                 Rectangle().fill(Ink.champagne).frame(width: 456, height: 0.5).padding(.vertical, 2)
                 tableRow(["Total (of 20)"] + seven.map { String(format: "%.2f", varsha.strength($0)) }, widths: widths, bold: true)
+                // the Tajika scale beside the totals, so a reader can measure each graha at a glance
+                tableRow(["Condition"] + seven.map { Varsha.scale(varsha.strength($0)) }, widths: widths)
             }
             .at(72, 260)
 
-            natal.title("Panchadhikari: the five office-bearers", y: 372)
-            natal.band(x: 140, y: 394, width: 320, height: 18)
-            tableRow(["Office", "Graha (planet)", "Strength"], widths: [150, 80, 80], bold: true).at(146, 396)
+            natal.title("Panchadhikari: the five office-bearers", y: 384)
+            natal.band(x: 100, y: 406, width: 400, height: 18)
+            tableRow(["Office", "Graha (planet)", "Strength", "Condition"], widths: [150, 80, 80, 80], bold: true).at(106, 408)
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(officers.indices, id: \.self) { index in
-                    tableRow([officers[index].office, name(officers[index].code), String(format: "%.2f", varsha.strength(officers[index].code))],
-                             widths: [150, 80, 80], tints: [nil, Ink.graha(officers[index].code), nil])
+                    tableRow([officers[index].office, name(officers[index].code), String(format: "%.2f", varsha.strength(officers[index].code)), Varsha.scale(varsha.strength(officers[index].code))],
+                             widths: [150, 80, 80, 80], tints: [nil, Ink.graha(officers[index].code), nil, nil])
                 }
             }
-            .at(146, 416)
+            .at(106, 428)
 
             natal.title("Varshesha and Muntha", y: 510)
             natal.facts(facts, x: 190, y: 536, labelWidth: 130)
@@ -275,7 +277,7 @@ struct VarshaReport {
         return [
             Block(head: "The year as a whole", lines: varsha.synthesis(passages: passages)),
             Block(head: "\(Varsha.capital(Varsha.name(lord.code))), lord of the year", lines: [
-                "The lord of the year, the Varshesha, sets the tone of the whole twelve months. This year it is \(Varsha.name(lord.code)), with a strength of \(String(format: "%.2f", power)) out of 20.",
+                "The lord of the year, the Varshesha, sets the tone of the whole twelve months. This year it is \(Varsha.name(lord.code)), with a strength of \(String(format: "%.2f", power)) out of 20, which is \(Varsha.scale(power)). \(Varsha.scaleNote)",
                 Varsha.yearThemes[lord.code] ?? ""] + varsha.yearLordWords(lord.code)),
             Block(head: "Muntha in the \(Chart.ordinal(varsha.munthaHouse)) house", lines: [
                 "The Muntha is a moving point that starts at your birth lagna and advances one sign for every year of life. Where it lands shows where the year's attention gathers. This year it is in \(Names.rashi(varsha.munthaSign)), the \(Chart.ordinal(varsha.munthaHouse)) house of the annual chart.",

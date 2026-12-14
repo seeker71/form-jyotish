@@ -124,6 +124,10 @@ struct Varsha {
     }
     /// a quarter of the five together: of 20
     func strength(_ code: String) -> Double { pancha(code).reduce(0, +) / 4 }
+    /// the Tajika scale for Pancha-vargiya Bala, in one word
+    static func scale(_ strength: Double) -> String { strength >= 10 ? "strong" : strength >= 5 ? "moderate" : "weak" }
+    /// the scale said once, for the reader to measure each graha by
+    static let scaleNote = "As a measure for every graha in this report: under 5 of 20 is weak, 5 to 10 is moderate, and 10 or more is strong."
     static func grade(_ strength: Double) -> String { strength >= 10 ? "strong" : strength >= 5 ? "of moderate strength" : "weak" }
 
     // MARK: the five office-bearers and the lord of the year
