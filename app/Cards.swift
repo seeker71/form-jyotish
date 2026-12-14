@@ -60,6 +60,7 @@ enum Catalog {
            CardInfo(id: "shadbala", title: "Shadbala", keywords: "strength six-fold sthana dig kala cheshta naisargika drik rupas", wide: true),
            CardInfo(id: "ashtakavarga", title: "Ashtakavarga", keywords: "strength bindus bhinna sarva points", wide: true),
            CardInfo(id: "yogas", title: "Yogas", keywords: "combinations raja dhana dosha cancellation", wide: true),
+           CardInfo(id: "nabhasa", title: "Nabhasa Yogas (outside Light on Life)", keywords: "nabhasa shape sky rajju musala nala mala sarpa gada kamala yupa nauka chakra samudra gola yuga shula kedara pasha dama veena brihat jataka parashara bphs", wide: true),
            CardInfo(id: "aspects", title: "Aspects", keywords: "drishti glance", wide: true),
            CardInfo(id: "avasthas", title: "Avasthas", keywords: "states baladi age", wide: true),
            CardInfo(id: "transits", title: "Transits", keywords: "gochara sky now table", wide: true),
@@ -70,7 +71,7 @@ enum Catalog {
     static let shared: [String: CGFloat] = [
         "grahas": 640, "birth": 440, "edges": 420, "reading": 420, "dasha-context": 440, "yogas": 440, "dashas": 420, "other-dashas": 440,
         "karakas": 440, "arudhas": 600, "chara-dasha": 440, "kp-grahas": 604, "kp-cusps": 604, "kp-houses": 540, "kp-planets": 540,
-        "transit-dates": 440, "gochara": 560, "dina": 520, "panchanga": 520, "ashtakavarga": 520, "avasthas": 620, "aspects": 600, "events": 460]
+        "transit-dates": 440, "gochara": 560, "dina": 520, "panchanga": 520, "ashtakavarga": 520, "avasthas": 620, "aspects": 600, "nabhasa": 440, "events": 460]
     /// long cards: beside another card they scroll within the height on screen, so their neighbour stays in view
     /// cards whose method Light on Life does not teach: each is marked, and stands after the book's cards
     static let additions: Set<String> = ["ashtakavarga", "other-dashas", "annual", "match"]
@@ -293,6 +294,7 @@ struct Card: View {
                 case "shadbala": ShadbalaTable(chart: chart)
                 case "ashtakavarga": AshtakavargaTable(chart: chart)
                 case "yogas": YogaList(chart: chart)
+                case "nabhasa": NabhasaList(chart: chart)
                 case "aspects": AspectTable(chart: chart)
                 case "avasthas": AvasthaTable(chart: chart)
                 case "transits": TransitTable(natal: chart)

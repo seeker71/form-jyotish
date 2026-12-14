@@ -98,3 +98,31 @@ struct AvasthaTable: View {
         }
     }
 }
+
+/// The nabhasa yogas: the shape the seven grahas make in the sky. They come from Brihat Jataka and BPHS, not Light
+/// on Life, so they stay on this card alone and are read nowhere else in the app.
+struct NabhasaList: View {
+    @EnvironmentObject var store: Store
+    let chart: Chart
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("These come from Brihat Jataka and BPHS, not Light on Life, and are kept apart from the book's yogas.").font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            let found = chart.nabhasa ?? []
+            if found.isEmpty { Text("No nabhasa yoga is formed in this chart.").foregroundStyle(.secondary) }
+            ForEach(found) { yoga in
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(yoga.name).fontWeight(.semibold)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(yoga.why + ".").foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                        if let meaning = Lore.yogaMeaning(yoga, in: chart) {
+                            (Text("Tradition: ").fontWeight(.medium) + Text(meaning.tradition)).fixedSize(horizontal: false, vertical: true)
+                            (Text("Read as: ").fontWeight(.medium) + Text(meaning.reading)).fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    .padding(.leading, 12)
+                }
+            }
+        }
+    }
+}

@@ -66,7 +66,7 @@ final class Store: ObservableObject {
         "Vargas": (0..<16).map { "chart:\($0)" },
         "Dasha": ["chart:0", "transit-chart", "dasha-context", "dasha-sequence", "timeline", "dashas", "events", "other-dashas"],
         "Strength": ["bala-sky", "bala-table", "bala-keys", "bala-navamsa", "bala-relations", "bala-charts", "chart:0", "avasthas", "shadbala", "ashtakavarga"],
-        "Yogas": ["chart:0", "yogas", "aspects"],
+        "Yogas": ["chart:0", "yogas", "nabhasa", "aspects"],
         "Transits": ["chart:0", "transit-chart", "gochara", "shani", "dina", "transits", "transit-dates", "timeline"],
     ]
     /// the desk's arrangement was redrawn at this number; an earlier saved arrangement gives way to it once
@@ -205,7 +205,7 @@ final class Store: ObservableObject {
         }
         // cards that joined after an older copy of the app could still write its layout over the new one: each is
         // placed once more, by a flag of its own
-        for (name, card, after) in [("Dasha", "dasha-sequence", "dasha-context"), ("Reading", "atma-amatya", "proforma-rahu-ketu"), ("Reading", "ishta-reading", "atma-amatya"), ("Reading", "karakas", "ishta-reading"), ("Reading", "arudhas", "karakas")] where !defaults.bool(forKey: "placed-" + card) {
+        for (name, card, after) in [("Dasha", "dasha-sequence", "dasha-context"), ("Reading", "atma-amatya", "proforma-rahu-ketu"), ("Reading", "ishta-reading", "atma-amatya"), ("Reading", "karakas", "ishta-reading"), ("Reading", "arudhas", "karakas"), ("Yogas", "nabhasa", "yogas")] where !defaults.bool(forKey: "placed-" + card) {
             var list = saved[name] ?? Store.standardLayout[name] ?? []
             if !list.contains(card) { list.insert(card, at: list.firstIndex(of: after).map { $0 + 1 } ?? list.count); saved[name] = list }
             if !Store.trial { defaults.set(true, forKey: "placed-" + card) }

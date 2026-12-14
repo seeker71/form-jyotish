@@ -309,7 +309,7 @@ section [form.bml] {
   def yg-yogas-at(s, lons, lagna) = yg-read(s, lons, floor(lagna / 30.0), lagna);
   def yg-yogas(s, lons, asc) = yg-read(s, lons, asc, asc * 30.0 + 15.0);
   def yg-read(s, lons, asc, lagna) = yg-flat([yg-mahapurusha(s, asc), yg-raja(s, asc), yg-dhana(s, asc), yg-viparita(s, asc), yg-parivartana(s, asc),
-   yg-simple(s, lons, asc), yg-bhagya(s, lons, lagna), yg-more(s, lons, asc), yg-lunar(s, asc), yg-solar(s), yg-kartari(s, lons, asc), yg-neecha(s, asc), yg-doshas(s, lons, asc), yg-bhava(s, lons, asc)]);
+   yg-simple(s, lons, asc), yg-bhagya(s, lons, lagna), yg-more(s, lons, asc), yg-lunar(s, asc), yg-solar(s), yg-kartari(s, lons, asc), yg-neecha(s, asc), yg-doshas(s, lons, asc), yg-bhava(s, lons, asc), yg-nabhasa(s, asc)]);
  }
  0;
 }

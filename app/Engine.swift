@@ -100,7 +100,8 @@ struct Engine {
     func chart(julianDay: Double, latitude: Double, longitude: Double, node: String, ayanamsa: String, zoneHours: Double) throws -> Chart {
         var made = try JSONDecoder().decode(Chart.self, from: run(door: "chart-run", line: String(format: "%.9f %.6f %.6f %@ %@ %.4f", julianDay, latitude, longitude, node, ayanamsa, zoneHours)))
         // only the yogas Light on Life names are read anywhere in the app
-        made.yogas = made.yogas.filter { !Lore.yogaBeyondBook($0.name) }
+        made.nabhasa = made.yogas.filter { $0.group == "Nabhasa" }
+        made.yogas = made.yogas.filter { $0.group != "Nabhasa" && !Lore.yogaBeyondBook($0.name) }
         return made
     }
 

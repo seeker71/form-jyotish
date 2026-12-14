@@ -284,6 +284,8 @@ struct Chart: Codable {
     /// the signs each of the seven grahas aspects in full
     var aspects: [[Int]]
     var yogas: [Yoga]
+    /// the nabhasa yogas (Brihat Jataka, BPHS), kept apart from the book's yogas on a card of their own
+    var nabhasa: [Yoga]?
     var day: Day
     var dasha: [Period]
     var dashas: [DashaSystem]
